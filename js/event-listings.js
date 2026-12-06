@@ -9,6 +9,9 @@
          Filled with events. Optional attributes on the same element:
            data-event-limit="3"       show at most this many
            data-event-fallback="past" if nothing is upcoming, show past events
+           data-event-feature         with the fallback, show the latest past
+                                      event as a fuller card, followed by the
+                                      AISOC_COMING_SOON teasers
      [data-event-heading="Text"]   inside the same <section> as a list with a
          fallback: its text becomes "Text" when the fallback is used.
      [data-event-filter]           hidden when the upcoming list is empty.
@@ -29,6 +32,7 @@
   };
 
   var events = Array.isArray(window.AISOC_EVENTS) ? window.AISOC_EVENTS : [];
+  var comingSoon = Array.isArray(window.AISOC_COMING_SOON) ? window.AISOC_COMING_SOON : [];
 
   /* ?preview-date=YYYY-MM-DD lets anyone check how the site will look on
      another day. Ignored if it does not parse. */
@@ -140,6 +144,58 @@
     return article;
   }
 
+  function categoryLabel(category) {
+    return CATEGORY_LABELS[category] || category || 'Event';
+  }
+
+  /* Home page, when nothing is upcoming: the latest past event as a fuller
+     card, with its date, venue and recap side by side. */
+  function featureCard(ev) {
+    var article = el('article', 'event-feature reveal');
+
+    var meta = el('div', 'event-feature-meta');
+    meta.appendChild(el('span', 'event-card-tag', categoryLabel(ev.category)));
+    var facts = el('dl', 'event-feature-facts');
+    [['Date', ev.when], ['Venue', ev.where]].forEach(function (pair) {
+      if (!pair[1]) return;
+      var item = el('div');
+      item.appendChild(el('dt', null, pair[0]));
+      item.appendChild(el('dd', null, pair[1]));
+      facts.appendChild(item);
+    });
+    meta.appendChild(facts);
+    article.appendChild(meta);
+
+    var body = el('div', 'event-feature-body');
+    body.appendChild(el('p', 'event-status', statusFor(ev)));
+    body.appendChild(el('h3', null, ev.title));
+    body.appendChild(el('p', 'event-feature-copy', copyFor(ev)));
+    if (ev.page) {
+      var actions = el('div', 'programme-actions');
+      actions.appendChild(textAction(ev.page, isPast(ev) ? 'See how it went' : 'View event details'));
+      body.appendChild(actions);
+    }
+    article.appendChild(body);
+    return article;
+  }
+
+  /* Teasers from window.AISOC_COMING_SOON: planned events with no date yet. */
+  function comingUp(items) {
+    var wrap = el('div', 'coming-up reveal');
+    wrap.appendChild(el('p', 'coming-up-label', 'Coming up'));
+    var list = el('ul', 'coming-up-list');
+    list.setAttribute('role', 'list');
+    items.forEach(function (item) {
+      var li = el('li', 'coming-up-item');
+      li.appendChild(el('span', 'coming-up-category', categoryLabel(item.category)));
+      li.appendChild(el('p', 'coming-up-title', item.title));
+      if (item.note) li.appendChild(el('p', 'coming-up-note', item.note));
+      list.appendChild(li);
+    });
+    wrap.appendChild(list);
+    return wrap;
+  }
+
   function emptyState(container, layout) {
     var box = el('div', 'events-empty' + (layout === 'card' ? ' events-empty--card' : ''));
     box.appendChild(el('p', 'events-empty-title', 'No upcoming events right now.'));
@@ -160,8 +216,10 @@
       var limit = parseInt(container.getAttribute('data-event-limit'), 10) || Infinity;
       var list = which === 'past' ? past : upcoming;
 
+      var fellBack = false;
       if (!list.length && container.getAttribute('data-event-fallback') === 'past' && past.length) {
         list = past;
+        fellBack = true;
         var section = container.closest('section');
         var heading = section && section.querySelector('[data-event-heading]');
         if (heading) heading.textContent = heading.getAttribute('data-event-heading');
@@ -169,6 +227,15 @@
 
       list = list.slice(0, limit);
       container.textContent = '';
+
+      /* data-event-feature: when falling back to past events, show the
+         latest as a fuller card plus the "Coming up" teasers instead of
+         a list of rows. */
+      if (fellBack && container.hasAttribute('data-event-feature')) {
+        container.appendChild(featureCard(list[0]));
+        if (comingSoon.length) container.appendChild(comingUp(comingSoon));
+        return;
+      }
 
       if (!list.length) {
         var wrapper = container.closest('[data-event-hide-empty]');

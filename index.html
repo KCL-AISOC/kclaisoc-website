@@ -362,12 +362,57 @@
             </a>
           </div>
         </div>
-        <div class="programme-list" data-event-list="upcoming" data-event-layout="programme" data-event-fallback="past" data-event-limit="3">
+        <div class="programme-list" data-event-list="upcoming" data-event-layout="programme" data-event-fallback="past" data-event-feature data-event-limit="3">
           <!-- Rendered from js/event-data.js by js/event-listings.js -->
           <noscript>
             <p class="events-empty"><a href="events.html">See all events on the Events page</a>.</p>
           </noscript>
         </div>
+      </div>
+    </section>
+    <!-- Latest insights: the three most recent pieces from insights.html.
+         insights.html is hardcoded (there is no data file), so when a new
+         piece is published there, update this list to match. -->
+    <section class="programme home-insights" aria-labelledby="home-insights-heading">
+      <div class="container">
+        <div class="section-kicker">
+          <span>
+            Our analysis
+          </span>
+        </div>
+        <div class="programme-heading">
+          <h2 id="home-insights-heading" class="reveal">
+            Latest insights
+          </h2>
+          <div>
+            <a href="insights.html" class="text-action">
+              All insights
+              <span aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          </div>
+        </div>
+        <ol class="home-insights-list" role="list">
+          <li class="home-insight reveal">
+            <p class="insight-category">Venture Capital</p>
+            <h3><a href="vc-concentration-article.html">The Great Concentration: Why Record Venture Funding Is Not the Boom It Looks Like</a></h3>
+            <p class="insight-date">6 August 2026</p>
+            <a href="vc-concentration-article.html" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
+          </li>
+          <li class="home-insight reveal">
+            <p class="insight-category">Hedge Funds</p>
+            <h3><a href="situational-awareness-article.html">The Fund That Couldn't See Itself</a></h3>
+            <p class="insight-date">1 August 2026</p>
+            <a href="situational-awareness-article.html" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
+          </li>
+          <li class="home-insight reveal">
+            <p class="insight-category">Private Equity</p>
+            <h3><a href="pe-exit-crisis-article.html">The $3.8 Trillion Traffic Jam: Why Private Equity Cannot Sell</a></h3>
+            <p class="insight-date">9 July 2026</p>
+            <a href="pe-exit-crisis-article.html" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
+          </li>
+        </ol>
       </div>
     </section>
     <section class="invitation" aria-labelledby="home-cta-heading">

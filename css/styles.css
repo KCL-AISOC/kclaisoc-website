@@ -792,6 +792,21 @@ footer {
   color: var(--gold);
 }
 
+.footer-privacy-link { white-space: nowrap; }
+
+/* Laptop widths: copyright and privacy link share the first row and the
+   asset class line gets a row of its own, instead of all three wrapping.
+   Phones (768px and below) keep their stacked layout. */
+@media (min-width: 769px) and (max-width: 1199px) {
+  .footer-strip {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .footer-strip-right { flex-basis: 100%; }
+}
+
 /* --------------------------------------------------------------------------
    9. Page Header (inner pages)
    -------------------------------------------------------------------------- */
