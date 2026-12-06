@@ -473,3 +473,76 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
  .opening-film, .opening-bottom { animation:none; }
  .editorial-button:hover, .editorial-button:focus-visible { transform:none; }
 }
+
+/* Wide screens (1280px and up). The layout widens with the viewport until
+   about 1800px, then centres. Type follows a ramp, --ramp, that runs from
+   0px at 1280 wide to 1px at 1728 wide, so each size below is
+   "its value at 1280 + growth x ramp". Below 1280 nothing here applies. */
+:root { --ramp:clamp(0px, (100vw - 1280px) / 448, 1px); }
+@media (min-width:1280px) {
+ /* Edge to content: 48px at 1280, about 60px at 1512, 70px at 1728, 72px max.
+    --container-max includes that padding, so content stops at 1656px. */
+ :root { --container-max:1800px; --pad-x:clamp(48px, 4.91vw - 14.86px, 72px); }
+ /* Body and every rem-based size: 16px at 1280 to 17px at 1728. */
+ html { font-size:calc(100% + var(--ramp)); }
+
+ /* Navigation */
+ .nav-links { gap:calc(18px + 6 * var(--ramp)); }
+ .nav-links li a, .nav-links a.nav-cta { font-size:calc(13px + 1.5 * var(--ramp)); }
+ .nav-logo-text { font-size:calc(18px + 2 * var(--ramp)); }
+ .nav-logo-mark { height:calc(36px + 4 * var(--ramp)); }
+
+ /* Display headings grow about 18% */
+ h2 { font-size:calc(57.6px + 10.4 * var(--ramp)); }
+ .opening h1 { font-size:calc(84.48px + 15.2 * var(--ramp)); }
+ .page-header h1 { font-size:calc(81.92px + 14.75 * var(--ramp)); }
+ body[class$="-article"] .page-header h1 { font-size:calc(60.16px + 10.8 * var(--ramp)); }
+ .society-grid h2 { font-size:calc(48.64px + 8.75 * var(--ramp)); }
+ .market-heading h2, .programme-heading h2 { font-size:calc(44.8px + 8.06 * var(--ramp)); }
+ .invitation h2 { font-size:calc(40.96px + 7.37 * var(--ramp)); }
+ .page-cta h2 { font-size:calc(64px + 11.5 * var(--ramp)); }
+ .insight-card:first-child h3 { font-size:calc(51.2px + 9.2 * var(--ramp)); }
+ .society-stats .stat-number { font-size:calc(38.4px + 6.9 * var(--ramp)); }
+
+ /* Card and row titles grow about 10% */
+ .market-row h3 { font-size:calc(28.16px + 2.8 * var(--ramp)); }
+ .programme-row h3 { font-size:calc(22px + 2.2 * var(--ramp)); }
+ .insight-card h3 { font-size:calc(27px + 2.7 * var(--ramp)); }
+ .event-card h3 { font-size:calc(25px + 2.5 * var(--ramp)); }
+ .resource-section-title { font-size:calc(28px + 2.8 * var(--ramp)); }
+ .resource-content h4 { font-size:calc(23px + 2.3 * var(--ramp)); }
+ .asset-tile h3 { font-size:calc(30px + 3 * var(--ramp)); }
+ .committee-card .committee-name { font-size:calc(25px + 2.5 * var(--ramp)); }
+
+ /* Body copy set in px grows by 1px, in step with the rem-based text */
+ .opening-bottom p, .society-description p, .market-detail p, .programme-detail p,
+ .insight-excerpt, .event-card > p, .resource-content p, .asset-tile p { font-size:calc(15px + var(--ramp)); }
+ .society-description p:first-child { font-size:calc(19px + var(--ramp)); }
+ .market-heading p, .invitation-grid p, .footer-brand p, .footer-nav a { font-size:calc(14px + var(--ramp)); }
+ .page-header p { font-size:calc(17px + var(--ramp)); }
+ .page-home .text-action { font-size:calc(13px + var(--ramp)); }
+ .btn { font-size:calc(13px + var(--ramp)); }
+ .eyebrow { font-size:calc(12px + var(--ramp)); }
+ .section-kicker { font-size:calc(11px + var(--ramp)); }
+
+ /* Hero: the film keeps its 1280px shape as its column widens, so the
+    headline and film scale together. The lion is an overlay pinned to the
+    film's corner, so it is never cropped. */
+ .film-window { height:auto; max-height:none; aspect-ratio:432.9 / 380; }
+ .opening-bottom .editorial-button { width:min(100%, calc(340px + 40 * var(--ramp))); font-size:calc(21px + 2 * var(--ramp)); }
+
+ /* Contact forms, guide downloads and long-form articles keep the width
+    they have at 1280 rather than stretching with the grid. Articles stay
+    aligned with the page header's left edge. */
+ .form-section .container--narrow, .cv-download-section .container--narrow, .ia-body .container--narrow { max-width:1280px; }
+ .ia-body .container--narrow { margin-left:max(0px, (100vw - var(--container-max)) / 2); }
+}
+/* Even rows once there is room: twelve portraits in fours, six asset classes
+   in threes. Spring week firms hold the four columns they have at 1280. */
+@media (min-width:1440px) {
+ .committee-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+ .asset-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width:1280px) {
+ .sw-firm-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+}
