@@ -438,14 +438,9 @@
   <nav id="main-nav" aria-label="Main navigation">
     <div class="nav-container">
       <a href="index.html" class="nav-logo" aria-label="KCL AISOC, Home">
-        <img src="assets/images/logo10.png" alt="" class="nav-logo-mark" onerror="this.style.display='none'">
+        <img src="assets/images/logo10.png" width="1080" height="1350" alt="" class="nav-logo-mark" onerror="this.style.display='none'">
         <span class="nav-logo-text">KCL AISOC</span>
       </a>
-      <button class="nav-toggle" id="nav-toggle" aria-controls="nav-links" aria-label="Toggle navigation" aria-expanded="false">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
       <ul class="nav-links" id="nav-links" role="list">
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About</a></li>
@@ -456,6 +451,11 @@
         <li><a href="partners.html">Partners</a></li>
         <li><a href="join.html" class="nav-cta btn-magnetic">Join</a></li>
       </ul>
+      <a class="nav-toggle nav-icon-button" id="nav-toggle" href="#footer-navigation" aria-label="Menu">
+        <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true" focusable="false">
+          <use href="assets/icons/aisoc-icons.svg#icon-menu"></use>
+        </svg>
+      </a>
     </div>
   </nav>
 
@@ -695,7 +695,7 @@
         </div>
       </div>
 
-      <nav class="footer-nav" aria-label="Footer navigation">
+      <nav class="footer-nav" id="footer-navigation" aria-label="Footer navigation" tabindex="-1">
         <h2>Navigate</h2>
         <ul role="list">
           <li><a href="index.html">Home</a></li>

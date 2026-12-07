@@ -1,7 +1,6 @@
 /* Alternative Perspective — an editorial layer over main's existing components.
    Navy / gold remain the identity; paper, hard rules and large type set the rhythm. */
-:root { --cream:#f3f0e8; --font-heading:var(--font-display); --nav-height:82px; --container-max:1280px; --paper-line:#cecbbf; --ink-muted:#4b5869; }
-html { scroll-padding-top:100px; }
+:root { --cream:#f3f0e8; --font-heading:var(--font-display); --container-max:1280px; --paper-line:#cecbbf; --ink-muted:#4b5869; }
 body { -webkit-font-smoothing:antialiased; }
 body::after { opacity:.013; }
 button, a, input, summary { -webkit-tap-highlight-color:transparent; }
@@ -9,16 +8,6 @@ h1,h2,h3 { letter-spacing:-.045em; }
 .skip-link { position:fixed; top:8px; left:16px; z-index:10000; padding:12px 24px; background:var(--gold); color:var(--navy); transform:translateY(-180%); }
 .skip-link:focus { transform:none; }
 .container { max-width:var(--container-max); }
-#main-nav, #main-nav.scrolled { height:var(--nav-height); background:var(--deep-navy); border-bottom:1px solid rgba(201,169,97,.28); box-shadow:none; padding:0; }
-.nav-container { max-width:var(--container-max); margin:auto; padding-inline:var(--pad-x); height:100%; }
-.nav-logo { gap:10px; }
-.nav-logo-mark { height:36px; width:auto; }
-.nav-logo-text { font-size:18px; letter-spacing:.015em; }
-.nav-links { gap:18px; }
-.nav-links li a { font-size:13px; letter-spacing:0; text-transform:none; font-weight:500; color:#e0e3e9; padding:12px 0; min-height:44px; }
-.nav-links a.active:not(.nav-cta) { color:var(--gold); }
-.nav-links a.nav-cta { border-radius:0; padding:12px 20px; margin-left:6px; font-size:13px; box-shadow:none; }
-.nav-links a.nav-cta::after { content:' ↗'; }
 .btn { border-radius:0; min-height:46px; font-size:13px; letter-spacing:.03em; }
 .btn-primary { box-shadow:none; }
 .eyebrow { border:0; padding:0; border-radius:0; font-size:12px; letter-spacing:.13em; }
@@ -239,10 +228,6 @@ footer { overflow:hidden; }
 .footer-strip { max-width:var(--container-max); }
 /* Responsive composition: tablet keeps the split cover; phone stacks the film. */
 @media (max-width:1100px) {
- .nav-links { gap:13px; }
- .nav-logo-text { font-size:16px; }
- .nav-links li a { font-size:12px; }
- .nav-links a.nav-cta { padding-inline:14px; }
  .opening-bottom { gap:18px; }
  .opening-bottom p { font-size:13px; }
  .editorial-button { padding:15px; gap:18px; }
@@ -252,15 +237,6 @@ footer { overflow:hidden; }
  .programme-row .btn { grid-column:3; grid-row:4; width:max-content; padding-inline:24px; }
 }
 @media (max-width:960px) {
- .nav-toggle { display:flex; }
- .nav-links { position:fixed; inset:0; background:var(--deep-navy); z-index:60; display:flex; flex-direction:column; align-items:stretch; justify-content:center; padding:80px var(--pad-x) 32px; gap:0; visibility:hidden; opacity:0; pointer-events:none; transform:translateY(-12px); transition:opacity .25s,transform .25s,visibility .25s; overflow-y:auto; }
- .nav-links.open { visibility:visible; opacity:1; pointer-events:auto; transform:none; }
- .nav-links li { width:100%; border-bottom:1px solid #34445c; }
- .nav-links li a { display:flex; width:100%; padding:10px 0; min-height:50px; font-size:25px; }
- .nav-links a.active:not(.nav-cta)::after { display:none; }
- .nav-links a.nav-cta { background:none; color:var(--gold); padding:10px 0; margin:0; font-size:25px; }
- .nav-links a.nav-cta:hover { background:none; color:var(--gold-light); }
- .nav-close { display:flex; position:absolute; right:var(--pad-x); top:18px; align-items:center; justify-content:center; width:48px; height:48px; padding:0; border:1px solid #526077; background:transparent; color:var(--gold); font-size:36px; cursor:pointer; }
  .opening-meta span:nth-child(2) { display:none; }
  .opening h1 { font-size:clamp(48px,7.8vw,76px); }
  .opening-film { padding-left:14px; }
@@ -277,9 +253,7 @@ footer { overflow:hidden; }
  .footer-main { gap:32px; }
 }
 @media (max-width:640px) {
- :root { --nav-height:70px; --pad-x:22px; }
- .nav-logo-mark { height:31px; }
- .nav-logo-text { font-size:17px; }
+ :root { --pad-x:22px; }
  .opening-meta { font-size:9px; letter-spacing:.07em; }
  .edition-label { font-size:9px; margin-bottom:24px; }
  .opening h1 { font-size:clamp(56px,13.4vw,82px); }
@@ -365,8 +339,6 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 .ia-meta-date, .ia-meta-author { font-size:13px; }
 @media (max-width:640px) { body[class$="-article"] .page-header h1 { font-size:35px; } }
 /* Focus refinement: membership is the primary action; the editorial character stays. */
-.page-home .nav-links a.nav-cta { background:transparent; color:var(--gold); padding-inline:0; box-shadow:none; }
-.page-home .nav-links a.nav-cta:hover { background:transparent; color:var(--gold-light); }
 .opening-meta { color:#a9b4c6; font-size:12px; letter-spacing:.06em; }
 .opening h1 { font-size:clamp(52px,6.6vw,92px); }
 .opening h1 > span { animation-duration:.65s; }
@@ -499,7 +471,6 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 .market-detail { padding-left:0; }
 .programme-row summary { grid-template-columns:1fr auto 18px; }
 .programme-detail { padding-left:0; }
-.page-home .nav-links a.nav-cta { border-color:transparent; }
 @media (max-width:640px) {
  .programme-row summary { grid-template-columns:1fr 16px; }
  .event-status { grid-column:1; }
@@ -525,8 +496,6 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 .programme-row summary h3 { transition:color .25s ease; }
 .programme-row summary:hover h3 { color:#796332; }
 .market-row[open] .market-detail, .programme-row[open] .programme-detail { animation:none; }
-.nav-links a:not(.nav-cta)::after { content:''; position:absolute; left:0; right:0; bottom:5px; height:1px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .35s var(--ease-settle); }
-.nav-links a.active:not(.nav-cta)::after, .nav-links a:not(.nav-cta):hover::after, .nav-links a:not(.nav-cta):focus-visible::after { transform:scaleX(1); }
 @media (prefers-reduced-motion:reduce) {
  .opening-film, .opening-bottom { animation:none; }
  .editorial-button:hover, .editorial-button:focus-visible { transform:none; }
@@ -543,12 +512,6 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
  :root { --container-max:1800px; --pad-x:clamp(48px, 4.91vw - 14.86px, 72px); }
  /* Body and every rem-based size: 16px at 1280 to 17px at 1728. */
  html { font-size:calc(100% + var(--ramp)); }
-
- /* Navigation */
- .nav-links { gap:calc(18px + 6 * var(--ramp)); }
- .nav-links li a, .nav-links a.nav-cta { font-size:calc(13px + 1.5 * var(--ramp)); }
- .nav-logo-text { font-size:calc(18px + 2 * var(--ramp)); }
- .nav-logo-mark { height:calc(36px + 4 * var(--ramp)); }
 
  /* Display headings grow about 18% */
  h2 { font-size:calc(57.6px + 10.4 * var(--ramp)); }

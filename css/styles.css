@@ -35,7 +35,8 @@
 
   /* Spacing & Layout */
   --sidebar-width: 200px;
-  --nav-height:    72px;   /* kept for backward-compat references */
+  --nav-expanded-height: 88px;
+  --nav-height: calc(var(--nav-expanded-height) + var(--nav-announcement-height, 0px));
   --container-max: 1200px;
   --pad-x:         clamp(1.25rem, 5vw, 3rem);
   --section-gap:   clamp(4rem, 8vw, 8rem);
@@ -73,6 +74,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 12px);
   -webkit-text-size-adjust: 100%;
   /* Match the footer so no white strip shows below it when the page is
      scrolled to the bottom or overscrolled (rubber banding) on mobile. */
@@ -400,199 +402,281 @@ section { padding-block: var(--section-gap); }
 }
 
 /* --------------------------------------------------------------------------
-   7. Navigation — KKR-style fixed top bar
+   7. Fixed header and menu drawer
    -------------------------------------------------------------------------- */
 #main-nav {
+  --nav-bar-height: var(--nav-expanded-height);
+  --nav-mark-height: 40px;
+  --nav-wordmark-scale: 1;
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0 0 auto;
   z-index: var(--z-nav);
-  height: var(--nav-height);
-  background: rgba(6, 14, 32, 0.97);
-  border-bottom: 1px solid rgba(201, 169, 97, 0.1);
-  transition: box-shadow 0.4s ease;
-}
-
-/*
- * backdrop-filter lives on a pseudo-element, not on #main-nav itself.
- * If #main-nav had backdrop-filter directly, WebKit would make it a new
- * containing block for position:fixed children, anchoring the mobile
- * overlay to the nav bar instead of the viewport when scrolled.
- */
-#main-nav::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  z-index: -1;
-  pointer-events: none;
+  height: calc(var(--nav-bar-height) + var(--nav-announcement-height, 0px));
+  background: var(--deep-navy);
+  border-bottom: 1px solid rgba(201, 169, 97, 0.28);
+  transition: height 0.3s ease;
 }
 
 #main-nav.scrolled {
-  box-shadow: 0 1px 0 rgba(201, 169, 97, 0.08), 0 8px 32px rgba(4, 10, 24, 0.55);
+  --nav-bar-height: 64px;
+  --nav-mark-height: 30px;
+  --nav-wordmark-scale: 0.84;
 }
 
-#main-nav.scrolled::before {
-  opacity: 1;
+.nav-announcement {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65em;
+  height: var(--nav-announcement-height);
+  padding-inline: var(--pad-x);
+  background: #050f22;
+  color: var(--cream);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.nav-announcement span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nav-announcement a {
+  flex-shrink: 0;
+  color: var(--gold-light);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .nav-container {
   display: flex;
   align-items: center;
-  height: var(--nav-height);
-  padding-inline: clamp(1.5rem, 5vw, 4.5rem);
+  max-width: var(--container-max);
+  height: var(--nav-bar-height);
+  margin-inline: auto;
+  padding-inline: var(--pad-x);
+  transition: height 0.3s ease;
 }
 
-/* Logo */
 .nav-logo {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin-right: auto;
+  gap: 10px;
+  margin-inline-end: auto;
   flex-shrink: 0;
-  text-decoration: none;
-  transition: opacity var(--t-fast);
+  color: var(--gold);
 }
 
-.nav-logo:hover { opacity: 0.8; }
+.nav-logo:hover { color: var(--gold-light); }
 
 .nav-logo-mark {
-  height: 28px;
-  width: auto;
+  width: calc(0.8 * var(--nav-mark-height));
+  height: var(--nav-mark-height);
   flex-shrink: 0;
+  transition: width 0.3s ease, height 0.3s ease;
 }
 
 .nav-logo-text {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--gold);
-  letter-spacing: 0.04em;
+  font-size: clamp(17px, 1.4vw, 22px);
   line-height: 1;
+  white-space: nowrap;
+  transform: scale(var(--nav-wordmark-scale));
+  transform-origin: left center;
+  transition: transform 0.3s ease;
 }
 
-/* Nav links */
 .nav-links {
   display: flex;
   align-items: center;
-  list-style: none;
-  gap: 0;
+  gap: clamp(9px, 1.3vw, 24px);
 }
 
 .nav-links li a {
-  display: block;
-  padding: 0.5rem 0.85rem;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.48);
-  text-decoration: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(0.75rem, 1vw, 1rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--cream);
   white-space: nowrap;
   transition: color 0.22s ease;
 }
 
-.nav-links li a:hover {
-  color: rgba(255, 255, 255, 0.88);
-}
-
-/* Active page: gold text plus a short gold underline accent */
-.nav-links li a {
-  position: relative;
-}
-
-.nav-links a.active:not(.nav-cta) {
-  color: var(--gold);
-}
-
-.nav-links a.active:not(.nav-cta)::after {
+.nav-links a:not(.nav-cta)::after {
   content: '';
   position: absolute;
-  left: 0.85rem;
-  right: 0.85rem;
-  bottom: 0.18rem;
-  height: 2px;
-  background: var(--gold);
-  border-radius: 1px;
-}
-
-/* Join: filled gold CTA, the nav's one primary action */
-.nav-links a.nav-cta {
-  color: var(--deep-navy);
-  background: linear-gradient(160deg, #DCC288 0%, var(--gold) 55%, #B59452 100%);
-  border: 1px solid rgba(201, 169, 97, 0.55);
-  border-radius: 3px;
-  padding: 0.52rem 1.35rem;
-  margin-left: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  box-shadow: 0 2px 10px rgba(201, 169, 97, 0.22);
-  transition: transform var(--t-fast), box-shadow var(--t-fast), filter var(--t-fast);
-}
-
-.nav-links a.nav-cta:hover {
-  color: var(--deep-navy);
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(201, 169, 97, 0.38);
-}
-
-/* Gold outline is invisible on a gold fill, so use a white ring instead */
-.nav-links a.nav-cta:focus-visible {
-  outline: 2px solid var(--white);
-  outline-offset: 2px;
-}
-
-.nav-links a.nav-cta.active {
-  filter: brightness(1.05);
-  box-shadow: 0 0 0 1px var(--gold), 0 2px 12px rgba(201, 169, 97, 0.35);
-}
-
-/* Hamburger toggle (hidden on desktop) */
-.nav-toggle {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  width: 40px;
-  height: 40px;
-  padding: 0.5rem;
-  background: none;
-  border: none;
-  cursor: pointer;
-  margin-left: 1rem;
-  flex-shrink: 0;
-}
-
-.hamburger-line {
-  display: block;
-  width: 20px;
+  inset: auto 0 5px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.75);
-  transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, width 0.25s ease;
-  transform-origin: center;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
 }
 
-.nav-toggle.active .hamburger-line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-.nav-toggle.active .hamburger-line:nth-child(2) { opacity: 0; width: 0; }
-.nav-toggle.active .hamburger-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.nav-links a:is(:hover, .active):not(.nav-cta) { color: var(--gold); }
+.nav-links a:is(:hover, :focus-visible, .active):not(.nav-cta)::after { transform: scaleX(1); }
 
-/* Visible X close button inside the mobile overlay menu (injected by JS).
-   Hidden on desktop where the menu is a normal inline row. */
-.nav-close { display: none; }
+.nav-links a.nav-cta {
+  padding-inline: clamp(14px, 1.3vw, 22px);
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--deep-navy);
+  font-weight: 700;
+  transition: background-color 0.22s ease;
+}
 
-/* --------------------------------------------------------------------------
-   7b. Mobile full-screen overlay menu
-   -------------------------------------------------------------------------- */
-.nav-overlay-bg {
-  display: none;
+.nav-links a.nav-cta:hover { background: var(--gold-light); }
+.nav-links a.nav-cta:focus-visible { outline-color: var(--cream); }
+.nav-links a.nav-cta.active { box-shadow: 0 0 0 1px var(--deep-navy), 0 0 0 2px var(--gold); }
+
+.nav-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(201, 169, 97, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cream);
+  --icon-accent: var(--gold);
+  flex-shrink: 0;
+  transition: border-color 0.22s ease, color 0.22s ease;
+}
+
+.nav-icon-button:hover {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+.nav-toggle { margin-inline-start: clamp(10px, 1.45vw, 24px); }
+
+.nav-locked {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
+.nav-drawer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--cream);
+}
+
+.nav-drawer::backdrop { background: rgb(5 15 34 / 65%); }
+
+.nav-drawer-panel {
+  --nav-pattern-width: 55px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+  height: 100%;
+  margin-inline-start: auto;
+  padding-inline-start: var(--nav-pattern-width);
+  background: var(--deep-navy);
+  border-inline-start: 1px solid rgba(201, 169, 97, 0.35);
+}
+
+.nav-drawer-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--nav-pattern-width);
+  background: var(--gold);
+  opacity: 0.65;
+  mask: url('../assets/images/nav-drawer-pattern.svg') center top / var(--nav-pattern-width) auto repeat-y;
+  pointer-events: none;
+}
+
+.nav-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: max(18px, env(safe-area-inset-top)) var(--pad-x) 14px;
+}
+
+.nav-drawer-title {
+  color: var(--gold-light);
+  font: 600 1.5rem/1.1 var(--font-display);
+}
+
+.nav-drawer-nav {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--pad-x) max(18px, env(safe-area-inset-bottom));
+}
+
+.nav-drawer-nav li { border-top: 1px solid rgba(201, 169, 97, 0.24); }
+.nav-drawer-nav li:last-child { border-bottom: 1px solid rgba(201, 169, 97, 0.24); }
+
+.nav-drawer-link {
+  display: grid;
+  gap: 4px;
+  padding: clamp(9px, 1.45vh, 16px) 0;
+}
+
+.nav-drawer-link:focus-visible { outline-offset: -2px; }
+
+.nav-drawer-name {
+  color: var(--cream);
+  font: 500 clamp(1.42rem, 2.5vw, 2rem)/1.12 var(--font-display);
+  transition: color 0.22s ease;
+}
+
+.nav-drawer-link:is(:hover, :focus-visible, [aria-current]) .nav-drawer-name { color: var(--gold); }
+
+.nav-drawer-description {
+  color: #bec8d7;
+  font: 400 0.8rem/1.45 var(--font-body);
+}
+
+@media (max-width: 767.98px) {
+  :root { --nav-expanded-height: 64px; }
+
+  #main-nav, #main-nav.scrolled {
+    --nav-mark-height: 32px;
+    --nav-wordmark-scale: 1;
+  }
+
+  .nav-links li:not(:last-child) { display: none; }
+  .nav-drawer-panel { --nav-pattern-width: 38px; width: 100%; border-inline-start: none; }
+}
+
+/* The intro already animates the wide links and the narrow toggle. Fade in
+   the extra controls in their respective layouts on the same reveal cue. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-drawer[open] .nav-drawer-panel { animation: nav-drawer-in 0.3s cubic-bezier(.23, 1, .32, 1) both; }
+  @keyframes nav-drawer-in {
+    from { transform: translateX(100%); }
+    to { transform: none; }
+  }
+
+  @keyframes nav-extra-in { to { opacity: 1; } }
+
+  @media (min-width: 961px) {
+    .intro-run:not(.hero-in) .nav-toggle { opacity: 0; }
+    .intro-run:not(.hero-in) .nav-revealing .nav-toggle { animation: nav-extra-in 0.7s ease 0.28s both; }
+  }
+
+  @media (max-width: 960px) {
+    .intro-run:not(.hero-in) .nav-links { opacity: 0; }
+    .intro-run:not(.hero-in) .nav-revealing .nav-links { animation: nav-extra-in 0.7s ease 0.1s both; }
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -3998,127 +4082,7 @@ textarea {
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
   :root {
-    --nav-height: 64px;
     --section-gap: clamp(3rem, 8vw, 5rem);
-  }
-
-  /* Nav: ensure logo and hamburger are always aligned correctly */
-  .nav-container {
-    justify-content: space-between;
-  }
-
-  .nav-logo {
-    flex: 0 0 auto;
-    max-width: calc(100% - 56px);
-  }
-
-  .nav-toggle {
-    display: flex;
-    flex: 0 0 auto;
-    margin-left: 0;
-  }
-
-  .nav-links {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(6, 14, 32, 0.98);
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-    z-index: 999;
-  }
-
-  .nav-links::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
-    opacity: 0.4;
-  }
-
-  .nav-links.open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-
-  /* Visible X close button, top right of the overlay menu */
-  .nav-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    top: 0.75rem;
-    right: 1rem;
-    width: 48px;
-    height: 48px;
-    background: none;
-    border: none;
-    color: var(--gold);
-    font-size: 2.4rem;
-    line-height: 1;
-    cursor: pointer;
-    z-index: 1001;
-  }
-
-  .nav-close span { display: block; margin-top: -0.18em; }
-
-  .nav-links li {
-    width: 100%;
-    text-align: center;
-  }
-
-  .nav-links li a {
-    display: inline-block;
-    padding: 0.65rem 2rem;
-    font-family: var(--font-serif);
-    font-size: clamp(1.6rem, 6vw, 2.4rem);
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    text-transform: none;
-    color: rgba(255, 255, 255, 0.45);
-    transition: color 0.22s ease;
-  }
-
-  .nav-links li a:hover,
-  .nav-links li a.active { color: var(--gold); }
-
-  .nav-links a.nav-cta {
-    font-family: var(--font-sans);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    border: 1px solid rgba(201, 169, 97, 0.55);
-    border-radius: 3px;
-    padding: 0.7rem 2.5rem;
-    margin-top: 0.75rem;
-    margin-left: 0;
-    display: inline-block;
-    color: var(--deep-navy);
-    background: linear-gradient(160deg, #DCC288 0%, var(--gold) 55%, #B59452 100%);
-    box-shadow: 0 2px 12px rgba(201, 169, 97, 0.3);
-  }
-
-  .nav-links a.nav-cta:hover {
-    color: var(--deep-navy);
-    filter: brightness(1.08);
-  }
-
-  /* Inset the active underline to match the overlay's wider link padding */
-  .nav-links a.active:not(.nav-cta)::after {
-    left: 2rem;
-    right: 2rem;
-    bottom: 0.4rem;
   }
 
   /* Hero */

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 55 164" fill="none" stroke="#000" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="tick" d="M0 -17.2 V-19"/>
+    <g id="sovereign">
+      <circle r="16"/>
+      <circle r="12.7"/>
+      <use href="#tick"/>
+      <use href="#tick" transform="rotate(22.5)"/>
+      <use href="#tick" transform="rotate(45)"/>
+      <use href="#tick" transform="rotate(67.5)"/>
+      <use href="#tick" transform="rotate(90)"/>
+      <use href="#tick" transform="rotate(112.5)"/>
+      <use href="#tick" transform="rotate(135)"/>
+      <use href="#tick" transform="rotate(157.5)"/>
+      <use href="#tick" transform="rotate(180)"/>
+      <use href="#tick" transform="rotate(202.5)"/>
+      <use href="#tick" transform="rotate(225)"/>
+      <use href="#tick" transform="rotate(247.5)"/>
+      <use href="#tick" transform="rotate(270)"/>
+      <use href="#tick" transform="rotate(292.5)"/>
+      <use href="#tick" transform="rotate(315)"/>
+      <use href="#tick" transform="rotate(337.5)"/>
+    </g>
+    <g id="crown">
+      <path d="M-18 -2 A18 18 0 0 0 18 -2 L12 -10 6 -2 0 -16 -6 -2 -12 -10 Z"/>
+      <circle cx="-12" cy="-11.2" r="1"/>
+      <circle cy="-17.2" r="1"/>
+      <circle cx="12" cy="-11.2" r="1"/>
+    </g>
+  </defs>
+  <use href="#sovereign" x="27.5" y="25"/>
+  <use href="#crown" x="27.5" y="66"/>
+  <use href="#sovereign" x="27.5" y="107"/>
+  <use href="#crown" x="27.5" y="148"/>
+</svg>

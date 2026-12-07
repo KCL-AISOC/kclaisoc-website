@@ -150,28 +150,41 @@ window.aisocFrame = (function () {
   }
 
   /* ------------------------------------------------------------------
-     2. Navigation, scroll state + active link + mobile overlay
+     2. Fixed header, active link and modal navigation drawer
      ------------------------------------------------------------------ */
   function initNav() {
-    var nav    = document.getElementById('main-nav');
-    var toggle = document.getElementById('nav-toggle');
-    var menu   = document.querySelector('.nav-links');
+    const announcement = null; // Optional { text, href, label }.
+    var nav = document.getElementById('main-nav');
+    if (!nav) return;
 
-    /* Scroll state */
-    if (nav) {
-      function updateNav() {
-        nav.classList.toggle('scrolled', window.scrollY > 40);
-      }
-      window.addEventListener('scroll', function () {
-        window.aisocFrame.request(updateNav);
-      }, { passive: true });
-      updateNav();
+    if (announcement) {
+      var strip = document.createElement('div');
+      var text = document.createElement('span');
+      var link = document.createElement('a');
+      strip.className = 'nav-announcement';
+      text.textContent = announcement.text;
+      link.href = announcement.href;
+      link.textContent = announcement.label;
+      strip.append(text, link);
+      nav.prepend(strip);
+      docEl.style.setProperty('--nav-announcement-height', '28px');
     }
 
-    /* Active page link. Guide sub-pages highlight Resources, their parent
-       section; aria-current keeps the state accessible to screen readers. */
+    function updateNav() {
+      nav.classList.toggle('scrolled', !docEl.classList.contains('intro-armed') && window.scrollY > 80);
+    }
+    window.addEventListener('scroll', function () {
+      window.aisocFrame.request(updateNav);
+    }, { passive: true });
+    window.addEventListener('pageshow', updateNav);
+    document.addEventListener('aisoc:intro-done', updateNav, { once: true });
+    document.addEventListener('aisoc:hero-reveal', function () {
+      nav.classList.add('nav-revealing');
+    }, { once: true });
+    updateNav();
+
+    /* Preserve the section highlight on articles, events and guides. */
     var page = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    /* Hosts that serve clean URLs (/about rather than /about.html). */
     if (page.indexOf('.') === -1) page += '.html';
     var sectionMap = {
       'spring-week-panel.html': 'events.html',
@@ -185,111 +198,124 @@ window.aisocFrame = (function () {
       'infrastructure-article.html': 'insights.html',
     };
     var target = sectionMap[page] || (page.endsWith('-article.html') ? 'insights.html' : page);
-    var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+    var navLinks = Array.from(nav.querySelectorAll('.nav-links a'));
+
     function matchesTarget(link) {
       var href = (link.getAttribute('href') || '').toLowerCase();
       return href === target || (target === 'index.html' && href === './');
     }
-    /* A page not covered above (e.g. a new event page) keeps whatever
-       active link its HTML already marks, instead of losing it. */
-    if (!navLinks.some(matchesTarget)) navLinks = [];
-    navLinks.forEach(function (link) {
-      if (matchesTarget(link)) {
-        link.classList.add('active');
-        link.setAttribute('aria-current', 'page');
-      } else {
-        link.classList.remove('active');
-        link.removeAttribute('aria-current');
-      }
-    });
-
-    if (!toggle || !menu) return;
-
-    /* Inject a visible X close button into the overlay menu. The full screen
-       overlay covers the hamburger toggle, so this gives the user a clear,
-       always reachable way to dismiss the menu. */
-    var closeBtn = menu.querySelector('.nav-close');
-    if (!closeBtn) {
-      closeBtn = document.createElement('button');
-      closeBtn.className = 'nav-close';
-      closeBtn.type = 'button';
-      closeBtn.setAttribute('aria-label', 'Close menu');
-      closeBtn.innerHTML = '<span aria-hidden="true">&times;</span>';
-      menu.appendChild(closeBtn);
+    if (navLinks.some(matchesTarget)) {
+      navLinks.forEach(function (link) {
+        var active = matchesTarget(link);
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
     }
-    closeBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      closeMenu();
+
+    var fallback = document.getElementById('nav-toggle');
+    var drawer = document.createElement('dialog');
+    if (!fallback || typeof drawer.showModal !== 'function') return;
+
+    drawer.className = 'nav-drawer';
+    drawer.id = 'nav-drawer';
+    drawer.setAttribute('aria-labelledby', 'nav-drawer-title');
+    drawer.setAttribute('data-cursor-theme', 'dark');
+    drawer.innerHTML = [
+      '<div class="nav-drawer-panel">',
+      '  <div class="nav-drawer-header">',
+      '    <h2 class="nav-drawer-title" id="nav-drawer-title">Menu</h2>',
+      '    <button class="nav-close nav-icon-button" type="button" aria-label="Close menu" autofocus>',
+      '      <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true" focusable="false">',
+      '        <use href="assets/icons/aisoc-icons.svg#icon-close"></use>',
+      '      </svg>',
+      '    </button>',
+      '  </div>',
+      '  <nav class="nav-drawer-nav" aria-label="Site pages"><ul role="list"></ul></nav>',
+      '</div>'
+    ].join('');
+
+    var descriptions = {
+      'about.html': 'Who we are and why we exist.',
+      'committee.html': 'The people running AISOC.',
+      'events.html': 'Panels, workshops and competitions.',
+      'insights.html': 'Our research and analysis.',
+      'resources.html': 'Guides for applications and careers.',
+      'partners.html': 'The firms we work with.',
+      'join.html': 'Become a member.'
+    };
+    var list = drawer.querySelector('ul');
+    navLinks.forEach(function (link) {
+      var href = link.getAttribute('href');
+      var description = descriptions[href];
+      if (!description) return;
+      var row = document.createElement('li');
+      var item = document.createElement('a');
+      var name = document.createElement('span');
+      var detail = document.createElement('span');
+      item.className = 'nav-drawer-link';
+      item.href = href;
+      if (link.hasAttribute('aria-current')) item.setAttribute('aria-current', link.getAttribute('aria-current'));
+      name.className = 'nav-drawer-name';
+      name.textContent = link.textContent;
+      detail.className = 'nav-drawer-description';
+      detail.textContent = description;
+      item.append(name, detail);
+      row.append(item);
+      list.append(row);
     });
+
+    var toggle = document.createElement('button');
+    toggle.id = fallback.id;
+    toggle.className = fallback.className;
+    toggle.type = 'button';
+    toggle.setAttribute('aria-label', 'Open menu');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', drawer.id);
+    toggle.setAttribute('aria-haspopup', 'dialog');
+    toggle.setAttribute('data-cursor-hide-on-click', '');
+    toggle.append(...fallback.childNodes);
+    fallback.replaceWith(toggle);
+    document.body.append(drawer);
+
+    var closeButton = drawer.querySelector('.nav-close');
+    var links = Array.from(list.querySelectorAll('a'));
+    var last = links[links.length - 1] || closeButton;
 
     function openMenu() {
-      toggle.classList.add('active');
-      menu.classList.add('open');
+      docEl.classList.add('nav-locked');
+      drawer.showModal();
       toggle.setAttribute('aria-expanded', 'true');
-      document.body.style.overflow = 'hidden';
-      document.querySelector('main').inert = true;
-      document.querySelector('footer').inert = true;
-      var firstLink = menu.querySelector('a');
-      // Focus after the overlay's visibility transition has completed.
-      setTimeout(function () {
-        if (firstLink && menu.classList.contains('open')) firstLink.focus();
-      }, 260);
-      if (typeof gsap !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.fromTo(menu.querySelectorAll('li'),
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out', stagger: 0.05, delay: 0.1 });
-      }
+      if (window.aisocCursor) window.aisocCursor.setLayer(drawer);
     }
 
-    function closeMenu() {
-      toggle.classList.remove('active');
-      menu.classList.remove('open');
+    function closeMenu(restoreFocus) {
+      if (!drawer.open) return;
+      drawer.close();
+      docEl.classList.remove('nav-locked');
       toggle.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-      document.querySelector('main').inert = false;
-      document.querySelector('footer').inert = false;
-      if (menu.contains(document.activeElement)) toggle.focus();
+      if (window.aisocCursor) window.aisocCursor.setLayer(document.body);
+      if (restoreFocus) toggle.focus({ preventScroll: true });
     }
 
-    toggle.addEventListener('click', function () {
-      menu.classList.contains('open') ? closeMenu() : openMenu();
+    toggle.addEventListener('click', openMenu);
+    closeButton.addEventListener('click', function () { closeMenu(true); });
+    drawer.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      closeMenu(true);
     });
-
-    menu.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', closeMenu);
+    drawer.addEventListener('click', function (event) {
+      if (event.target === drawer) closeMenu(true);
+      else if (event.target.closest('a') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeMenu(false);
     });
-
-    /* Tapping the overlay anywhere that is not a navigation link closes the
-       menu, so the user can dismiss it by tapping the page area beside it. */
-    menu.addEventListener('click', function (e) {
-      if (!e.target.closest('a')) closeMenu();
+    drawer.addEventListener('keydown', function (event) {
+      if (event.key !== 'Tab') return;
+      var edge = event.shiftKey ? closeButton : last;
+      if (document.activeElement !== edge) return;
+      event.preventDefault();
+      (event.shiftKey ? last : closeButton).focus();
     });
-
-    document.addEventListener('click', function (e) {
-      if (menu.classList.contains('open') &&
-          !menu.contains(e.target) &&
-          !toggle.contains(e.target)) {
-        closeMenu();
-      }
-    });
-
-    var desktopMenu = window.matchMedia('(min-width: 961px)');
-    function resetMenu(e) { if (e.matches) closeMenu(); }
-    if (desktopMenu.addEventListener) desktopMenu.addEventListener('change', resetMenu);
-    else desktopMenu.addListener(resetMenu);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Tab' && menu.classList.contains('open')) {
-        var focusable = Array.from(menu.querySelectorAll('a, button'));
-        var first = focusable[0], last = focusable[focusable.length - 1];
-        if (!menu.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
-        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-      if (e.key === 'Escape' && menu.classList.contains('open')) {
-        closeMenu();
-        toggle.focus();
-      }
-    });
+    window.addEventListener('pagehide', function () { closeMenu(false); });
   }
 
   /* ------------------------------------------------------------------
@@ -933,7 +959,7 @@ window.aisocFrame = (function () {
      data-cursor-hide-on-click         hide the cursor once clicked
      data-cursor-theme="dark"          navy surface (on a section)
 
-   API: window.aisocCursor.hide(), .show(), .refresh()
+   API: window.aisocCursor.hide(), .show(), .refresh(), .setLayer(element)
    ========================================================================== */
 (function () {
   'use strict';
@@ -957,10 +983,9 @@ window.aisocFrame = (function () {
       '.ia-stat-block, .ia-chart-wrap, .ia-compare-chart, .ia-why-card, .sw-callout, ' +
       '.co-callout, .cv-formula-box, [style*="background: var(--navy)"]'],
     ['data-cursor-class', 'gold',
-      '.btn-primary, .editorial-button, body:not(.page-home) .nav-links .nav-cta, ' +
+      '.btn-primary, .editorial-button, .nav-links .nav-cta, ' +
       '.page-about [aria-labelledby="who-we-are-heading"], .partner-kpi-source'],
     ['data-cursor-padding', '7', '.nav-logo, .footer-logo-link'],
-    ['data-cursor-hide-on-click', '', '.nav-toggle'],
     ['data-cursor-cover', '', '.social-icon, button[type="submit"], input[type="submit"]']
   ];
 
@@ -1173,7 +1198,13 @@ window.aisocFrame = (function () {
     window.aisocCursor = {
       hide: function () { hiddenByApi = true; schedule(); },
       show: function () { hiddenByApi = false; schedule(); },
-      refresh: schedule
+      refresh: schedule,
+      setLayer: function (layer) {
+        layer.appendChild(cursor);
+        // The click revealed a different surface under the stationary pointer.
+        pointer.inside = false;
+        schedule();
+      }
     };
   }
 
