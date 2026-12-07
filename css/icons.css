@@ -1,0 +1,48 @@
+.aisoc-icon {
+  display: inline-block;
+  inline-size: var(--icon-size, 1em);
+  block-size: var(--icon-size, 1em);
+  flex: none;
+  vertical-align: middle;
+}
+
+.aisoc-icon > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aisoc-icon[data-icon-ready] {
+    --icon-draw-time: 250ms;
+    --icon-draw-step: 32ms;
+    /* Match the dash to the rendered length of the non-scaling stroke. */
+    --icon-dash: calc(var(--icon-size, 1em) / 48);
+  }
+
+  .aisoc-icon[data-icon-ready][data-icon-draw]:not(.is-drawn) :is(.icon-line, .icon-accent) {
+    opacity: 0;
+  }
+
+  .aisoc-icon[data-icon-ready].is-drawn .icon-line {
+    animation: aisoc-icon-draw var(--icon-draw-time) cubic-bezier(.23, 1, .32, 1) both;
+    animation-delay: calc(var(--icon-order) * var(--icon-draw-step));
+  }
+
+  .aisoc-icon[data-icon-ready].is-drawn .icon-accent {
+    animation: aisoc-icon-fill 130ms ease-out both;
+    animation-delay: calc(var(--icon-draw-time) + var(--icon-order) * var(--icon-draw-step));
+  }
+
+  @keyframes aisoc-icon-draw {
+    0%, 99.9% { stroke-dasharray: var(--icon-dash) var(--icon-dash); }
+    0% { opacity: 0; stroke-dashoffset: var(--icon-dash); }
+    2% { opacity: 1; }
+    100% { opacity: 1; stroke-dashoffset: 0; stroke-dasharray: none; }
+  }
+
+  @keyframes aisoc-icon-fill {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

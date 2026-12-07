@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="title">
+  <title id="title">Close: A cross with a gold tip</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M12 12 L36 36"/>
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M12 36 L36 12"/>
+    <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="36" cy="12" r="3.5"/>
+  </g>
+</svg>

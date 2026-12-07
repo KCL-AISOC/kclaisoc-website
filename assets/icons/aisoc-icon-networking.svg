@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="title">
+  <title id="title">Networking: Three connected people</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M21.5 16.5 L13 31"/>
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M26.5 16.5 L35 31"/>
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M16 36 H32"/>
+    <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="10.5" cy="36" r="5.5"/>
+    <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="37.5" cy="36" r="5.5"/>
+    <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="24" cy="11" r="6"/>
+  </g>
+</svg>

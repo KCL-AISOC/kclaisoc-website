@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="title">
+  <title id="title">Hedge funds: A long half and a short half</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M5 22 A19 17 0 0 1 43 22 Z"/>
+    <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M5 26 A19 17 0 0 0 43 26 Z"/>
+  </g>
+</svg>

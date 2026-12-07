@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>AISOC icon preview</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/icons.css">
+  <style>
+    body { background: var(--cream); color: var(--navy); }
+    .study { width: min(100% - 32px, 1440px); margin: 0 auto; padding-block: 44px 72px; }
+    .study-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+    .study-header h1 { font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.5rem); }
+    .study-header p { margin-top: 8px; color: var(--text-secondary); }
+    .replay { padding: 10px 18px; min-height: 44px; background: var(--deep-navy); color: var(--cream); border: 0; }
+    .replay:focus-visible { outline: 2px solid var(--navy); outline-offset: 4px; }
+    .collection { margin-top: 32px; padding: 0; }
+    .collection h2 { margin-bottom: 12px; font-size: 1.65rem; }
+    .specimens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 338px), 1fr)); gap: 14px; }
+    .specimen { border: 1px solid var(--border-light); min-width: 0; }
+    .specimen h3 { padding: 9px 12px; font: 600 .875rem/1.4 var(--font-body); }
+    .swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .swatch { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 110px; --icon-accent: var(--gold); }
+    .swatch--navy { background: var(--deep-navy); color: var(--cream); }
+    .swatch--cream { color: var(--navy); }
+    .hover-help { display: none; }
+
+    @media (max-width: 360px) {
+      .study { width: calc(100% - 24px); }
+      .swatches { grid-template-columns: 1fr; }
+    }
+
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .study[data-enhanced] .hover-help { display: inline; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .replay { display: none; }
+    }
+  </style>
+  <script src="../js/icons.js" defer></script>
+</head>
+<body>
+  <main class="study">
+    <header class="study-header">
+      <div>
+        <h1>AISOC icon preview</h1>
+        <p>20, 32 and 96 px on navy and cream. <span class="hover-help">Hover a tile to see it draw.</span></p>
+      </div>
+      <button id="replay" class="replay" type="button" hidden>Replay all icons</button>
+    </header>
+
+    <section class="collection">
+      <h2>Asset classes</h2>
+      <div class="specimens">
+        <article class="specimen" data-icon-hover>
+          <h3>Private equity</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="private-equity" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-equity"/></svg></span>
+              <span class="aisoc-icon" data-icon="private-equity" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-equity"/></svg></span>
+              <span class="aisoc-icon" data-icon="private-equity" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-equity"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="private-equity" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-equity"/></svg></span>
+              <span class="aisoc-icon" data-icon="private-equity" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-equity"/></svg></span>
+              <span class="aisoc-icon" data-icon="private-equity" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-equity"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Hedge funds</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="hedge-funds" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-hedge-funds"/></svg></span>
+              <span class="aisoc-icon" data-icon="hedge-funds" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-hedge-funds"/></svg></span>
+              <span class="aisoc-icon" data-icon="hedge-funds" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-hedge-funds"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="hedge-funds" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-hedge-funds"/></svg></span>
+              <span class="aisoc-icon" data-icon="hedge-funds" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-hedge-funds"/></svg></span>
+              <span class="aisoc-icon" data-icon="hedge-funds" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-hedge-funds"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Infrastructure</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="infrastructure" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-infrastructure"/></svg></span>
+              <span class="aisoc-icon" data-icon="infrastructure" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-infrastructure"/></svg></span>
+              <span class="aisoc-icon" data-icon="infrastructure" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-infrastructure"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="infrastructure" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-infrastructure"/></svg></span>
+              <span class="aisoc-icon" data-icon="infrastructure" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-infrastructure"/></svg></span>
+              <span class="aisoc-icon" data-icon="infrastructure" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-infrastructure"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Real assets</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="real-assets" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-real-assets"/></svg></span>
+              <span class="aisoc-icon" data-icon="real-assets" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-real-assets"/></svg></span>
+              <span class="aisoc-icon" data-icon="real-assets" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-real-assets"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="real-assets" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-real-assets"/></svg></span>
+              <span class="aisoc-icon" data-icon="real-assets" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-real-assets"/></svg></span>
+              <span class="aisoc-icon" data-icon="real-assets" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-real-assets"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Private credit</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="private-credit" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-credit"/></svg></span>
+              <span class="aisoc-icon" data-icon="private-credit" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-credit"/></svg></span>
+              <span class="aisoc-icon" data-icon="private-credit" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-credit"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="private-credit" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-credit"/></svg></span>
+              <span class="aisoc-icon" data-icon="private-credit" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-credit"/></svg></span>
+              <span class="aisoc-icon" data-icon="private-credit" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-private-credit"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Venture capital</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="venture-capital" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-venture-capital"/></svg></span>
+              <span class="aisoc-icon" data-icon="venture-capital" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-venture-capital"/></svg></span>
+              <span class="aisoc-icon" data-icon="venture-capital" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-venture-capital"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="venture-capital" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-venture-capital"/></svg></span>
+              <span class="aisoc-icon" data-icon="venture-capital" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-venture-capital"/></svg></span>
+              <span class="aisoc-icon" data-icon="venture-capital" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-venture-capital"/></svg></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="collection">
+      <h2>Society</h2>
+      <div class="specimens">
+        <article class="specimen" data-icon-hover>
+          <h3>Speakers</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="speakers" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-speakers"/></svg></span>
+              <span class="aisoc-icon" data-icon="speakers" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-speakers"/></svg></span>
+              <span class="aisoc-icon" data-icon="speakers" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-speakers"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="speakers" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-speakers"/></svg></span>
+              <span class="aisoc-icon" data-icon="speakers" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-speakers"/></svg></span>
+              <span class="aisoc-icon" data-icon="speakers" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-speakers"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Workshops</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="workshops" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-workshops"/></svg></span>
+              <span class="aisoc-icon" data-icon="workshops" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-workshops"/></svg></span>
+              <span class="aisoc-icon" data-icon="workshops" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-workshops"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="workshops" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-workshops"/></svg></span>
+              <span class="aisoc-icon" data-icon="workshops" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-workshops"/></svg></span>
+              <span class="aisoc-icon" data-icon="workshops" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-workshops"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Competitions</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="competitions" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-competitions"/></svg></span>
+              <span class="aisoc-icon" data-icon="competitions" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-competitions"/></svg></span>
+              <span class="aisoc-icon" data-icon="competitions" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-competitions"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="competitions" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-competitions"/></svg></span>
+              <span class="aisoc-icon" data-icon="competitions" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-competitions"/></svg></span>
+              <span class="aisoc-icon" data-icon="competitions" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-competitions"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Networking</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="networking" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-networking"/></svg></span>
+              <span class="aisoc-icon" data-icon="networking" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-networking"/></svg></span>
+              <span class="aisoc-icon" data-icon="networking" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-networking"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="networking" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-networking"/></svg></span>
+              <span class="aisoc-icon" data-icon="networking" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-networking"/></svg></span>
+              <span class="aisoc-icon" data-icon="networking" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-networking"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Research</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="research" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-research"/></svg></span>
+              <span class="aisoc-icon" data-icon="research" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-research"/></svg></span>
+              <span class="aisoc-icon" data-icon="research" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-research"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="research" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-research"/></svg></span>
+              <span class="aisoc-icon" data-icon="research" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-research"/></svg></span>
+              <span class="aisoc-icon" data-icon="research" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-research"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Events</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="events" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-events"/></svg></span>
+              <span class="aisoc-icon" data-icon="events" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-events"/></svg></span>
+              <span class="aisoc-icon" data-icon="events" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-events"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="events" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-events"/></svg></span>
+              <span class="aisoc-icon" data-icon="events" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-events"/></svg></span>
+              <span class="aisoc-icon" data-icon="events" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-events"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Careers</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="careers" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-careers"/></svg></span>
+              <span class="aisoc-icon" data-icon="careers" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-careers"/></svg></span>
+              <span class="aisoc-icon" data-icon="careers" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-careers"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="careers" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-careers"/></svg></span>
+              <span class="aisoc-icon" data-icon="careers" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-careers"/></svg></span>
+              <span class="aisoc-icon" data-icon="careers" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-careers"/></svg></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="collection">
+      <h2>Interface</h2>
+      <div class="specimens">
+        <article class="specimen" data-icon-hover>
+          <h3>Arrow</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="arrow" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-arrow"/></svg></span>
+              <span class="aisoc-icon" data-icon="arrow" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-arrow"/></svg></span>
+              <span class="aisoc-icon" data-icon="arrow" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-arrow"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="arrow" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-arrow"/></svg></span>
+              <span class="aisoc-icon" data-icon="arrow" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-arrow"/></svg></span>
+              <span class="aisoc-icon" data-icon="arrow" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-arrow"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Menu</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="menu" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-menu"/></svg></span>
+              <span class="aisoc-icon" data-icon="menu" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-menu"/></svg></span>
+              <span class="aisoc-icon" data-icon="menu" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-menu"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="menu" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-menu"/></svg></span>
+              <span class="aisoc-icon" data-icon="menu" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-menu"/></svg></span>
+              <span class="aisoc-icon" data-icon="menu" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-menu"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Plus</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="plus" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-plus"/></svg></span>
+              <span class="aisoc-icon" data-icon="plus" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-plus"/></svg></span>
+              <span class="aisoc-icon" data-icon="plus" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-plus"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="plus" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-plus"/></svg></span>
+              <span class="aisoc-icon" data-icon="plus" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-plus"/></svg></span>
+              <span class="aisoc-icon" data-icon="plus" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-plus"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Close</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="close" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-close"/></svg></span>
+              <span class="aisoc-icon" data-icon="close" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-close"/></svg></span>
+              <span class="aisoc-icon" data-icon="close" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-close"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="close" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-close"/></svg></span>
+              <span class="aisoc-icon" data-icon="close" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-close"/></svg></span>
+              <span class="aisoc-icon" data-icon="close" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-close"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Search</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="search" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-search"/></svg></span>
+              <span class="aisoc-icon" data-icon="search" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-search"/></svg></span>
+              <span class="aisoc-icon" data-icon="search" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-search"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="search" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-search"/></svg></span>
+              <span class="aisoc-icon" data-icon="search" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-search"/></svg></span>
+              <span class="aisoc-icon" data-icon="search" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-search"/></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="specimen" data-icon-hover>
+          <h3>Chevron down</h3>
+          <div class="swatches" aria-hidden="true">
+            <div class="swatch swatch--navy">
+              <span class="aisoc-icon" data-icon="chevron-down" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-chevron-down"/></svg></span>
+              <span class="aisoc-icon" data-icon="chevron-down" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-chevron-down"/></svg></span>
+              <span class="aisoc-icon" data-icon="chevron-down" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-chevron-down"/></svg></span>
+            </div>
+            <div class="swatch swatch--cream">
+              <span class="aisoc-icon" data-icon="chevron-down" style="--icon-size: 20px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-chevron-down"/></svg></span>
+              <span class="aisoc-icon" data-icon="chevron-down" style="--icon-size: 32px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-chevron-down"/></svg></span>
+              <span class="aisoc-icon" data-icon="chevron-down" style="--icon-size: 96px"><svg viewBox="0 0 48 48" focusable="false"><use href="../assets/icons/aisoc-icons.svg#icon-chevron-down"/></svg></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async function () {
+      await window.AISOCIcons?.hydrate();
+
+      const study = document.querySelector('.study');
+      if (!study.querySelector('[data-icon-ready]')) return;
+
+      const replay = document.getElementById('replay');
+      study.setAttribute('data-enhanced', '');
+      replay.hidden = false;
+      replay.addEventListener('click', function () {
+        window.AISOCIcons.redraw(study);
+      });
+    });
+  </script>
+</body>
+</html>

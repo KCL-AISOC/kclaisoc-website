@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- KCL AISOC icons, 48-unit grid. Each symbol matches its standalone SVG. -->
+  <symbol id="icon-private-equity" viewBox="0 0 48 48">
+    <title>Private equity: An owned slice of a circle</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M24 5 A19 19 0 1 0 43 24 L24 24 Z"/>
+      <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M27 5.2 A19 19 0 0 1 42.8 21 H27 Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-hedge-funds" viewBox="0 0 48 48">
+    <title>Hedge funds: A long half and a short half</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M5 22 A19 17 0 0 1 43 22 Z"/>
+      <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M5 26 A19 17 0 0 0 43 26 Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-infrastructure" viewBox="0 0 48 48">
+    <title>Infrastructure: An arch bridge</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M9 19 V39"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M39 19 V39"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M9 36 A15 15 0 0 1 39 36"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M15 14 V9"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M33 14 V9"/>
+      <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M5 14 H43 V19 H5 Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-real-assets" viewBox="0 0 48 48">
+    <title>Real assets: A domed building</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M8 24 H40"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M12 24 V40"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M24 24 V40"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M36 24 V40"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M7 40 H41"/>
+      <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M9 20 A15 15 0 0 1 39 20 Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-private-credit" viewBox="0 0 48 48">
+    <title>Private credit: Two linked rings with a filled overlap</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="17" cy="24" r="12"/>
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="31" cy="24" r="12"/>
+      <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M24 14.253 A12 12 0 0 1 24 33.747 A12 12 0 0 1 24 14.253 Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-venture-capital" viewBox="0 0 48 48">
+    <title>Venture capital: A seed growing along a curve</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M9 34 A30 30 0 0 1 32.5 10.6"/>
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="8.5" cy="38.5" r="3.5"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="37.5" cy="10" r="5"/>
+    </g>
+  </symbol>
+  <symbol id="icon-speakers" viewBox="0 0 48 48">
+    <title>Speakers: A voice carrying outwards</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M15.8 16.2 A11 11 0 0 1 15.8 31.8"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M21.4 10.6 A19 19 0 0 1 21.4 37.4"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M27.1 4.9 A27 27 0 0 1 27.1 43.1"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="8.5" cy="24" r="4.5"/>
+    </g>
+  </symbol>
+  <symbol id="icon-workshops" viewBox="0 0 48 48">
+    <title>Workshops: Four seats around a table</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="24" cy="24" r="11"/>
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="11" cy="11" r="5.25"/>
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="37" cy="11" r="5.25"/>
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="11" cy="37" r="5.25"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="37" cy="37" r="5.25"/>
+    </g>
+  </symbol>
+  <symbol id="icon-competitions" viewBox="0 0 48 48">
+    <title>Competitions: A podium with the winner at the top</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M5 30 H17 V22 H31 V33 H43 V42 H5 Z"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M17 30 V42"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M31 33 V42"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="24" cy="11" r="6"/>
+    </g>
+  </symbol>
+  <symbol id="icon-networking" viewBox="0 0 48 48">
+    <title>Networking: Three connected people</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M21.5 16.5 L13 31"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M26.5 16.5 L35 31"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M16 36 H32"/>
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="10.5" cy="36" r="5.5"/>
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="37.5" cy="36" r="5.5"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="24" cy="11" r="6"/>
+    </g>
+  </symbol>
+  <symbol id="icon-research" viewBox="0 0 48 48">
+    <title>Research: A report with a point highlighted</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M9 5 H29 L39 15 V43 H9 Z"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M29 5 V15 H39"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M15 35 L22 28 L27 32 L32 24"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="32" cy="24" r="3.5"/>
+    </g>
+  </symbol>
+  <symbol id="icon-events" viewBox="0 0 48 48">
+    <title>Events: A marked day on a calendar</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M7 11 H41 V42 H7 Z"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M7 20 H41"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M16 6 V15"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M32 6 V15"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="24" cy="31" r="4.5"/>
+    </g>
+  </symbol>
+  <symbol id="icon-careers" viewBox="0 0 48 48">
+    <title>Careers: Steps leading up to a flag</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M5 42 H15 V34 H25 V26 H35 V18 H43"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M35 18 V6"/>
+      <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M35 5 H43 L40 9 L43 13 H35 Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-arrow" viewBox="0 0 48 48">
+    <title>Arrow: A link out arrow with a gold starting point</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M11 37 L38 10"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M24 10 H38 V24"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="11" cy="37" r="3.75"/>
+    </g>
+  </symbol>
+  <symbol id="icon-menu" viewBox="0 0 48 48">
+    <title>Menu: Three lines with a gold point</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M7 13 H41"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M7 24 H41"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M7 35 H27"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="37" cy="35" r="3.75"/>
+    </g>
+  </symbol>
+  <symbol id="icon-plus" viewBox="0 0 48 48">
+    <title>Plus: A plus with a gold tip</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M24 9 V39"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M9 24 H39"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="24" cy="9" r="3.5"/>
+    </g>
+  </symbol>
+  <symbol id="icon-close" viewBox="0 0 48 48">
+    <title>Close: A cross with a gold tip</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M12 12 L36 36"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M12 36 L36 12"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="36" cy="12" r="3.5"/>
+    </g>
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 48 48">
+    <title>Search: A magnifying glass with a gold handle</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="20" cy="20" r="13"/>
+      <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M28.5 32.5 A2.83 2.83 0 0 1 32.5 28.5 L42 38 A2.83 2.83 0 0 1 38 42 Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-chevron-down" viewBox="0 0 48 48">
+    <title>Chevron down: A down chevron with a gold tip</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M8 17 L24 33 L40 17"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="40" cy="17" r="3.5"/>
+    </g>
+  </symbol>
+</svg>

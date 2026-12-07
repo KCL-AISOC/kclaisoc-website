@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="title">
+  <title id="title">Real assets: A domed building</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M8 24 H40"/>
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M12 24 V40"/>
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M24 24 V40"/>
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M36 24 V40"/>
+    <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M7 40 H41"/>
+    <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M9 20 A15 15 0 0 1 39 20 Z"/>
+  </g>
+</svg>

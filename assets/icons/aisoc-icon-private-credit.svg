@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="title">
+  <title id="title">Private credit: Two linked rings with a filled overlap</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="17" cy="24" r="12"/>
+    <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="31" cy="24" r="12"/>
+    <path class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" d="M24 14.253 A12 12 0 0 1 24 33.747 A12 12 0 0 1 24 14.253 Z"/>
+  </g>
+</svg>
