@@ -157,7 +157,7 @@ var MEMBERS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7vrVQ
      too narrow it starts just right of the text and shrinks to fit, letting
      up to a quarter of it sit behind the film. On phones, with no free
      space, a smaller lion bleeds off the right edge beside the headline. */
-  var RATIO = 0.712;   /* lion width / height, from lion-line.svg */
+  var RATIO = 421 / 625;   /* lion width / height, from lion-line.svg */
   function placeLion(box, measure) {
     var height = box.height * 0.76;
     var width = height * RATIO;
