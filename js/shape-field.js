@@ -731,6 +731,26 @@
           return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.92, cy: box.height / 3, height: Math.max(140, Math.min(170, box.height * 0.5)) };
         }
       });
+    },
+
+    /* partners.html: a mix led by half circles, three arrival fills, and
+       a smaller lion low in the open space to the right. On phones it
+       sits above the long heading. */
+    partners: function (container) {
+      return titleBand(container, {
+        seed: 6079,
+        mix: [0.25, 0.75],
+        tones: ['tint', 'stone', 'gold', 'navy'],
+        cell: 108,
+        count: function (w) { return w < 768 ? 4 : w < 1024 ? 8 : Math.min(14, 10 + Math.round((w - 1024) / 170)); },
+        autoFill: 3,
+        lion: function (box, ctx) {
+          if (ctx.narrow) {
+            return { cx: box.width - ctx.pad - 54 * 0.36, cy: 30, height: 54 };
+          }
+          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.68, cy: box.height * 0.7, height: Math.min(126, box.height * 0.42) };
+        }
+      });
     }
   };
 
