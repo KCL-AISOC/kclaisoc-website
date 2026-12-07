@@ -16,6 +16,7 @@
   // The film autoplays muted, pauses offscreen, and remembers an explicit pause.
   var video = document.getElementById('capital-film');
   var button = document.querySelector('.film-toggle');
+  var stopFilm;
   if (video && button) {
     var requested = !motion.matches;
     var inView = false;
@@ -26,6 +27,7 @@
       button.innerHTML = video.paused ? 'Play film <span aria-hidden="true">▷</span>' : 'Pause film <span aria-hidden="true">Ⅱ</span>';
     }
     function pause() { video.pause(); label(); }
+    stopFilm = function () { requested = false; pause(); };
     async function play() {
       /* The homepage intro (js/intro.js) holds the film until it finishes. */
       if (document.documentElement.classList.contains('intro-armed')) return;
@@ -122,7 +124,7 @@
   function motionChange() {
     if (!motion.matches) return;
     activeAnimations.forEach(function (animation) { animation.cancel(); });
-    if (video && button) { requested = false; pause(); }
+    if (stopFilm) stopFilm();
   }
   if (motion.addEventListener) motion.addEventListener('change', motionChange);
   else motion.addListener(motionChange);

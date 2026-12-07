@@ -228,6 +228,7 @@
       }
 
       list = list.slice(0, limit);
+      if (!list.length && which === 'upcoming' && container.querySelector('.events-empty')) return;
       container.textContent = '';
 
       /* data-event-feature: when falling back to past events, show the
@@ -251,9 +252,7 @@
       });
     });
 
-    if (!upcoming.length) {
-      document.querySelectorAll('[data-event-filter]').forEach(function (bar) { bar.hidden = true; });
-    }
+    document.querySelectorAll('[data-event-filter]').forEach(function (bar) { bar.hidden = !upcoming.length; });
   }
 
   /* ---- an event's own page ---- */

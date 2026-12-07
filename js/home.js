@@ -164,7 +164,10 @@ var MEMBERS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7vrVQ
     var film = measure(one('.film-window'));
     if (window.matchMedia('(max-width: 640px)').matches || !film) {
       var head = measure(one('.opening h1'));
+      /* Keep the glow beside the headline, clear of the eyebrow and the
+         introductory copy above and below it. */
       var small = box.height * 0.45;
+      if (head) small = Math.min(small, head.height + 32);
       return { cx: box.width - small * RATIO * 0.1, cy: head ? head.top + head.height / 2 : box.height / 2, height: small };
     }
     var right = textRight();

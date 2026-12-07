@@ -22,6 +22,11 @@
       card.classList.remove('hidden');
     });
 
+    var visibleCards = [];
+    function showCards() {
+      visibleCards.forEach(function (card) { card.classList.add('visible'); });
+    }
+
     filterBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var filter = btn.getAttribute('data-filter');
@@ -35,6 +40,7 @@
         btn.setAttribute('aria-pressed', 'true');
 
         // Filter cards
+        visibleCards = [];
         eventCards.forEach(function (card) {
           var category = card.getAttribute('data-category');
           var show = filter === 'all' || category === filter;
@@ -42,15 +48,14 @@
           if (show) {
             // Unhide: first remove hidden, then trigger reflow, then add visible
             card.classList.remove('hidden');
-            // Small delay so CSS transition fires properly
-            requestAnimationFrame(function () {
-              card.classList.add('visible');
-            });
+            visibleCards.push(card);
           } else {
             card.classList.remove('visible');
             card.classList.add('hidden');
           }
         });
+        if (window.aisocFrame) window.aisocFrame.request(showCards);
+        else showCards();
       });
     });
   }

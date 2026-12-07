@@ -52,6 +52,11 @@
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="css/editorial.css">
+  <style>
+    .filter-bar[hidden] { display: none; }
+    .reveals-on .events-past .events-grid:empty { min-height: 16rem; }
+    .events-empty--card p { max-width: 42rem; }
+  </style>
 </head>
 <body class="page-events">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -118,7 +123,7 @@
           Each event card's data-category must match one of:
             workshops | speakers | competitions | networking
         -->
-        <div class="filter-bar" role="group" aria-label="Filter events by type" data-event-filter>
+        <div class="filter-bar" role="group" aria-label="Filter events by type" data-event-filter hidden>
           <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
           <button class="filter-btn" data-filter="workshops" aria-pressed="false">Workshops</button>
           <button class="filter-btn" data-filter="speakers" aria-pressed="false">Speaker Events</button>
@@ -129,9 +134,10 @@
         <!-- Events are rendered from js/event-data.js by js/event-listings.js.
              To add one, edit js/event-data.js only. -->
         <div class="events-grid" id="events-grid" data-event-list="upcoming" data-event-layout="card">
-          <noscript>
-            <p class="events-empty">Follow <a href="https://www.instagram.com/kclaisoc" target="_blank" rel="noopener noreferrer">@kclaisoc</a> for upcoming events.</p>
-          </noscript>
+          <div class="events-empty events-empty--card">
+            <p class="events-empty-title">No upcoming events right now.</p>
+            <p>New dates are announced on <a href="https://www.instagram.com/kclaisoc" target="_blank" rel="noopener noreferrer">Instagram</a> and to members first. <a href="join.html">Join the society</a> to hear about them.</p>
+          </div>
         </div>
 
       </div>
@@ -298,7 +304,7 @@
       </div>
 
       <nav class="footer-nav" aria-label="Footer navigation">
-        <h4>Navigate</h4>
+        <h2>Navigate</h2>
         <ul role="list">
           <li><a href="index.html">Home</a></li>
           <li><a href="about.html">About</a></li>
@@ -312,7 +318,7 @@
       </nav>
 
       <div class="footer-social">
-        <h4>Follow Us</h4>
+        <h2>Follow Us</h2>
         <div class="footer-social-links">
           <a href="https://www.instagram.com/kclaisoc"
              class="social-icon"
