@@ -451,9 +451,6 @@
         </div>
       </div>
     </section>
-    <!-- Latest insights: the three most recent pieces from insights.html.
-         insights.html is hardcoded (there is no data file), so when a new
-         piece is published there, update this list to match. -->
     <section class="programme home-insights" aria-labelledby="home-insights-heading">
       <div class="container">
         <div class="section-kicker">
@@ -474,25 +471,27 @@
             </a>
           </div>
         </div>
-        <ol class="home-insights-list" role="list">
-          <li class="home-insight reveal">
+        <ol class="home-insights-list" role="list" data-insights-latest>
+          <!-- Generated latest insights -->
+          <li class="home-insight">
             <p class="insight-category">Venture Capital</p>
             <h3><a href="vc-concentration-article.html">The Great Concentration: Why Record Venture Funding Is Not the Boom It Looks Like</a></h3>
-            <p class="insight-date">6 August 2026</p>
+            <p class="insight-date"><time datetime="2026-08-06">6 August 2026</time></p>
             <a href="vc-concentration-article.html" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
           </li>
-          <li class="home-insight reveal">
+          <li class="home-insight">
             <p class="insight-category">Hedge Funds</p>
-            <h3><a href="situational-awareness-article.html">The Fund That Couldn't See Itself</a></h3>
-            <p class="insight-date">1 August 2026</p>
+            <h3><a href="situational-awareness-article.html">The Fund That Couldn&#39;t See Itself</a></h3>
+            <p class="insight-date"><time datetime="2026-08-01">1 August 2026</time></p>
             <a href="situational-awareness-article.html" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
           </li>
-          <li class="home-insight reveal">
+          <li class="home-insight">
             <p class="insight-category">Private Equity</p>
             <h3><a href="pe-exit-crisis-article.html">The $3.8 Trillion Traffic Jam: Why Private Equity Cannot Sell</a></h3>
-            <p class="insight-date">9 July 2026</p>
+            <p class="insight-date"><time datetime="2026-07-09">9 July 2026</time></p>
             <a href="pe-exit-crisis-article.html" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
           </li>
+          <!-- End generated latest insights -->
         </ol>
       </div>
     </section>
@@ -590,6 +589,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha512-onMTRKJBKz8M1TnqqDuGBlowlH0ohFzMXYRNebz+yOcc5TQr/zAKsthzhuv0hiyUKEiQEQXEynnXCvNTOk50dg==" crossorigin="anonymous" defer></script>
   <script src="js/event-data.js" defer></script>
   <script src="js/event-listings.js" defer></script>
+  <script src="js/insights-data.js" defer></script>
+  <script src="js/insights.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/shape-field.js" defer></script>
   <script src="js/home.js" defer></script>

@@ -53,6 +53,7 @@
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="css/editorial.css">
   <link rel="stylesheet" href="css/shape-styles.css">
+  <link rel="stylesheet" href="css/insights.css">
 </head>
 <body class="page-insights">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -103,159 +104,293 @@
       </div>
     </header>
 
-    <!-- ============================================================
-         INSIGHTS GRID
-         ============================================================ -->
-    <section aria-labelledby="insights-heading">
+    <section class="insights-highlights" aria-labelledby="insights-highlights-heading">
       <div class="container">
-
-        <h2 id="insights-heading" class="reveal" style="margin-bottom: 2.5rem;">Latest Pieces</h2>
-
-        <!--
-          HOW TO ADD A REAL INSIGHT ARTICLE
-          1. Copy one of the .insight-card article blocks below.
-          2. Update:
-             - .insight-category: the asset class or topic (e.g. "Private Equity")
-             - <h3>: the article title
-             - .insight-date: publication date (e.g. "12 November 2026")
-             - .insight-excerpt: a 1–2 sentence summary
-             - The "Read More" <a> href: link to a full article page or
-               an external URL (e.g. a Medium post or PDF).
-             - Remove disabled and aria-disabled="true" from the link.
-          3. To add a category colour, add a class to .insight-category:
-             .insight-category--pe | .insight-category--macro | etc.
-             and define the colour in styles.css if needed.
-        -->
-
-        <div class="insights-grid">
-
-          <!-- VC concentration article -->
-          <article class="insight-card reveal">
-            <div class="insight-card-body">
-              <p class="insight-category">Venture Capital</p>
-              <p class="insight-date">6 August 2026</p>
-              <h3 style="font-family: var(--font-display);">The Great Concentration: Why Record Venture Funding Is Not the Boom It Looks Like</h3>
-              <p class="insight-excerpt">
-                Global VC hit a record $300 billion in Q1 2026. Four companies took nearly two-thirds of it. What the concentration behind the headline number means for founders, funds, and the logic of venture returns.
-              </p>
-            </div>
-            <div class="insight-card-footer">
-              <a href="vc-concentration-article.html"
-                 style="font-family: var(--font-body); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); display: inline-flex; align-items: center; gap: 0.35em; transition: opacity 0.2s;"
-                 onmouseover="this.style.opacity='0.7'"
-                 onmouseout="this.style.opacity='1'">READ MORE &#8594;</a>
-            </div>
+        <h2 class="insights-section-heading" id="insights-highlights-heading">Highlights</h2>
+        <div class="insights-stories" data-insights-highlights>
+          <!-- Generated highlights -->
+          <article class="insights-story">
+            <a class="insights-story-link" href="vc-concentration-article.html" aria-labelledby="highlights-story-1">
+              <svg class="insights-thumb insights-thumb--gold" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g transform="translate(384 0) scale(-1 1)">
+                  <path class="insights-art-disc" d="M0 0H160 A160 160 0 0 1 0 160Z"/>
+                  <path class="insights-art-ring" d="M0 0H160 A160 160 0 0 1 0 160Z"/>
+                  <circle class="insights-art-ring" cx="59" cy="208" r="53"/>
+                  <path class="insights-art-ring" d="M348 208 A36 36 0 0 1 384 172V208Z"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-venture-capital" x="81" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-venture-capital"></use></svg> Venture Capital</p>
+                <h3 id="highlights-story-1">The Great Concentration: Why Record Venture Funding Is Not the Boom It Looks Like</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-08-06">6 August 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>9 min</span>
+                  <span>By Aashna Agarwal</span>
+                </div>
+                <p class="insights-story-summary">Four companies took nearly two thirds of Q1 2026 venture funding. What that concentration means for founders, funds and venture returns.</p>
+              </div>
+            </a>
           </article>
-
-          <!-- Situational Awareness article -->
-          <article class="insight-card reveal">
-            <div class="insight-card-body">
-              <p class="insight-category">Hedge Funds</p>
-              <p class="insight-date">1 August 2026</p>
-              <h3 style="font-family: var(--font-display);">The Fund That Couldn't See Itself</h3>
-              <p class="insight-excerpt">
-                Leopold Aschenbrenner was right about AI. His fund still lost 67% in a month. What Situational Awareness LP's collapse teaches about leverage, thesis risk, and the distance between being early and being solvent.
-              </p>
-            </div>
-            <div class="insight-card-footer">
-              <a href="situational-awareness-article.html"
-                 style="font-family: var(--font-body); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); display: inline-flex; align-items: center; gap: 0.35em; transition: opacity 0.2s;"
-                 onmouseover="this.style.opacity='0.7'"
-                 onmouseout="this.style.opacity='1'">READ MORE &#8594;</a>
-            </div>
+          <article class="insights-story">
+            <a class="insights-story-link" href="situational-awareness-article.html" aria-labelledby="highlights-story-2">
+              <svg class="insights-thumb insights-thumb--ink" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g transform="translate(384 0) scale(-1 1)">
+                  <path class="insights-art-disc" d="M0 20A84 84 0 0 1 0 188Z"/>
+                  <path class="insights-art-ring" d="M0 20A84 84 0 0 1 0 188Z"/>
+                  <path class="insights-art-ring" d="M0 34A70 70 0 0 1 0 174"/>
+                  <circle class="insights-art-ring" cx="106" cy="166" r="34"/>
+                  <circle class="insights-art-disc" cx="365" cy="19" r="37"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-hedge-funds" x="82" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-hedge-funds"></use></svg> Hedge Funds</p>
+                <h3 id="highlights-story-2">The Fund That Couldn&#39;t See Itself</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-08-01">1 August 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>4 min</span>
+                  <span>By Muntasir Ali</span>
+                </div>
+                <p class="insights-story-summary">What Situational Awareness LP&#39;s losses reveal about leverage, thesis risk and the cost of being early.</p>
+              </div>
+            </a>
           </article>
-
-          <!-- PE exit crisis article -->
-          <article class="insight-card reveal">
-            <div class="insight-card-body">
-              <p class="insight-category">Private Equity</p>
-              <p class="insight-date">9 July 2026</p>
-              <h3 style="font-family: var(--font-display);">The $3.8 Trillion Traffic Jam: Why Private Equity Cannot Sell</h3>
-              <p class="insight-excerpt">
-                33,000 unsold companies, seven-year holding periods, and distributions at crisis-era lows. Why the PE exit machine is broken — and what continuation vehicles and NAV loans reveal about how the industry is coping.
-              </p>
-            </div>
-            <div class="insight-card-footer">
-              <a href="pe-exit-crisis-article.html"
-                 style="font-family: var(--font-body); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); display: inline-flex; align-items: center; gap: 0.35em; transition: opacity 0.2s;"
-                 onmouseover="this.style.opacity='0.7'"
-                 onmouseout="this.style.opacity='1'">READ MORE &#8594;</a>
-            </div>
+          <article class="insights-story">
+            <a class="insights-story-link" href="pe-exit-crisis-article.html" aria-labelledby="highlights-story-3">
+              <svg class="insights-thumb insights-thumb--navy" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g>
+                  <circle class="insights-art-disc" cx="12" cy="154" r="120"/>
+                  <circle class="insights-art-ring" cx="12" cy="154" r="120"/>
+                  <circle class="insights-art-ring" cx="12" cy="154" r="104"/>
+                  <path class="insights-art-ring" d="M384 0H321 A63 63 0 0 0 384 63Z"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-private-equity" x="199" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-private-equity"></use></svg> Private Equity</p>
+                <h3 id="highlights-story-3">The $3.8 Trillion Traffic Jam: Why Private Equity Cannot Sell</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-07-09">9 July 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>4 min</span>
+                  <span>By Muntasir Ali</span>
+                </div>
+                <p class="insights-story-summary">Why private equity exits have stalled and what continuation vehicles and NAV loans reveal about how the industry is coping.</p>
+              </div>
+            </a>
           </article>
+          <!-- End generated highlights -->
+        </div>
+      </div>
+    </section>
 
-          <!-- Hedge fund AI article -->
-          <article class="insight-card reveal">
-            <div class="insight-card-body">
-              <p class="insight-category">Hedge Funds</p>
-              <p class="insight-date">5 July 2026</p>
-              <h3 style="font-family: var(--font-display);">The Algorithm's New Author: How AI Is Rewriting the Role of the Quant</h3>
-              <p class="insight-excerpt">
-                Ken Griffin called it garbage in January and went home depressed in May. How Man Group, Two Sigma, Bridgewater, and D.E. Shaw are deploying AI to write, backtest, and execute trading strategies.
-              </p>
+    <section class="insights-archive" aria-labelledby="insights-heading">
+      <div class="container">
+        <h2 class="insights-section-heading" id="insights-heading">All insights</h2>
+        <div data-insights-controls hidden>
+          <div class="insights-options" data-insights-options>
+            <!-- Generated insights options -->
+            <fieldset class="insights-filters">
+              <legend>Filter by asset class</legend>
+              <div class="insights-filter-list">
+                <button class="insights-filter" type="button" data-insights-class="private-equity" aria-pressed="false">
+                  <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-private-equity"></use></svg> <span>Private Equity</span>
+                </button>
+                <button class="insights-filter" type="button" data-insights-class="hedge-funds" aria-pressed="false">
+                  <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-hedge-funds"></use></svg> <span>Hedge Funds</span>
+                </button>
+                <button class="insights-filter" type="button" data-insights-class="infrastructure" aria-pressed="false">
+                  <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-infrastructure"></use></svg> <span>Infrastructure</span>
+                </button>
+                <button class="insights-filter" type="button" data-insights-class="real-assets" aria-pressed="false">
+                  <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-real-assets"></use></svg> <span>Real Assets</span>
+                </button>
+                <button class="insights-filter" type="button" data-insights-class="private-credit" aria-pressed="false">
+                  <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-private-credit"></use></svg> <span>Private Credit</span>
+                </button>
+                <button class="insights-filter" type="button" data-insights-class="venture-capital" aria-pressed="false">
+                  <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-venture-capital"></use></svg> <span>Venture Capital</span>
+                </button>
+              </div>
+            </fieldset>
+            <div class="insights-sort">
+              <label for="insights-sort">Sort by</label>
+              <select id="insights-sort" data-insights-sort>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
             </div>
-            <div class="insight-card-footer">
-              <a href="hedge-fund-ai-article.html"
-                 style="font-family: var(--font-body); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); display: inline-flex; align-items: center; gap: 0.35em; transition: opacity 0.2s;"
-                 onmouseover="this.style.opacity='0.7'"
-                 onmouseout="this.style.opacity='1'">READ MORE &#8594;</a>
-            </div>
+            <!-- End generated insights options -->
+          </div>
+          <p class="insights-results" role="status" data-insights-status></p>
+        </div>
+        <div class="insights-stories insights-stories--archive" data-insights-archive>
+          <!-- Generated insights archive -->
+          <article class="insights-story">
+            <a class="insights-story-link" href="vc-concentration-article.html" aria-labelledby="archive-story-1">
+              <svg class="insights-thumb insights-thumb--gold" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g transform="translate(384 0) scale(-1 1)">
+                  <path class="insights-art-disc" d="M0 0H160 A160 160 0 0 1 0 160Z"/>
+                  <path class="insights-art-ring" d="M0 0H160 A160 160 0 0 1 0 160Z"/>
+                  <circle class="insights-art-ring" cx="59" cy="208" r="53"/>
+                  <path class="insights-art-ring" d="M348 208 A36 36 0 0 1 384 172V208Z"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-venture-capital" x="81" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-venture-capital"></use></svg> Venture Capital</p>
+                <h3 id="archive-story-1">The Great Concentration: Why Record Venture Funding Is Not the Boom It Looks Like</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-08-06">6 August 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>9 min</span>
+                  <span>By Aashna Agarwal</span>
+                </div>
+                <p class="insights-story-summary">Four companies took nearly two thirds of Q1 2026 venture funding. What that concentration means for founders, funds and venture returns.</p>
+              </div>
+            </a>
           </article>
-
-          <!-- Private equity article -->
-          <article class="insight-card reveal">
-            <div class="insight-card-body">
-              <p class="insight-category">Private Equity</p>
-              <p class="insight-date">1 July 2026</p>
-              <h3 style="font-family: var(--font-display);">The Private Equity Gap: What King's Endowment Reveals About the Limits of the Yale Model</h3>
-              <p class="insight-excerpt">
-                From Keynes at Cambridge to Yale's Project Gatsby — why the endowment model is being stress-tested at exactly the moment UK universities are being asked to catch up.
-              </p>
-            </div>
-            <div class="insight-card-footer">
-              <a href="private-equity-article.html"
-                 style="font-family: var(--font-body); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); display: inline-flex; align-items: center; gap: 0.35em; transition: opacity 0.2s;"
-                 onmouseover="this.style.opacity='0.7'"
-                 onmouseout="this.style.opacity='1'">READ MORE &#8594;</a>
-            </div>
+          <article class="insights-story">
+            <a class="insights-story-link" href="situational-awareness-article.html" aria-labelledby="archive-story-2">
+              <svg class="insights-thumb insights-thumb--ink" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g transform="translate(384 0) scale(-1 1)">
+                  <path class="insights-art-disc" d="M0 20A84 84 0 0 1 0 188Z"/>
+                  <path class="insights-art-ring" d="M0 20A84 84 0 0 1 0 188Z"/>
+                  <path class="insights-art-ring" d="M0 34A70 70 0 0 1 0 174"/>
+                  <circle class="insights-art-ring" cx="106" cy="166" r="34"/>
+                  <circle class="insights-art-disc" cx="365" cy="19" r="37"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-hedge-funds" x="82" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-hedge-funds"></use></svg> Hedge Funds</p>
+                <h3 id="archive-story-2">The Fund That Couldn&#39;t See Itself</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-08-01">1 August 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>4 min</span>
+                  <span>By Muntasir Ali</span>
+                </div>
+                <p class="insights-story-summary">What Situational Awareness LP&#39;s losses reveal about leverage, thesis risk and the cost of being early.</p>
+              </div>
+            </a>
           </article>
-
-          <!-- Endowment article -->
-          <article class="insight-card reveal">
-            <div class="insight-card-body">
-              <p class="insight-category">Endowments</p>
-              <p class="insight-date">28 June 2026</p>
-              <h3 style="font-family: var(--font-display);">The Anti-Yale-Model Endowment: Inside King's £341m Fund</h3>
-              <p class="insight-excerpt">
-                Why KCL's endowment looks nothing like Harvard's, and what that tells us about institutional investing in the UK.
-              </p>
-            </div>
-            <div class="insight-card-footer">
-              <a href="endowment-article.html"
-                 style="font-family: var(--font-body); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); display: inline-flex; align-items: center; gap: 0.35em; transition: opacity 0.2s;"
-                 onmouseover="this.style.opacity='0.7'"
-                 onmouseout="this.style.opacity='1'">READ MORE &#8594;</a>
-            </div>
+          <article class="insights-story">
+            <a class="insights-story-link" href="pe-exit-crisis-article.html" aria-labelledby="archive-story-3">
+              <svg class="insights-thumb insights-thumb--navy" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g>
+                  <circle class="insights-art-disc" cx="12" cy="154" r="120"/>
+                  <circle class="insights-art-ring" cx="12" cy="154" r="120"/>
+                  <circle class="insights-art-ring" cx="12" cy="154" r="104"/>
+                  <path class="insights-art-ring" d="M384 0H321 A63 63 0 0 0 384 63Z"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-private-equity" x="199" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-private-equity"></use></svg> Private Equity</p>
+                <h3 id="archive-story-3">The $3.8 Trillion Traffic Jam: Why Private Equity Cannot Sell</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-07-09">9 July 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>4 min</span>
+                  <span>By Muntasir Ali</span>
+                </div>
+                <p class="insights-story-summary">Why private equity exits have stalled and what continuation vehicles and NAV loans reveal about how the industry is coping.</p>
+              </div>
+            </a>
           </article>
-
-          <!-- Infrastructure article -->
-          <article class="insight-card reveal">
-            <div class="insight-card-body">
-              <p class="insight-category">Infrastructure</p>
-              <p class="insight-date">18 June 2026</p>
-              <h3 style="font-family: var(--font-display);">Why Infrastructure Is the Fastest-Growing Alternative Asset Class</h3>
-              <p class="insight-excerpt">
-                From data centres to clean energy: the forces turning infrastructure into the most sought-after allocation in private markets.
-              </p>
-            </div>
-            <div class="insight-card-footer">
-              <a href="infrastructure-article.html"
-                 style="font-family: var(--font-body); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); display: inline-flex; align-items: center; gap: 0.35em; transition: opacity 0.2s;"
-                 onmouseover="this.style.opacity='0.7'"
-                 onmouseout="this.style.opacity='1'">READ MORE &#8594;</a>
-            </div>
+          <article class="insights-story">
+            <a class="insights-story-link" href="hedge-fund-ai-article.html" aria-labelledby="archive-story-4">
+              <svg class="insights-thumb insights-thumb--navy" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g>
+                  <circle class="insights-art-disc" cx="12" cy="154" r="112"/>
+                  <circle class="insights-art-ring" cx="12" cy="154" r="112"/>
+                  <circle class="insights-art-ring" cx="12" cy="154" r="96"/>
+                  <path class="insights-art-ring" d="M384 0H321 A63 63 0 0 0 384 63Z"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-hedge-funds" x="221" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-hedge-funds"></use></svg> Hedge Funds</p>
+                <h3 id="archive-story-4">The Algorithm&#39;s New Author: How AI Is Rewriting the Role of the Quant</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-07-05">5 July 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>7 min</span>
+                  <span>By Purujit Aggarwal</span>
+                </div>
+                <p class="insights-story-summary">How Man Group, Two Sigma, Bridgewater and D.E. Shaw are using AI to write, backtest and execute trading strategies.</p>
+              </div>
+            </a>
           </article>
-
-
+          <article class="insights-story">
+            <a class="insights-story-link" href="private-equity-article.html" aria-labelledby="archive-story-5">
+              <svg class="insights-thumb insights-thumb--gold" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g transform="translate(384 0) scale(-1 1)">
+                  <path class="insights-art-disc" d="M0 0H160 A160 160 0 0 1 0 160Z"/>
+                  <path class="insights-art-ring" d="M0 0H160 A160 160 0 0 1 0 160Z"/>
+                  <circle class="insights-art-ring" cx="55" cy="208" r="49"/>
+                  <path class="insights-art-ring" d="M348 208 A36 36 0 0 1 384 172V208Z"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-private-equity" x="68" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-private-equity"></use></svg> Private Equity</p>
+                <h3 id="archive-story-5">The Private Equity Gap: What King&#39;s Endowment Reveals About the Limits of the Yale Model</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-07-01">1 July 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>4 min</span>
+                  <span>By Muntasir Ali</span>
+                </div>
+                <p class="insights-story-summary">Why the endowment model is under pressure as UK universities are being asked to catch up.</p>
+              </div>
+            </a>
+          </article>
+          <article class="insights-story">
+            <a class="insights-story-link" href="endowment-article.html" aria-labelledby="archive-story-6">
+              <svg class="insights-thumb insights-thumb--ink" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g transform="translate(384 0) scale(-1 1)">
+                  <path class="insights-art-disc" d="M0 20A84 84 0 0 1 0 188Z"/>
+                  <path class="insights-art-ring" d="M0 20A84 84 0 0 1 0 188Z"/>
+                  <path class="insights-art-ring" d="M0 34A70 70 0 0 1 0 174"/>
+                  <circle class="insights-art-ring" cx="114" cy="166" r="40"/>
+                  <circle class="insights-art-disc" cx="365" cy="19" r="37"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-research" x="91" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-research"></use></svg> Endowments</p>
+                <h3 id="archive-story-6">The Anti-Yale-Model Endowment: Inside King&#39;s £341m Fund</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-06-28">28 June 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>5 min</span>
+                  <span>By Muntasir Ali</span>
+                </div>
+                <p class="insights-story-summary">Why King&#39;s endowment looks different from Harvard&#39;s and what that tells us about institutional investing in the UK.</p>
+              </div>
+            </a>
+          </article>
+          <article class="insights-story">
+            <a class="insights-story-link" href="infrastructure-article.html" aria-labelledby="archive-story-7">
+              <svg class="insights-thumb insights-thumb--ink" viewBox="0 0 384 208" width="384" height="208" aria-hidden="true" focusable="false">
+                <g transform="translate(384 0) scale(-1 1)">
+                  <path class="insights-art-disc" d="M0 20A84 84 0 0 1 0 188Z"/>
+                  <path class="insights-art-ring" d="M0 20A84 84 0 0 1 0 188Z"/>
+                  <path class="insights-art-ring" d="M0 34A70 70 0 0 1 0 174"/>
+                  <circle class="insights-art-ring" cx="118" cy="166" r="42"/>
+                  <circle class="insights-art-disc" cx="365" cy="19" r="37"/>
+                </g>
+                <use href="assets/icons/aisoc-icons.svg#icon-infrastructure" x="83" y="34" width="140" height="140"></use>
+              </svg>
+              <div class="insights-story-copy">
+                <p class="insights-story-category"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-infrastructure"></use></svg> Infrastructure</p>
+                <h3 id="archive-story-7">Why Infrastructure Is the Fastest-Growing Alternative Asset Class</h3>
+                <div class="insights-story-meta">
+                  <time datetime="2026-06-18">18 June 2026</time>
+                  <span class="insights-read-time"><svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-clock"></use></svg> <span class="visually-hidden">Reading time </span>6 min</span>
+                  <span>By Muntasir Ali</span>
+                </div>
+                <p class="insights-story-summary">From data centres to clean energy, the forces driving demand for infrastructure in private markets.</p>
+              </div>
+            </a>
+          </article>
+          <!-- End generated insights archive -->
         </div>
 
         <!-- Instagram contextual prompt - editorial, not an afterthought -->
@@ -372,6 +507,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha512-onMTRKJBKz8M1TnqqDuGBlowlH0ohFzMXYRNebz+yOcc5TQr/zAKsthzhuv0hiyUKEiQEQXEynnXCvNTOk50dg==" crossorigin="anonymous" defer></script>
+  <script src="js/insights-data.js" defer></script>
+  <script src="js/insights.js" defer></script>
   <script src="js/shape-field.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/editorial.js" defer></script>

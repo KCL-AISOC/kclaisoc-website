@@ -165,4 +165,12 @@
       <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="40" cy="17" r="3.5"/>
     </g>
   </symbol>
+  <symbol id="icon-clock" viewBox="0 0 48 48">
+    <title>Clock: A clock face with a gold centre</title>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" cx="24" cy="24" r="19"/>
+      <path class="icon-line" pathLength="1" vector-effect="non-scaling-stroke" d="M24 12 V24 L31 30"/>
+      <circle class="icon-accent" pathLength="1" stroke="none" style="fill: var(--icon-accent, currentColor)" cx="24" cy="24" r="3.5"/>
+    </g>
+  </symbol>
 </svg>
