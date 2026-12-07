@@ -4294,6 +4294,18 @@ textarea {
   border-color: transparent;
 }
 
+/* data-cursor-class="soft": a quiet highlight for wide rows (the homepage
+   asset class accordion). A faint cream band that lightens the navy behind
+   the row and leaves the text its own colour, where a full difference slab
+   would be heavy and turn the gold hover title blue. No border: stretched
+   across a row it would show as thick bars at each end. */
+.aisoc-cursor--soft { mix-blend-mode: screen; }
+.aisoc-cursor--soft .aisoc-cursor__inner {
+  background-color: rgba(243, 240, 232, 0.12);
+  background-color: color-mix(in srgb, var(--cream) 12%, transparent);
+  border-color: transparent;
+}
+
 
 /* --------------------------------------------------------------------------
    Homepage intro (js/intro.js, index.html only)

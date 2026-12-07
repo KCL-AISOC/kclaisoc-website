@@ -860,6 +860,8 @@
      data-cursor-padding, -padding-x, -padding-y   padding in px
                                        (default: half the font size, max 10)
      data-cursor-cover                 cover the whole element
+     data-cursor-radius                corner radius in px for cover mode
+                                       (default: element radius + padding)
      data-cursor-target                on a child: wrap that child instead
      data-cursor-class="gold"          use aisoc-cursor--gold instead of the
                                        difference style (also on a section)
@@ -954,13 +956,16 @@
       var rect = shape.getBoundingClientRect();
       var sx = (rect.width + 2 * pad.x) / SIZE;
       var sy = (rect.height + 2 * pad.y) / SIZE;
-      var r = radiusPx(style, rect);
-      /* Elliptical radius so the corners stay round once scaled. */
+      /* One corner radius for both axes (the element's own radius plus the
+         smaller padding, or data-cursor-radius), written per axis so the
+         corners stay round rather than stretching once scaled. */
+      var set = num(attr(shape, el, 'data-cursor-radius'));
+      var r = set !== null ? set : radiusPx(style, rect) + Math.min(pad.x, pad.y);
       return {
         x: rect.left + rect.width / 2,
         y: rect.top + rect.height / 2,
         sx: sx, sy: sy,
-        radius: ((r + pad.x) / sx) + 'px / ' + ((r + pad.y) / sy) + 'px'
+        radius: (r / sx) + 'px / ' + (r / sy) + 'px'
       };
     }
 

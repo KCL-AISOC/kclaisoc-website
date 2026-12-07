@@ -5,7 +5,7 @@
    nav. The circle is the same navy as the hero and nav, so the handover to
    the page is seamless.
 
-   The head script in index.html decides whether it plays (once per session,
+   The head script in index.html decides whether it plays (every load, but
    not with reduced motion or a #hash) and adds .intro-armed. It also owns
    window.aisocPlayHero(), which adds hero-in and dispatches aisoc:intro-done,
    and a 4 second failsafe in case this file never runs.
