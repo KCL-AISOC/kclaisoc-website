@@ -633,6 +633,7 @@ footer {
 
 .footer-logo-link {
   display: flex;
+  width: fit-content;   /* only as wide as the lion and wordmark, not the column */
   align-items: center;
   gap: 0.65rem;
   margin-bottom: 1rem;

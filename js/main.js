@@ -895,7 +895,7 @@
     ['data-cursor-class', 'gold',
       '.btn-primary, .editorial-button, body:not(.page-home) .nav-links .nav-cta, ' +
       '.page-about [aria-labelledby="who-we-are-heading"], .partner-kpi-source'],
-    ['data-cursor-padding', '7', '.nav-logo'],
+    ['data-cursor-padding', '7', '.nav-logo, .footer-logo-link'],
     ['data-cursor-hide-on-click', '', '.nav-toggle'],
     ['data-cursor-cover', '', '.social-icon, button[type="submit"], input[type="submit"]']
   ];
