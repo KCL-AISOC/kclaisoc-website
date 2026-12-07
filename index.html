@@ -92,7 +92,9 @@
         /* A refresh would otherwise restore the old scroll position mid intro. */
         try { history.scrollRestoration = 'manual'; } catch (e) {}
         window.scrollTo(0, 0);
-        introTimer = setTimeout(function () { if (!played) { revealAll(); playHero(); } }, 6000);
+        var introTimeout = 6000;
+        window.aisocIntroDeadline = performance.now() + introTimeout;
+        introTimer = setTimeout(function () { if (!played) { revealAll(); playHero(); } }, introTimeout);
       } else if (document.fonts && document.fonts.ready) {
         try { document.fonts.load('600 1em "Fraunces"'); } catch (e) {}
         document.fonts.ready.then(playHero);
@@ -131,7 +133,7 @@
        .intro-armed, so it never shows without JavaScript. -->
   <div class="intro" aria-hidden="true">
     <div class="intro-cover"></div>
-    <img class="intro-lion" src="assets/images/logo10.png" alt="">
+    <img class="intro-lion" src="assets/images/logo10.png" fetchpriority="high" alt="">
   </div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
@@ -143,7 +145,7 @@
   <nav id="main-nav" aria-label="Main navigation">
     <div class="nav-container">
       <a href="index.html" class="nav-logo" aria-label="KCL AISOC, Home">
-        <img src="assets/images/logo10.png" alt="" class="nav-logo-mark" onerror="this.style.display='none'">
+        <img src="assets/images/logo10.png" width="1080" height="1350" alt="" class="nav-logo-mark" onerror="this.style.display='none'">
         <span class="nav-logo-text">KCL AISOC</span>
       </a>
       <button class="nav-toggle" id="nav-toggle" aria-controls="nav-links" aria-label="Toggle navigation" aria-expanded="false">
