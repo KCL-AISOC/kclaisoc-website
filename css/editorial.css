@@ -349,6 +349,13 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 .page-home .nav-links a.nav-cta { background:transparent; color:var(--gold); padding-inline:0; box-shadow:none; }
 .page-home .nav-links a.nav-cta:hover { background:transparent; color:var(--gold-light); }
 .opening { padding-bottom:48px; }
+/* Two column hero: the headline column sits at the foot of the row, so the
+   button lines up with the film caption and the ticker always sits 28px
+   below it (64px padding less the 36px ticker), at any width or height. */
+@media (min-width:641px) {
+ .opening { padding-bottom:64px; }
+ .opening-copy { align-self:end; }
+}
 .opening-meta { color:#a9b4c6; font-size:12px; letter-spacing:.06em; }
 .opening-grid { grid-template-columns:1.4fr 1fr; gap:8%; padding-top:42px; padding-bottom:0; }
 .opening h1 { font-size:clamp(52px,6.6vw,92px); }

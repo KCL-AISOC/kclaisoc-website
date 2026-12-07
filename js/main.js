@@ -342,6 +342,14 @@
   /* ------------------------------------------------------------------
      4b. Page header entrance (eyebrow + h1 + p + numeral)
      ------------------------------------------------------------------ */
+  /* Tell anything waiting on the title (the shape field on inner pages)
+     that it is in place. */
+  function pageHeaderIn() {
+    if (window.aisocPageHeaderIn) return;
+    window.aisocPageHeaderIn = true;
+    document.dispatchEvent(new CustomEvent('aisoc:page-header-in'));
+  }
+
   function initPageHeader() {
     var pageHeader = document.querySelector('.page-header-text');
     if (!pageHeader) return;
@@ -353,6 +361,7 @@
       ease: 'power3.out',
       stagger: 0.12,
       delay: 0.2,
+      onComplete: pageHeaderIn,
     });
     /* Numeral sweeps in from right */
     var numeral = document.querySelector('.page-header-numeral');
@@ -761,6 +770,7 @@
        line lit instead of tracking the scroll. */
     mm.add('(prefers-reduced-motion: reduce)', function () {
       showAllContent();
+      pageHeaderIn();
       var vaultLines = document.querySelectorAll('.vault-line');
       if (vaultLines.length > 2) vaultLines[2].classList.add('vault-active');
     });
@@ -895,7 +905,7 @@
     ['data-cursor-class', 'gold',
       '.btn-primary, .editorial-button, body:not(.page-home) .nav-links .nav-cta, ' +
       '.page-about [aria-labelledby="who-we-are-heading"], .partner-kpi-source'],
-    ['data-cursor-padding', '7', '.nav-logo'],
+    ['data-cursor-padding', '7', '.nav-logo, .footer-logo-link'],
     ['data-cursor-hide-on-click', '', '.nav-toggle'],
     ['data-cursor-cover', '', '.social-icon, button[type="submit"], input[type="submit"]']
   ];

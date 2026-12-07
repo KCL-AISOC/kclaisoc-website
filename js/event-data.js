@@ -63,10 +63,6 @@ window.AISOC_EVENTS = [
   }
 ];
 
-// TODO: Muntasir must confirm these three before deploying. They are
-// placeholders for the home page "Coming up" row, not confirmed events.
-window.AISOC_COMING_SOON = [
-  { title: 'Speaker series', category: 'speakers', note: 'Dates announced soon' },
-  { title: 'Pitch competition', category: 'competitions', note: 'Dates announced soon' },
-  { title: 'Conference', category: 'Conference', note: 'Dates announced soon' }
-];
+// Planned events with no date yet (see COMING SOON above). Empty for now,
+// so the home page shows no "Coming up" row.
+window.AISOC_COMING_SOON = [];
