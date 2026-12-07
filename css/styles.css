@@ -683,8 +683,8 @@ footer {
 }
 
 /* Shared section label style */
-.footer-nav h4,
-.footer-social h4 {
+.footer-nav h2,
+.footer-social h2 {
   font-family: var(--font-body);
   font-size: 0.62rem;
   font-weight: 600;
@@ -1160,7 +1160,7 @@ footer {
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(201, 169, 97, 0.5);
+  color: var(--gold);
 }
 
 .hero-ticker-item::before {
@@ -1623,10 +1623,11 @@ footer {
   padding-top: 0.2rem;
 }
 
-.timeline-content h4 {
+.timeline-content h3 {
   font-size: 1rem;
   margin-bottom: 0.4rem;
   font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .timeline-content p {
@@ -4353,6 +4354,7 @@ textarea {
    shift when a classic scrollbar comes back. */
 .intro-lock {
   overflow: hidden;
+  scroll-behavior: auto;
   scrollbar-gutter: stable;
 }
 

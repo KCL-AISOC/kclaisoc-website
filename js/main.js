@@ -4,6 +4,49 @@
    GSAP & ScrollTrigger loaded via CDN before this file in each HTML page.
    ========================================================================== */
 
+/* Batch site motion on the GSAP ticker, or one browser frame without GSAP. */
+window.aisocFrame = (function () {
+  'use strict';
+
+  var pending = new Set();
+  var ticker = window.gsap && window.gsap.ticker;
+  var active = false;
+  var frame = 0;
+
+  function stop() {
+    if (ticker) ticker.remove(flush);
+    else cancelAnimationFrame(frame);
+    active = false;
+  }
+
+  function flush() {
+    var callbacks = Array.from(pending);
+    pending.clear();
+    try {
+      callbacks.forEach(function (callback) { callback(); });
+    } finally {
+      if (!pending.size) stop();
+      else if (!ticker) frame = requestAnimationFrame(flush);
+    }
+  }
+
+  window.addEventListener('pagehide', function () {
+    pending.clear();
+    if (active) stop();
+  });
+
+  return {
+    request: function (callback) {
+      pending.add(callback);
+      if (active) return;
+      active = true;
+      if (ticker) ticker.add(flush);
+      else frame = requestAnimationFrame(flush);
+    },
+    cancel: function (callback) { pending.delete(callback); }
+  };
+})();
+
 (function () {
   'use strict';
 
@@ -116,13 +159,11 @@
 
     /* Scroll state */
     if (nav) {
-      var ticking = false;
       function updateNav() {
         nav.classList.toggle('scrolled', window.scrollY > 40);
-        ticking = false;
       }
       window.addEventListener('scroll', function () {
-        if (!ticking) { requestAnimationFrame(updateNav); ticking = true; }
+        window.aisocFrame.request(updateNav);
       }, { passive: true });
       updateNav();
     }
@@ -297,9 +338,9 @@
      page is never blank; elements below the fold animate as they scroll in.
      Cards reveal one after another (subtle stagger) on every page.
      ------------------------------------------------------------------ */
-  function initScrollReveals() {
+  function initScrollReveals(signal) {
     var els = Array.prototype.slice.call(
-      document.querySelectorAll('.reveal, .reveal-left, .reveal-right')
+      document.querySelectorAll(':is(.reveal, .reveal-left, .reveal-right):not(.is-revealed)')
     );
     if (!els.length) {
       docEl.classList.add('reveals-done');
@@ -333,6 +374,7 @@
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
 
     els.forEach(function (el) { io.observe(el); });
+    if (signal) signal.addEventListener('abort', function () { io.disconnect(); }, { once: true });
 
     /* Mark the reveal system live so the inline head failsafe leaves the
        armed state in place. */
@@ -443,7 +485,7 @@
   /* ------------------------------------------------------------------
      7. Stat Counter, IntersectionObserver, fires once at 40% threshold
      ------------------------------------------------------------------ */
-  function initStatCounters() {
+  function initStatCounters(signal) {
     var statsBar = document.querySelector('.stats-bar');
     if (!statsBar) return;
 
@@ -509,13 +551,14 @@
     /* Wait for home.js to resolve the live count before animating, so the
        animation targets the real fetched value rather than the HTML fallback. */
     document.addEventListener('memberCountReady', function () {
+      clearTimeout(timeout);
       countReady = true;
       runAnimations();
-    }, { once: true });
+    }, { once: true, signal: signal });
 
     /* Fallback: if home.js never fires the event (e.g. page cached without it),
        run with whatever data-count is set to after 3 s. */
-    setTimeout(function () {
+    var timeout = setTimeout(function () {
       countReady = true;
       runAnimations();
     }, 3000);
@@ -528,12 +571,16 @@
     }, { threshold: 0.25 });
 
     observer.observe(statsBar);
+    signal.addEventListener('abort', function () {
+      clearTimeout(timeout);
+      observer.disconnect();
+    }, { once: true });
   }
 
   /* ------------------------------------------------------------------
      8. Asset Class Tile Hover (about.html)
      ------------------------------------------------------------------ */
-  function initAssetTileHovers() {
+  function initAssetTileHovers(options) {
     document.querySelectorAll('.asset-tile').forEach(function (tile) {
       var line = tile.querySelector('.asset-tile-hover-line');
       var title = tile.querySelector('h3');
@@ -544,20 +591,20 @@
         gsap.to(line,  { height: '100%', duration: 0.22, ease: 'power2.out' });
         gsap.to(title, { color: '#C9A961', duration: 0.22 });
         gsap.to(tile,  { backgroundColor: '#0d2755', duration: 0.22 });
-      });
+      }, options);
 
       tile.addEventListener('mouseleave', function () {
         gsap.to(line,  { height: '0%',    duration: 0.18, ease: 'power2.in' });
         gsap.to(title, { color: '#FFFFFF', duration: 0.18 });
         gsap.to(tile,  { backgroundColor: '#0A1F44', duration: 0.18 });
-      });
+      }, options);
     });
   }
 
   /* ------------------------------------------------------------------
      9. Committee Card Hover (committee.html)
      ------------------------------------------------------------------ */
-  function initCommitteeCardHovers() {
+  function initCommitteeCardHovers(options) {
     document.querySelectorAll('.committee-card').forEach(function (card) {
       var photo = card.querySelector('.committee-photo');
       var role  = card.querySelector('.committee-role');
@@ -566,13 +613,13 @@
         gsap.to(card,  { y: -4, duration: 0.25, ease: 'power2.out' });
         if (photo) gsap.to(photo, { scale: 1.05, duration: 0.25, ease: 'power2.out' });
         if (role)  gsap.to(role,  { color: '#77612d', duration: 0.2 });
-      });
+      }, options);
 
       card.addEventListener('mouseleave', function () {
         gsap.to(card,  { y: 0, duration: 0.25, ease: 'power2.inOut' });
         if (photo) gsap.to(photo, { scale: 1, duration: 0.25, ease: 'power2.inOut' });
         if (role)  gsap.to(role,  { color: '#77612d', duration: 0.2 });
-      });
+      }, options);
     });
   }
 
@@ -602,7 +649,7 @@
      is static until the user scrolls. Works best with a high-keyframe
      density MP4; ordinary MP4s may stutter slightly on fast seeks.
      ------------------------------------------------------------------ */
-  function initScrollVideo() {
+  function initScrollVideo(signal) {
     var section = document.querySelector('.about-preview');
     var video   = section && section.querySelector('video');
     if (!section || !video) return;
@@ -652,7 +699,7 @@
     if (video.readyState >= 1) {
       setup();
     } else {
-      video.addEventListener('loadedmetadata', setup, { once: true });
+      video.addEventListener('loadedmetadata', setup, { once: true, signal: signal });
       video.load();
     }
   }
@@ -704,7 +751,7 @@
      IntersectionObserver with a narrow centre band rather than raw
      scroll position, so iOS momentum scrolling cannot make it jitter.
      ------------------------------------------------------------------ */
-  function initVault() {
+  function initVault(signal) {
     var list = document.getElementById('vault-list');
     if (!list) return;
     var lines = gsap.utils.toArray(list.querySelectorAll('.vault-line'));
@@ -732,6 +779,7 @@
     }, { rootMargin: '-44% 0px -44% 0px', threshold: 0 });
 
     lines.forEach(function (l) { io.observe(l); });
+    signal.addEventListener('abort', function () { io.disconnect(); }, { once: true });
   }
 
   /* ------------------------------------------------------------------
@@ -743,7 +791,7 @@
      position is fixed. The top hero button is deliberately not magnetic, so it
      stays baseline aligned with Our Story.
      ------------------------------------------------------------------ */
-  function initMagnetic() {
+  function initMagnetic(options) {
     document.querySelectorAll('.btn-magnetic').forEach(function (btn) {
       var bothAxes = btn.classList.contains('btn-magnetic-xy');
       var strength = 16;
@@ -752,10 +800,10 @@
         var x = ((e.clientX - r.left) / r.width - 0.5) * 2;
         var y = bothAxes ? ((e.clientY - r.top) / r.height - 0.5) * 2 : 0;
         gsap.to(btn, { x: x * strength, y: y * strength, duration: 0.4, ease: 'power3.out' });
-      });
+      }, options);
       btn.addEventListener('mouseleave', function () {
         gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)' });
-      });
+      }, options);
     });
   }
 
@@ -780,24 +828,30 @@
        and reveals as desktop. A safety net in init() force-shows anything
        that stalls. */
     mm.add('(prefers-reduced-motion: no-preference)', function () {
+      var controller = new AbortController();
+      var signal = controller.signal;
       initParallax();
       initTicker();
-      initScrollReveals();
+      initScrollReveals(signal);
       initPageHeader();
-      initStatCounters();
+      initStatCounters(signal);
       initStatsRule();
       initStickyHeadings();
       initScrollProgress();
-      initScrollVideo();
+      initScrollVideo(signal);
       initAboutParallax();
-      initVault();
+      initVault(signal);
+      return function () { controller.abort(); };
     });
 
     /* Hover effects only make sense on real hover (pointer) devices */
     mm.add('(hover: hover) and (min-width: 769px) and (prefers-reduced-motion: no-preference)', function () {
-      initAssetTileHovers();
-      initCommitteeCardHovers();
-      initMagnetic();
+      var controller = new AbortController();
+      var options = { signal: controller.signal };
+      initAssetTileHovers(options);
+      initCommitteeCardHovers(options);
+      initMagnetic(options);
+      return function () { controller.abort(); };
     });
   }
 
@@ -915,10 +969,10 @@
   var pointer = { x: -100, y: -100, inside: false };
   var target = null;
   var visible = false;
-  var frame = 0;
   var hiddenByApi = false;
   var hiddenByField = false;
   var hiddenByClick = null;
+  var inputListeners;
 
   function num(value) {
     var n = parseFloat(value);
@@ -1002,11 +1056,14 @@
   }
 
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(render);
+    if (inputListeners) window.aisocFrame.request(render);
+  }
+
+  function settle() {
+    if (!reduceMotion.matches) cursor.classList.remove('is-instant');
   }
 
   function render() {
-    frame = 0;
     var under = pointer.inside ? document.elementFromPoint(pointer.x, pointer.y) : null;
     var el = under && under.closest ? under.closest(TARGETS) : null;
     if (el && el.matches(':disabled, [aria-disabled="true"]')) el = null;
@@ -1025,9 +1082,7 @@
     if (!visible) {
       visible = true;
       cursor.classList.add('is-instant');
-      requestAnimationFrame(function () {
-        if (!reduceMotion.matches) cursor.classList.remove('is-instant');
-      });
+      window.aisocFrame.request(settle);
     }
 
     var themed = under.closest('[data-cursor-theme]');
@@ -1051,6 +1106,44 @@
     inner.style.borderRadius = shape ? shape.radius : '50%';
   }
 
+  function trackInput() {
+    if (inputListeners) return;
+    inputListeners = new AbortController();
+    var options = { passive: true, signal: inputListeners.signal };
+    hiddenByField = !!(document.activeElement && document.activeElement.matches(TEXT_FIELDS));
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.inside = true;
+      schedule();
+    }, options);
+
+    /* A touch on a hybrid device, or the pointer leaving the window. */
+    document.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') { pointer.inside = false; schedule(); }
+    }, options);
+    document.addEventListener('mouseout', function (e) {
+      if (!e.relatedTarget) { pointer.inside = false; schedule(); }
+    }, options);
+
+    window.addEventListener('scroll', schedule, { passive: true, capture: true, signal: inputListeners.signal });
+    window.addEventListener('resize', schedule, options);
+    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', settle, options);
+
+    /* Hide while a text field or select has focus. */
+    document.addEventListener('focusin', function (e) {
+      if (e.target.matches && e.target.matches(TEXT_FIELDS)) { hiddenByField = true; schedule(); }
+    }, options);
+    document.addEventListener('focusout', function (e) {
+      if (e.target.matches && e.target.matches(TEXT_FIELDS)) { hiddenByField = false; schedule(); }
+    }, options);
+
+    document.addEventListener('click', function () {
+      if (target && target.hasAttribute('data-cursor-hide-on-click')) { hiddenByClick = target; schedule(); }
+    }, options);
+  }
+
   function init() {
     DEFAULTS.forEach(function (entry) {
       document.querySelectorAll(entry[2]).forEach(function (el) {
@@ -1066,35 +1159,15 @@
     cursor.appendChild(inner);
     document.body.appendChild(cursor);
 
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      pointer.inside = true;
-      schedule();
-    }, { passive: true });
-
-    /* A touch on a hybrid device, or the pointer leaving the window. */
-    document.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'touch') { pointer.inside = false; schedule(); }
-    }, { passive: true });
-    document.addEventListener('mouseout', function (e) {
-      if (!e.relatedTarget) { pointer.inside = false; schedule(); }
+    trackInput();
+    window.addEventListener('pagehide', function () {
+      if (inputListeners) inputListeners.abort();
+      inputListeners = null;
+      pointer.inside = false;
+      render();
     });
-
-    window.addEventListener('scroll', schedule, { passive: true, capture: true });
-    window.addEventListener('resize', schedule, { passive: true });
-
-    /* Hide while a text field or select has focus. */
-    document.addEventListener('focusin', function (e) {
-      if (e.target.matches && e.target.matches(TEXT_FIELDS)) { hiddenByField = true; schedule(); }
-    });
-    document.addEventListener('focusout', function (e) {
-      if (e.target.matches && e.target.matches(TEXT_FIELDS)) { hiddenByField = false; schedule(); }
-    });
-
-    document.addEventListener('click', function () {
-      if (target && target.hasAttribute('data-cursor-hide-on-click')) { hiddenByClick = target; schedule(); }
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) trackInput();
     });
 
     window.aisocCursor = {

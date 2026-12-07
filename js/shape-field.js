@@ -217,19 +217,23 @@
     for (var m in preset) o[m] = preset[m];
     for (var j in options) o[j] = options[j];
 
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
+    var scheduler = window.aisocFrame;
     var lionData = null;
     var svg = null;
     var shapes = [];      /* { node, cx, cy, reach, shown } */
-    var pieces = [];      /* { node, points: [x, y, ...], lit, last } */
+    var pieces = [];      /* { node, points: [x, y, ...], lit, coolAt } */
     var shown = {};       /* indices revealed so far, kept across rebuilds */
     var drawn = false;
     var interacting = false;
     var visible = true;
     var built = { w: 0, h: 0 };
-    var pointer = { x: 0, y: 0 };
-    var frame = 0;
+    var pointer = null;
+    var inputListeners;
+    var fallbackFrame = 0;
     var cooling = 0;
+    var fillAll = false;
 
     function build() {
       var w = container.clientWidth;
@@ -327,7 +331,7 @@
             pts.push(tx + p.x * k, ty + p.y * k);
             sx += p.x; sy += p.y; n++;
           }
-          var entry = { node: piece, points: pts, lit: false, last: 0 };
+          var entry = { node: piece, points: pts, lit: false, coolAt: 0 };
           pieces.push(entry);
           order.push({ entry: entry, d: Math.hypot(sx / n - origin[0], sy / n - origin[1]) });
         });
@@ -337,6 +341,7 @@
           item.entry.node.style.setProperty('--sf-delay', ((i / Math.max(1, order.length - 1)) * 0.8).toFixed(3) + 's');
         });
       }
+      if (fillAll) shapes.forEach(function (s, i) { reveal(i); });
     }
 
     function shapeCentre(s) {
@@ -362,29 +367,47 @@
       s.node.classList.add('is-shown');
     }
 
-    /* Pointer: one check per animation frame, in container coordinates. */
-    function check() {
-      frame = 0;
-      if (!visible || !svg) return;
-      var box = container.getBoundingClientRect();
-      var x = pointer.x - box.left;
-      var y = pointer.y - box.top;
-      var glow = (o.lion && o.lion.glowRadius) || 80;
-      if (x < -glow || y < -glow || x > box.width + glow || y > box.height + glow) return;
+    function queueCheck() {
+      if (!inputListeners) return;
+      if (scheduler) scheduler.request(check);
+      else if (!fallbackFrame) fallbackFrame = requestAnimationFrame(check);
+    }
 
-      for (var i = 0; i < shapes.length; i++) {
-        var s = shapes[i];
-        if (!s.shown && Math.hypot(x - s.cx, y - s.cy) <= s.reach) reveal(i);
+    /* Check after input, scrolling or a glow timeout. A resting pointer
+       can keep the lion lit without keeping a frame loop running. */
+    function check() {
+      fallbackFrame = 0;
+      if (!inputListeners || !svg) return;
+      var box = container.getBoundingClientRect();
+      var x = pointer ? pointer.x - box.left : Infinity;
+      var y = pointer ? pointer.y - box.top : Infinity;
+      var glow = (o.lion && o.lion.glowRadius) || 80;
+      var inside = x >= -glow && y >= -glow && x <= box.width + glow && y <= box.height + glow;
+
+      if (inside) {
+        for (var i = 0; i < shapes.length; i++) {
+          var s = shapes[i];
+          var dx = x - s.cx, dy = y - s.cy;
+          if (!s.shown && dx * dx + dy * dy <= s.reach * s.reach) reveal(i);
+        }
       }
 
       var now = performance.now();
-      for (var p = 0; p < pieces.length; p++) {
-        if (near(pieces[p], x, y, glow)) {
-          pieces[p].last = now;
-          if (!pieces[p].lit) { pieces[p].lit = true; pieces[p].node.classList.add('is-lit'); }
+      var next = Infinity;
+      pieces.forEach(function (piece) {
+        if (inside && near(piece, x, y, glow)) {
+          piece.coolAt = 0;
+          if (!piece.lit) { piece.lit = true; piece.node.classList.add('is-lit'); }
+        } else if (piece.lit) {
+          if (!piece.coolAt) piece.coolAt = now + 120;
+          if (now >= piece.coolAt) {
+            piece.lit = false;
+            piece.node.classList.remove('is-lit');
+          } else next = Math.min(next, piece.coolAt);
         }
-      }
-      if (!cooling) cooling = requestAnimationFrame(cool);
+      });
+      clearTimeout(cooling);
+      cooling = next < Infinity ? setTimeout(queueCheck, next - now) : 0;
     }
 
     function near(piece, x, y, radius) {
@@ -398,31 +421,55 @@
       return false;
     }
 
-    /* A lit piece stays lit while the pointer is near it (even resting
-       still) and lets go a moment after it leaves; the CSS transition then
-       fades it back over about 1.5s. */
-    function cool() {
-      cooling = 0;
-      var box = container.getBoundingClientRect();
-      var x = pointer.x - box.left;
-      var y = pointer.y - box.top;
-      var glow = (o.lion && o.lion.glowRadius) || 80;
-      var now = performance.now();
-      var any = false;
-      pieces.forEach(function (piece) {
-        if (!piece.lit) return;
-        if (near(piece, x, y, glow)) piece.last = now;
-        if (now - piece.last > 120) { piece.lit = false; piece.node.classList.remove('is-lit'); }
-        else any = true;
-      });
-      if (any) cooling = requestAnimationFrame(cool);
-    }
-
     function onMove(e) {
       if (e.pointerType === 'touch') return;
+      if (!pointer) pointer = { x: 0, y: 0 };
       pointer.x = e.clientX;
       pointer.y = e.clientY;
-      if (!frame) frame = requestAnimationFrame(check);
+      queueCheck();
+    }
+
+    function onLeave(e) {
+      if (e.relatedTarget) return;
+      pointer = null;
+      queueCheck();
+    }
+
+    function onScroll() { if (pointer) queueCheck(); }
+
+    function stopTracking() {
+      if (!inputListeners) return;
+      inputListeners.abort();
+      inputListeners = null;
+      pointer = null;
+      if (scheduler) scheduler.cancel(check);
+      else if (fallbackFrame) cancelAnimationFrame(fallbackFrame);
+      fallbackFrame = 0;
+      clearTimeout(cooling);
+      pieces.forEach(function (piece) {
+        if (piece.lit) piece.node.classList.remove('is-lit');
+        piece.lit = false;
+        piece.coolAt = 0;
+      });
+    }
+
+    function trackInput() {
+      if (!observers || !interacting || !visible || document.hidden || (motion && motion.matches) || (fine && !fine.matches)) {
+        stopTracking();
+        return;
+      }
+      if (inputListeners) return;
+      inputListeners = new AbortController();
+      var options = { passive: true, signal: inputListeners.signal };
+      document.addEventListener('pointermove', onMove, options);
+      document.addEventListener('pointerout', onLeave, options);
+      window.addEventListener('blur', onLeave, options);
+      window.addEventListener('scroll', onScroll, options);
+    }
+
+    function finishFilling() {
+      fillAll = true;
+      shapes.forEach(function (s, i) { reveal(i); });
     }
 
     function draw() {
@@ -436,16 +483,20 @@
       }
       drawn = true;
       if (svg) svg.classList.add('is-drawn');
-      var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (reduce) {
-        shapes.forEach(function (s, i) { reveal(i); });
+      if (motion && motion.matches) {
+        finishFilling();
         return;
       }
       /* Once the lion has drawn (fillDelay): touch devices reveal every
          shape in turn; otherwise fill any autoFill shapes, away from text. */
       setTimeout(function () {
-        if (!fine) {
-          shapes.forEach(function (s, i) { setTimeout(function () { reveal(i); }, i * 120); });
+        if (!fine || !fine.matches) {
+          shapes.forEach(function (s, i) {
+            setTimeout(function () {
+              reveal(i);
+              if (i === shapes.length - 1) finishFilling();
+            }, i * 120);
+          });
         } else if (o.autoFill) {
           var rand = random(o.seed + 13);
           var order = shapes.map(function (s, i) { return { i: i, k: s.faint ? 2 : rand() }; })
@@ -456,53 +507,90 @@
     }
 
     function interact() {
-      if (interacting || reduce) return;
       interacting = true;
-      document.addEventListener('pointermove', onMove, { passive: true });
+      trackInput();
     }
 
+    function onMotionChange() {
+      if (drawn && motion.matches) finishFilling();
+      trackInput();
+    }
+
+    var arrival = new AbortController();
     function whenever(events, fn) {
       list(events).forEach(function (name) {
+        var options = { once: true, signal: arrival.signal };
         if (name === 'load') {
           if (document.readyState === 'complete') fn();
-          else window.addEventListener('load', fn, { once: true });
+          else window.addEventListener('load', fn, options);
         } else {
-          document.addEventListener(name, fn, { once: true });
+          document.addEventListener(name, fn, options);
         }
       });
     }
 
-    /* Keep the layer fitted to the container. */
+    /* Stop observers while the document is cached and reconnect on return. */
     var resizeTimer = 0;
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(function () {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(function () {
-          if (Math.abs(container.clientWidth - built.w) > 2 || Math.abs(container.clientHeight - built.h) > 2) build();
-        }, 150);
-      }).observe(container);
+    var resize = 'ResizeObserver' in window && new ResizeObserver(function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (Math.abs(container.clientWidth - built.w) > 2 || Math.abs(container.clientHeight - built.h) > 2) {
+          build();
+          queueCheck();
+        }
+      }, 150);
+    });
+    var intersection = 'IntersectionObserver' in window && new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      trackInput();
+    });
+    var observers;
+
+    function resume() {
+      if (observers) return;
+      observers = new AbortController();
+      var options = { signal: observers.signal };
+      document.addEventListener('visibilitychange', trackInput, options);
+      if (motion && motion.addEventListener) motion.addEventListener('change', onMotionChange, options);
+      if (fine && fine.addEventListener) fine.addEventListener('change', trackInput, options);
+      if (resize) resize.observe(container);
+      if (intersection) intersection.observe(container);
+      else trackInput();
     }
 
-    /* Only follow the pointer while the container is on screen. */
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(container);
-    }
+    resume();
+    window.addEventListener('pagehide', function () {
+      if (!observers) return;
+      observers.abort();
+      observers = null;
+      if (intersection) intersection.disconnect();
+      if (resize) resize.disconnect();
+      clearTimeout(resizeTimer);
+      stopTracking();
+    });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) resume(); });
 
     /* Listen straight away, so an event that fires while the lion is still
        loading is not missed; act on it once the layer is built. */
     var ready = false;
     var wantDraw = false;
     var wantInteract = false;
-    function requestDraw() { wantDraw = true; if (ready) draw(); }
-    function requestInteract() { wantInteract = true; if (ready) interact(); }
+    var failsafe = o.failsafe && setTimeout(function () { requestDraw(); requestInteract(); }, o.failsafe);
+    function settleArrival() {
+      if (!wantDraw || !wantInteract) return;
+      clearTimeout(failsafe);
+      arrival.abort();
+    }
+    function requestDraw() { wantDraw = true; settleArrival(); if (ready) draw(); }
+    function requestInteract() { wantInteract = true; settleArrival(); if (ready) interact(); }
     whenever(o.drawOn, requestDraw);
     whenever(o.interactOn || o.drawOn, requestInteract);
-    if (o.failsafe) setTimeout(function () { requestDraw(); requestInteract(); }, o.failsafe);
 
     function start() {
       ready = true;
       build();
       if (result(o.startedIf)) { wantDraw = true; wantInteract = true; }
+      settleArrival();
       if (wantDraw) draw();
       if (wantInteract) interact();
     }

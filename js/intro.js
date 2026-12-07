@@ -29,6 +29,7 @@
   var finished = false;
   var coverGone = false;
   var INPUTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* The opening, in seconds: a short cream hold, the pop, a hold, then the
      hole grows over 1.1s. The reveal starts 60 percent of the way through
@@ -119,7 +120,10 @@
       (on ? window.addEventListener : window.removeEventListener)(type, skip, { passive: false, capture: true });
     });
     (on ? window.addEventListener : window.removeEventListener)('resize', skip);
+    if (motion.addEventListener) (on ? motion.addEventListener : motion.removeEventListener).call(motion, 'change', onMotionChange);
   }
+
+  function onMotionChange() { if (motion.matches) skip(); }
 
   /* One way out, used by the end of the timeline, a skip, an error, the
      head script's failsafe and a back/forward cache restore. */
@@ -127,6 +131,8 @@
     if (finished) return;
     finished = true;
     listen(false);
+    document.removeEventListener('aisoc:intro-done', finish);
+    window.removeEventListener('pagehide', finish);
     if (timeline) timeline.kill();
     heroReveal();
     removeCover();
@@ -251,7 +257,7 @@
 
   /* The head script's failsafe, or anything else that adds hero-in early. */
   document.addEventListener('aisoc:intro-done', finish);
-  window.addEventListener('pageshow', function (e) { if (e.persisted) finish(); });
+  window.addEventListener('pagehide', finish);
 
   start();
 })();

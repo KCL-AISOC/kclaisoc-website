@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Spectral:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="preload" as="image" href="assets/images/capital-poster.jpg" fetchpriority="high">
   <!-- Canonical favicon block. Every page including future ones must copy these five lines unchanged so the tab icon is consistent across the site. -->
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png">
@@ -44,6 +45,7 @@
       } catch (e) { intro = false; }
 
       var played = false;
+      var introTimer;
 
       /* Undo anything js/intro.js hid, in case it never finished: inline
          styles on the elements it marked, and the cover itself. */
@@ -70,6 +72,7 @@
       function playHero() {
         if (played) return;
         played = true;
+        clearTimeout(introTimer);
         d.classList.remove('intro-armed', 'intro-lock');
         d.classList.add('hero-in');
         /* With the intro, aisoc:hero-reveal always comes before
@@ -89,13 +92,13 @@
         /* A refresh would otherwise restore the old scroll position mid intro. */
         try { history.scrollRestoration = 'manual'; } catch (e) {}
         window.scrollTo(0, 0);
-        setTimeout(function () { if (!played) { revealAll(); playHero(); } }, 6000);
+        introTimer = setTimeout(function () { if (!played) { revealAll(); playHero(); } }, 6000);
       } else if (document.fonts && document.fonts.ready) {
         try { document.fonts.load('600 1em "Fraunces"'); } catch (e) {}
         document.fonts.ready.then(playHero);
-        setTimeout(playHero, 700);
+        introTimer = setTimeout(playHero, 700);
       } else {
-        setTimeout(playHero, 60);
+        introTimer = setTimeout(playHero, 60);
       }
 
       /* Back/forward cache: the page comes back exactly as it was left,
@@ -113,7 +116,7 @@
         setTimeout(function () {
           if (!d.classList.contains('reveals-done')) d.classList.remove('reveals-on');
         }, 600);
-      });
+      }, { once: true });
     })();
   </script>
   <!-- Vercel Web Analytics -->
@@ -188,7 +191,7 @@
             <p>
               Join King’s alternative investment community.
               <br>
-              Open to all students. No finance experience needed.
+              Open to all students. No finance experience&nbsp;needed.
             </p>
             <a href="join.html" class="editorial-button" data-cursor-cover data-cursor-class="gold">
               Join the Society
@@ -534,7 +537,7 @@
       </div>
 
       <nav class="footer-nav" aria-label="Footer navigation">
-        <h4>Navigate</h4>
+        <h2>Navigate</h2>
         <ul role="list">
           <li><a href="index.html">Home</a></li>
           <li><a href="about.html">About</a></li>
@@ -548,7 +551,7 @@
       </nav>
 
       <div class="footer-social">
-        <h4>Follow Us</h4>
+        <h2>Follow Us</h2>
         <div class="footer-social-links">
           <a href="https://www.instagram.com/kclaisoc"
              class="social-icon"
