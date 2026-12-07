@@ -41,8 +41,7 @@
      lion          { src, place(box, measure, snap) -> { cx, cy, height }
                      or null for no lion, opacity, color, litColor,
                      glowRadius, origin: [x, y] in lion units,
-                     clear: keep circles sparse over the lion (true), or
-                     'strict' for no circles over it at all }
+                     clear: set to false to allow shapes over the lion }
                    snap(spot) moves a spot onto the auto layout grid,
                    centred in a column and on a row line, so it takes few
                    cells; place can use it before checking the spot.
@@ -152,6 +151,10 @@
     return w > 0 && h > 0 ? w * h : 0;
   }
 
+  function cellBox(x, y, size) {
+    return { left: x, top: y, right: x + size, bottom: y + size };
+  }
+
   /* Auto layout: a grid of square cells fitted to the container, with a
      shape in some of them, chosen at random but kept sparse over text. */
   function grid(o, w, h) {
@@ -161,15 +164,15 @@
     return { s: s, cols: cols, rows: rows, ox: (w - cols * s) / 2, oy: (h - rows * s) / 2 };
   }
 
-  function autoLayout(o, w, h, avoidRects, blockRects) {
+  function autoLayout(o, w, h, avoidRects, lionBounds) {
     var rand = random(o.seed);
     var g = grid(o, w, h);
     var s = g.s, cols = g.cols, rows = g.rows, ox = g.ox, oy = g.oy;
     var cells = [];
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
-        var box = { left: ox + c * s, top: oy + r * s, right: ox + (c + 1) * s, bottom: oy + (r + 1) * s };
-        if (blockRects.some(function (a) { return overlap(box, a); })) continue;
+        var box = cellBox(ox + c * s, oy + r * s, s);
+        if (lionBounds && overlap(box, lionBounds)) continue;
         var covered = 0;
         avoidRects.forEach(function (a) { covered += overlap(box, a); });
         cells.push({ x: box.left, y: box.top, weight: covered > o.avoidShare * s * s ? o.avoidDensity : 1, key: rand() });
@@ -246,7 +249,7 @@
         return { left: r.left - box.left - 8, top: r.top - box.top - 8, right: r.right - box.left + 8, bottom: r.bottom - box.top + 8 };
       });
       var textRects = avoidRects.slice();
-      var blockRects = [];
+      var lionBounds = null;
 
       var next = el('svg', { 'class': 'shape-field' + (drawn ? ' is-drawn' : ''), viewBox: '0 0 ' + w + ' ' + h,
         'aria-hidden': 'true', focusable: 'false' });
@@ -268,22 +271,24 @@
         };
         spot = o.lion.place ? o.lion.place({ width: w, height: h }, measure, snap) : { cx: w / 2, cy: h / 2, height: h * 0.75 };
         if (spot && o.lion.clear !== false) {
-          var lw = spot.height * lionData.width / lionData.height;
-          (o.lion.clear === 'strict' ? blockRects : avoidRects)
-            .push({ left: spot.cx - lw * 0.42, right: spot.cx + lw * 0.42, top: spot.cy - spot.height * 0.45, bottom: spot.cy + spot.height * 0.45 });
+          /* Leave room around the full artwork, including its hover glow. */
+          var halfWidth = spot.height * lionData.width / lionData.height / 2 + 12;
+          var halfHeight = spot.height / 2 + 12;
+          lionBounds = { left: spot.cx - halfWidth, right: spot.cx + halfWidth, top: spot.cy - halfHeight, bottom: spot.cy + halfHeight };
         }
       }
 
       /* Circles */
       var layout = Array.isArray(o.layout)
         ? o.layout.map(function (s) { return { x: s.x * h, y: s.y * h, size: s.size * h, type: s.type, turn: s.turn || 0 }; })
-        : autoLayout(o, w, h, avoidRects, blockRects);
+          .filter(function (s) { return !lionBounds || !overlap(cellBox(s.x, s.y, s.size), lionBounds); })
+        : autoLayout(o, w, h, avoidRects, lionBounds);
       var rand = random(o.seed + 7);
       shapes = layout.map(function (s, i) {
         var tone = o.palette[i % o.palette.length];
         var covered = 0;
-        var cellBox = { left: s.x, top: s.y, right: s.x + s.size, bottom: s.y + s.size };
-        textRects.forEach(function (a) { covered += overlap(cellBox, a); });
+        var bounds = cellBox(s.x, s.y, s.size);
+        textRects.forEach(function (a) { covered += overlap(bounds, a); });
         var faint = covered > 0.02 * s.size * s.size;
         var g = el('g', { 'class': 'sf-shape' + (shown[i] ? ' is-shown' : '') });
         var mixed = !tone.fallback || (window.CSS && CSS.supports && CSS.supports('color', tone.fill));
@@ -682,7 +687,6 @@
         litColor: 'var(--gold)',
         opacity: 0.4,
         glowRadius: 80,
-        clear: 'strict',
         /* The page picks the spot, which on wider screens is moved onto the
            grid where that keeps it clear; it is left out if it would touch
            a line of text or run off the band. */
