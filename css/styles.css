@@ -784,7 +784,7 @@ footer {
 }
 
 .footer-privacy-link {
-  color: rgba(255, 255, 255, 0.25);
+  color: inherit;   /* the strip's own text colour; 25% white failed contrast */
   text-decoration: none;
   transition: color 0.2s;
 }
@@ -2502,6 +2502,22 @@ textarea:focus {
   outline: none;
   border-color: rgba(201, 169, 97, 0.6);
   background: rgba(255, 255, 255, 0.08);
+}
+
+/* Keyboard focus on form fields and checkboxes. An outline, because some
+   fields carry inline border and background styles that would override a
+   border or background change. Navy on light forms, gold on navy ones. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.form-section--light input:focus-visible,
+.form-section--light select:focus-visible,
+.form-section--light textarea:focus-visible {
+  outline-color: var(--navy);
 }
 
 textarea {
