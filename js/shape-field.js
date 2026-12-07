@@ -596,8 +596,8 @@
         glowRadius: 80,
         clear: 'strict',
         /* The page picks the spot, which on wider screens is moved onto the
-           grid; it is left out if it would then touch a line of text or
-           run off the band. */
+           grid where that keeps it clear; it is left out if it would touch
+           a line of text or run off the band. */
         place: function (box, measure, snap) {
           var all = lineRects(container, text());
           var ctx = {
@@ -607,14 +607,17 @@
             narrow: narrow(box.width),
             heading: lineRects(container, [band.querySelector('.page-header-text h1')])[0]
           };
+          function clear(spot) {
+            if (!spot) return false;
+            var half = spot.height * 0.36;
+            var area = { left: spot.cx - half - 12, right: spot.cx + half + 12, top: spot.cy - spot.height / 2, bottom: spot.cy + spot.height / 2 };
+            return spot.cx + half <= box.width && area.top >= 0 && area.bottom <= box.height &&
+              !all.some(function (r) { return overlap(r, area); });
+          }
           var spot = page.lion(box, ctx);
-          if (spot && !ctx.narrow) spot = snap(spot);
-          if (!spot) return null;
-          var half = spot.height * 0.36;
-          var area = { left: spot.cx - half - 12, right: spot.cx + half + 12, top: spot.cy - spot.height / 2, bottom: spot.cy + spot.height / 2 };
-          if (spot.cx + half > box.width || area.top < 0 || area.bottom > box.height ||
-              all.some(function (r) { return overlap(r, area); })) return null;
-          return spot;
+          var snapped = spot && !ctx.narrow ? snap(spot) : null;
+          /* Off the grid if the grid spot would touch the text. */
+          return clear(snapped) ? snapped : clear(spot) ? spot : null;
         }
       }
     };
@@ -682,6 +685,31 @@
             return height < 44 ? null : { cx: box.width - ctx.pad - height * 0.36, cy: top + height / 2, height: height };
           }
           return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.28, cy: box.height / 3, height: Math.max(140, Math.min(170, box.height * 0.5)) };
+        }
+      });
+    },
+
+    /* insights.html: a coarse grid, two rows of large shapes, mostly
+       halves, tint first, and the lion in the middle of the open space;
+       on phones, a taller lion beside the eyebrow and heading. Three
+       shapes fill on arrival. */
+    insights: function (container) {
+      return titleBand(container, {
+        seed: 7243,
+        mix: [0.2, 0.8],
+        tones: ['tint', 'gold', 'navy', 'stone'],
+        cell: 140,
+        count: function (w) { return w < 768 ? 5 : w < 1024 ? 6 : Math.min(12, 8 + Math.round((w - 1024) / 180)); },
+        autoFill: 3,
+        lion: function (box, ctx) {
+          if (ctx.narrow) {
+            var head = ctx.heading;
+            if (!head) return null;
+            var top = ctx.lines[0].top - 4;
+            var height = Math.min(84, head.bottom - top);
+            return { cx: box.width - ctx.pad - height * 0.36, cy: top + height / 2, height: height };
+          }
+          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.45, cy: box.height / 2, height: Math.max(140, Math.min(170, box.height * 0.5)) };
         }
       });
     }
