@@ -4519,8 +4519,8 @@ textarea {
   pointer-events: none;
 }
 
-/* Inner page title band (preset 'about'): from the foot of the nav to the
-   divider under the band, behind the text. */
+/* Inner page title bands (data-shape-field presets): from the foot of
+   the nav to the divider under the band, behind the text. */
 .page-header { isolation: isolate; }
 
 .page-field {

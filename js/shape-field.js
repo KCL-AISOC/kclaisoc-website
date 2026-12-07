@@ -20,6 +20,8 @@
                    { x, y, size, type: 'full'|'half'|'quarter', turn: 0-3 }
                    with x, y, size as fractions of the container height
      count         number, or function (width, height) returning one
+     mix           [a, b]: auto layout shapes are full circles below a,
+                   halves below b, quarters above ([0.3, 0.65])
      cell          number, or function (width, height): grid cell size in px
      avoid         function returning elements (or viewport rects) to keep
                    clear of, such as text; cells over them are kept much
@@ -68,6 +70,7 @@
     seed: 1,
     layout: 'auto',
     count: 28,
+    mix: [0.3, 0.65],
     cell: null,
     avoid: null,
     avoidDensity: 0.12,
@@ -181,7 +184,7 @@
         var pick = rand();
         return {
           x: cell.x, y: cell.y, size: s,
-          type: pick < 0.3 ? 'full' : pick < 0.65 ? 'half' : 'quarter',
+          type: pick < o.mix[0] ? 'full' : pick < o.mix[1] ? 'half' : 'quarter',
           turn: Math.floor(rand() * 4)
         };
       });
@@ -535,82 +538,124 @@
     return rects;
   }
 
-  var PRESETS = {
-    /* Inner page title band (about.html): a cream band with the eyebrow,
-       heading and intro line on the left and open space on the right.
-       Navy outlines, most shapes to the right, very faint ones behind the
-       text, and a small navy lion tucked in among them. Draws in once the
-       heading and intro line have faded up (main.js sends
-       aisoc:page-header-in). */
-    about: function (container) {
-      var band = container.parentNode;
-      function text() {
-        return Array.prototype.slice.call(band.querySelectorAll('.page-header-text .eyebrow, .page-header-text h1, .page-header-text p'));
-      }
-      /* The text's actual lines, not its boxes (the heading's box runs far
-         past its last letter). In viewport pixels, as avoid expects. */
-      function lines() {
-        var box = container.getBoundingClientRect();
-        return lineRects(container, text()).map(function (r) {
-          return { left: r.left + box.left, top: r.top + box.top, right: r.right + box.left, bottom: r.bottom + box.top };
-        });
-      }
-      function narrow(w) { return w < 768; }
-      return {
-        seed: 1829,
-        count: function (w) { return narrow(w) ? 5 : w < 1024 ? 6 : Math.min(15, 10 + Math.round((w - 1024) / 160)); },
-        cell: function (w, h) { return h / Math.max(2, Math.round(h / (narrow(w) ? 62 : w < 1024 ? 88 : 115))); },
-        avoid: lines,
-        avoidDensity: 0.1,
-        avoidShare: 0.02,
-        faint: 0.12,
-        palette: [
-          { fill: 'var(--navy)', opacity: 0.85 },
-          { fill: 'var(--gold)', opacity: 0.75 },
-          { fill: 'color-mix(in srgb, var(--grey) 55%, var(--cream))', fallback: '#a1a7aa', opacity: 0.55 },
-          { fill: 'color-mix(in srgb, var(--navy) 22%, white)', fallback: '#c9ced6', opacity: 0.8 }
-        ],
-        rest: { color: 'var(--navy)', opacity: 0.11 },
-        drawTime: 1.2,
-        stagger: 0.6,
-        autoFill: 4,
-        fillDelay: 1400,
-        drawOn: 'aisoc:page-header-in',
-        startedIf: function () { return !!window.aisocPageHeaderIn; },
-        failsafe: 3000,
-        measureOnDraw: true,
-        lion: {
-          src: 'assets/images/lion-line.svg',
-          color: 'var(--navy)',
-          litColor: 'var(--gold)',
-          opacity: 0.4,
-          glowRadius: 80,
-          clear: 'strict',
-          snap: true,
-          /* Desktop: 140 to 180px tall, in the open space right of the
-             text. Phones: small, in the top right corner, or left out if
-             it would touch a line of text. */
-          place: function (box) {
-            var lines = lineRects(container, text());
-            var pad = parseFloat(getComputedStyle(band).paddingRight) || 24;
-            var right = lines.reduce(function (m, r) { return Math.max(m, r.right); }, 0);
-            var height, cx, cy;
-            if (narrow(box.width)) {
-              height = 64;
-              cx = box.width - pad - height * 0.36;
-              cy = 12 + height / 2;
-            } else {
-              height = Math.max(140, Math.min(180, box.height * 0.5));
-              cx = right + (box.width - pad - right) * 0.6;
-              cy = box.height / 2;
-            }
-            var half = height * 0.36;
-            var spot = { left: cx - half - 12, right: cx + half + 12, top: cy - height / 2, bottom: cy + height / 2 };
-            if (cx + half > box.width || lines.some(function (r) { return overlap(r, spot); })) return null;
-            return { cx: cx, cy: cy, height: height };
-          }
+  var TONES = {
+    navy: { fill: 'var(--navy)', opacity: 0.85 },
+    gold: { fill: 'var(--gold)', opacity: 0.75 },
+    stone: { fill: 'color-mix(in srgb, var(--grey) 55%, var(--cream))', fallback: '#a1a7aa', opacity: 0.55 },
+    tint: { fill: 'color-mix(in srgb, var(--navy) 22%, white)', fallback: '#c9ced6', opacity: 0.8 }
+  };
+
+  /* Inner page title band: a cream band with the eyebrow, heading and intro
+     line on the left and open space on the right. Navy outlines, most
+     shapes to the right, very faint ones behind the text, and a small navy
+     lion that glows gold, tucked in among them. Draws in once the heading
+     and intro line have faded up (main.js sends aisoc:page-header-in), then
+     a few shapes fill on their own. Each page passes its own arrangement:
+       seed, mix, tones (order of TONES), cell (target px, desktop),
+       count(w), autoFill, and lion(box, ctx) -> { cx, cy, height } where
+       ctx = { lines, right (where the text ends), pad, narrow, heading }. */
+  function titleBand(container, page) {
+    var band = container.parentNode;
+    function text() {
+      return Array.prototype.slice.call(band.querySelectorAll('.page-header-text .eyebrow, .page-header-text h1, .page-header-text p'));
+    }
+    /* The text's actual lines, not its boxes (the heading's box runs far
+       past its last letter). In viewport pixels, as avoid expects. */
+    function lines() {
+      var box = container.getBoundingClientRect();
+      return lineRects(container, text()).map(function (r) {
+        return { left: r.left + box.left, top: r.top + box.top, right: r.right + box.left, bottom: r.bottom + box.top };
+      });
+    }
+    function narrow(w) { return w < 768; }
+    return {
+      seed: page.seed,
+      mix: page.mix,
+      count: page.count,
+      cell: function (w, h) { return h / Math.max(2, Math.round(h / (narrow(w) ? 62 : w < 1024 ? 88 : page.cell))); },
+      avoid: lines,
+      avoidDensity: 0.1,
+      avoidShare: 0.02,
+      faint: 0.12,
+      palette: page.tones.map(function (name) { return TONES[name]; }),
+      rest: { color: 'var(--navy)', opacity: 0.11 },
+      drawTime: 1.2,
+      stagger: 0.6,
+      autoFill: page.autoFill,
+      fillDelay: 1400,
+      drawOn: 'aisoc:page-header-in',
+      startedIf: function () { return !!window.aisocPageHeaderIn; },
+      failsafe: 3000,
+      measureOnDraw: true,
+      lion: {
+        src: 'assets/images/lion-line.svg',
+        color: 'var(--navy)',
+        litColor: 'var(--gold)',
+        opacity: 0.4,
+        glowRadius: 80,
+        clear: 'strict',
+        snap: true,
+        /* The page picks the spot; it is left out if it would touch a line
+           of text or run off the band. */
+        place: function (box) {
+          var all = lineRects(container, text());
+          var ctx = {
+            lines: all,
+            right: all.reduce(function (m, r) { return Math.max(m, r.right); }, 0),
+            pad: parseFloat(getComputedStyle(band).paddingRight) || 24,
+            narrow: narrow(box.width),
+            heading: lineRects(container, [band.querySelector('.page-header-text h1')])[0]
+          };
+          var spot = page.lion(box, ctx);
+          if (!spot) return null;
+          var half = spot.height * 0.36;
+          var area = { left: spot.cx - half - 12, right: spot.cx + half + 12, top: spot.cy - spot.height / 2, bottom: spot.cy + spot.height / 2 };
+          if (spot.cx + half > box.width || area.top < 0 || area.bottom > box.height ||
+              all.some(function (r) { return overlap(r, area); })) return null;
+          return spot;
         }
-      };
+      }
+    };
+  }
+
+  /* One named arrangement per page. */
+  var PRESETS = {
+    /* about.html: lion just past the middle of the open space, on the
+       lower row line; on phones, small in the top right corner. */
+    about: function (container) {
+      return titleBand(container, {
+        seed: 1829,
+        mix: [0.3, 0.65],
+        tones: ['navy', 'gold', 'stone', 'tint'],
+        cell: 115,
+        count: function (w) { return w < 768 ? 5 : w < 1024 ? 6 : Math.min(15, 10 + Math.round((w - 1024) / 160)); },
+        autoFill: 4,
+        lion: function (box, ctx) {
+          if (ctx.narrow) return { cx: box.width - ctx.pad - 64 * 0.36, cy: 12 + 32, height: 64 };
+          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.6, cy: box.height / 2, height: Math.max(140, Math.min(180, box.height * 0.5)) };
+        }
+      });
+    },
+
+    /* committee.html: a finer grid of mostly halves and quarters, gold
+       first, and the lion further out to the right on the middle row line;
+       on phones, small beside the heading. Three shapes fill on arrival. */
+    committee: function (container) {
+      return titleBand(container, {
+        seed: 3371,
+        mix: [0.15, 0.5],
+        tones: ['gold', 'tint', 'navy', 'stone'],
+        cell: 80,
+        count: function (w) { return w < 768 ? 5 : w < 1024 ? 7 : Math.min(19, 13 + Math.round((w - 1024) / 120)); },
+        autoFill: 3,
+        lion: function (box, ctx) {
+          if (ctx.narrow) {
+            var head = ctx.heading;
+            return head ? { cx: box.width - ctx.pad - 64 * 0.36, cy: (head.top + head.bottom) / 2, height: 64 } : null;
+          }
+          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.84, cy: box.height / 2, height: Math.max(140, Math.min(170, box.height * 0.5)) };
+        }
+      });
     }
   };
 
