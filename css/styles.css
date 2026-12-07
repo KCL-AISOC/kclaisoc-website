@@ -4403,37 +4403,37 @@ textarea {
 }
 
 /* --------------------------------------------------------------------------
-   Homepage hero shape pattern (markup in index.html, behaviour in js/home.js)
-   Faint outlines behind the headline column. When the pointer reaches one,
-   js/home.js adds .is-shown: a gold line draws round it, then it fills.
-   Revealed shapes stay revealed. Fills are kept light so the headline above
-   them stays easy to read.
+   Shape field (js/shape-field.js)
+   Circle shapes and an optional lion line drawing, drawn into a positioned
+   container. The layer never takes pointer events. Shapes: a faint outline
+   that draws in, then on reveal a gold line draws round and the fill fades
+   in. Lion: thin gold lines that draw in, and brighten with a soft wider
+   stroke behind them as the pointer passes (no blur filters).
    -------------------------------------------------------------------------- */
-.hero-shapes {
+.shape-field {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: -1;            /* behind the headline, above the hero background */
+  overflow: hidden;
   pointer-events: none;
 }
 
-.hero-shape--gold  { --shape-fill: var(--gold);  --shape-opacity: 0.2; }
-.hero-shape--cream { --shape-fill: var(--cream); --shape-opacity: 0.1; }
-.hero-shape--tint  { --shape-fill: #50607a; --shape-fill: color-mix(in srgb, var(--navy) 70%, var(--cream)); --shape-opacity: 0.45; }
-.hero-shape--stone { --shape-fill: #a1a7aa; --shape-fill: color-mix(in srgb, var(--grey) 55%, var(--cream)); --shape-opacity: 0.16; }
-
-.hero-shape-base {
-  fill: var(--shape-fill);
+.sf-base {
+  fill: var(--sf-fill);
   fill-opacity: 0;
-  stroke: var(--cream);
-  stroke-opacity: 0.13;
+  stroke: var(--sf-rest-color, var(--cream));
+  stroke-opacity: var(--sf-rest-opacity, 0.13);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
-  transition: fill-opacity 0.9s ease 0.8s;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sf-delay, 0s),
+    fill-opacity 0.9s ease 0.8s;
 }
 
-.hero-shape-line {
+.sf-line {
   fill: none;
   stroke: var(--gold);
   stroke-opacity: 0.6;
@@ -4444,11 +4444,73 @@ textarea {
   transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hero-shape.is-shown .hero-shape-base { fill-opacity: var(--shape-opacity); }
-.hero-shape.is-shown .hero-shape-line { stroke-dashoffset: 0; }
+.shape-field.is-drawn .sf-base { stroke-dashoffset: 0; }
+.sf-shape.is-shown .sf-base { fill-opacity: var(--sf-fill-opacity); }
+.sf-shape.is-shown .sf-line { stroke-dashoffset: 0; }
 
-/* Reduced motion: shown already filled and outlined, with no drawing. */
+.sf-lion-line,
+.sf-lion-glow {
+  fill: none;
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.sf-lion-line {
+  stroke-width: 1.2px;
+  stroke-opacity: var(--sf-lion-opacity, 0.25);
+  transition:
+    stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--sf-delay, 0s),
+    stroke-opacity 1.5s ease;
+}
+
+/* The glow: a wider, faint stroke behind the line. */
+.sf-lion-glow {
+  stroke-width: 9px;
+  stroke-opacity: 0;
+  transition:
+    stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--sf-delay, 0s),
+    stroke-opacity 1.5s ease;
+}
+
+.shape-field.is-drawn .sf-lion-line,
+.shape-field.is-drawn .sf-lion-glow { stroke-dashoffset: 0; }
+
+/* Near the pointer: full gold quickly, then back over 1.5s once it leaves. */
+.sf-lion-piece.is-lit .sf-lion-line {
+  stroke-opacity: 1;
+  transition:
+    stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--sf-delay, 0s),
+    stroke-opacity 0.15s ease;
+}
+
+.sf-lion-piece.is-lit .sf-lion-glow {
+  stroke-opacity: 0.18;
+  transition:
+    stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--sf-delay, 0s),
+    stroke-opacity 0.15s ease;
+}
+
+/* Reduced motion: everything finished, nothing drawing. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-shape-base { fill-opacity: var(--shape-opacity); transition: none; }
-  .hero-shape-line { stroke-dashoffset: 0; transition: none; }
+  .sf-base, .sf-line, .sf-lion-line, .sf-lion-glow { stroke-dashoffset: 0; transition: none; }
+  .sf-base { fill-opacity: var(--sf-fill-opacity); }
+}
+
+/* Homepage: the field spans the whole hero, from the foot of the nav to the
+   top of the ticker, behind the headline, the film and everything else.
+   isolation lets it sit just above the hero's own background. */
+.opening { isolation: isolate; }
+
+.hero-field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--nav-height);
+  bottom: 36px;            /* the ticker's height */
+  z-index: -1;
+  pointer-events: none;
 }

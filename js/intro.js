@@ -51,7 +51,6 @@
     navItems: narrow ? all('.nav-toggle') : all('.nav-links > li'),
     eyebrow: one('.opening-meta'),
     lines: all('.opening h1 > span'),
-    shapes: one('.hero-shapes'),
     copy: one('.opening-bottom p'),
     button: one('.opening-bottom .editorial-button'),
     film: one('.opening-film'),
@@ -61,7 +60,7 @@
   };
 
   function touched() {
-    return [parts.mark, parts.wordmark, parts.nav, parts.eyebrow, parts.shapes, parts.copy,
+    return [parts.mark, parts.wordmark, parts.nav, parts.eyebrow, parts.copy,
       parts.button, parts.film, parts.filmWindow, parts.caption, parts.ticker]
       .concat(parts.navItems, parts.lines)
       .filter(Boolean);
@@ -147,7 +146,6 @@
     gsap.set(parts.navItems, { autoAlpha: 0, y: 8 });
     if (parts.eyebrow) gsap.set(parts.eyebrow, { autoAlpha: 0 });
     gsap.set(parts.lines, { autoAlpha: 0, y: 32, clipPath: 'inset(-0.3em -0.15em 1.2em -0.15em)' });
-    if (parts.shapes) gsap.set(parts.shapes, { autoAlpha: 0 });
     if (parts.copy) gsap.set(parts.copy, { autoAlpha: 0, y: 16 });
     /* The button has its own transform transition for hover; switch it off
        while GSAP moves it so the two never fight. */
@@ -223,7 +221,6 @@
     rise(parts.navItems, { y: 0, ease: out }, 0.7, reveal + 0.1, 0.05);
     rise(parts.eyebrow, null, 0.7, reveal + 0.2);
     rise(parts.lines, { y: 0, clipPath: 'inset(-0.3em -0.15em -0.3em -0.15em)', ease: 'expo.out' }, 0.9, reveal + 0.3, 0.1);
-    rise(parts.shapes, null, 0.8, reveal + 0.5);
     rise([parts.copy, parts.button], { y: 0, ease: out }, 0.8, reveal + 0.55, 0.12);
     if (parts.film) tl.to(parts.film, { '--intro-rule': 1, duration: 1, ease: out }, reveal + 0.6);
     if (parts.filmWindow) tl.to(parts.filmWindow, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1, ease: out }, reveal + 0.62);

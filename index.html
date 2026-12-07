@@ -163,6 +163,9 @@
 
   <main id="main-content">
     <section class="opening" aria-labelledby="opening-title" data-cursor-theme="dark">
+      <!-- Shape field: circles and the lion line drawing behind the whole hero.
+           Built by js/shape-field.js (set up in js/home.js), styled in css/styles.css. -->
+      <div class="hero-field" aria-hidden="true"></div>
       <div class="container opening-meta">
         <span>
           King’s College London · Alternative Investment Society
@@ -170,27 +173,6 @@
       </div>
       <div class="container opening-grid">
         <div class="opening-copy">
-          <!-- Hero shape pattern (styles in css/styles.css, behaviour in js/home.js):
-               16 shapes on a 6 x 4 grid of 120 unit cells. Each has a faint
-               resting outline that takes the fill, and a line that draws in. -->
-          <svg class="hero-shapes" viewBox="0 0 720 480" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
-            <g class="hero-shape hero-shape--gold"><path class="hero-shape-base" pathLength="1" d="M0 120L0 0A120 120 0 0 1 120 120Z"/><path class="hero-shape-line" pathLength="1" d="M0 120L0 0A120 120 0 0 1 120 120Z"/></g>
-            <g class="hero-shape hero-shape--cream"><path class="hero-shape-base" pathLength="1" d="M240 60A60 60 0 1 0 360 60A60 60 0 1 0 240 60Z"/><path class="hero-shape-line" pathLength="1" d="M240 60A60 60 0 1 0 360 60A60 60 0 1 0 240 60Z"/></g>
-            <g class="hero-shape hero-shape--tint"><path class="hero-shape-base" pathLength="1" d="M360 120A60 60 0 0 1 480 120Z"/><path class="hero-shape-line" pathLength="1" d="M360 120A60 60 0 0 1 480 120Z"/></g>
-            <g class="hero-shape hero-shape--stone"><path class="hero-shape-base" pathLength="1" d="M720 0L720 120A120 120 0 0 1 600 0Z"/><path class="hero-shape-line" pathLength="1" d="M720 0L720 120A120 120 0 0 1 600 0Z"/></g>
-            <g class="hero-shape hero-shape--gold"><path class="hero-shape-base" pathLength="1" d="M0 180A60 60 0 1 0 120 180A60 60 0 1 0 0 180Z"/><path class="hero-shape-line" pathLength="1" d="M0 180A60 60 0 1 0 120 180A60 60 0 1 0 0 180Z"/></g>
-            <g class="hero-shape hero-shape--cream"><path class="hero-shape-base" pathLength="1" d="M120 120A60 60 0 0 1 120 240Z"/><path class="hero-shape-line" pathLength="1" d="M120 120A60 60 0 0 1 120 240Z"/></g>
-            <g class="hero-shape hero-shape--tint"><path class="hero-shape-base" pathLength="1" d="M360 120L480 120A120 120 0 0 1 360 240Z"/><path class="hero-shape-line" pathLength="1" d="M360 120L480 120A120 120 0 0 1 360 240Z"/></g>
-            <g class="hero-shape hero-shape--stone"><path class="hero-shape-base" pathLength="1" d="M480 180A60 60 0 1 0 600 180A60 60 0 1 0 480 180Z"/><path class="hero-shape-line" pathLength="1" d="M480 180A60 60 0 1 0 600 180A60 60 0 1 0 480 180Z"/></g>
-            <g class="hero-shape hero-shape--gold"><path class="hero-shape-base" pathLength="1" d="M240 360L120 360A120 120 0 0 1 240 240Z"/><path class="hero-shape-line" pathLength="1" d="M240 360L120 360A120 120 0 0 1 240 240Z"/></g>
-            <g class="hero-shape hero-shape--cream"><path class="hero-shape-base" pathLength="1" d="M360 240A60 60 0 0 1 240 240Z"/><path class="hero-shape-line" pathLength="1" d="M360 240A60 60 0 0 1 240 240Z"/></g>
-            <g class="hero-shape hero-shape--tint"><path class="hero-shape-base" pathLength="1" d="M600 360A60 60 0 0 1 600 240Z"/><path class="hero-shape-line" pathLength="1" d="M600 360A60 60 0 0 1 600 240Z"/></g>
-            <g class="hero-shape hero-shape--stone"><path class="hero-shape-base" pathLength="1" d="M600 300A60 60 0 1 0 720 300A60 60 0 1 0 600 300Z"/><path class="hero-shape-line" pathLength="1" d="M600 300A60 60 0 1 0 720 300A60 60 0 1 0 600 300Z"/></g>
-            <g class="hero-shape hero-shape--gold"><path class="hero-shape-base" pathLength="1" d="M120 360A60 60 0 0 1 0 360Z"/><path class="hero-shape-line" pathLength="1" d="M120 360A60 60 0 0 1 0 360Z"/></g>
-            <g class="hero-shape hero-shape--cream"><path class="hero-shape-base" pathLength="1" d="M240 420A60 60 0 1 0 360 420A60 60 0 1 0 240 420Z"/><path class="hero-shape-line" pathLength="1" d="M240 420A60 60 0 1 0 360 420A60 60 0 1 0 240 420Z"/></g>
-            <g class="hero-shape hero-shape--tint"><path class="hero-shape-base" pathLength="1" d="M360 480L360 360A120 120 0 0 1 480 480Z"/><path class="hero-shape-line" pathLength="1" d="M360 480L360 360A120 120 0 0 1 480 480Z"/></g>
-            <g class="hero-shape hero-shape--stone"><path class="hero-shape-base" pathLength="1" d="M600 360L720 360A120 120 0 0 1 600 480Z"/><path class="hero-shape-line" pathLength="1" d="M600 360L720 360A120 120 0 0 1 600 480Z"/></g>
-          </svg>
           <h1 id="opening-title">
             <span>
               Investing
@@ -611,6 +593,7 @@
   <script src="js/event-data.js" defer></script>
   <script src="js/event-listings.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/shape-field.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/editorial.js" defer></script>
   <script src="js/intro.js" defer></script>

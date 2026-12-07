@@ -115,105 +115,80 @@ var MEMBERS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7vrVQ
 })();
 
 /* ==========================================================================
-   Hero shape pattern (index.html .hero-shapes, styles in css/styles.css)
-   The shapes sit under the headline, so they never get pointer events of
-   their own. Instead pointer positions are tested against each shape: inside
-   its outline, or within 60px of its centre, reveals it for good. Touch
-   devices reveal them in turn instead, and reduced motion shows them filled
-   from the start (CSS only). Nothing starts until the intro has finished.
+   Hero shape field (js/shape-field.js): circles across the whole hero and
+   the lion line drawing as its centrepiece. The lion draws in on
+   aisoc:hero-reveal (or once the hero is in, if the intro is skipped); the
+   pointer is followed from aisoc:intro-done.
    ========================================================================== */
 (function () {
   'use strict';
 
-  var svg = document.querySelector('.hero-shapes');
-  if (!svg || !svg.querySelectorAll) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var layer = document.querySelector('.hero-field');
+  if (!layer || !window.ShapeField) return;
+  var html = document.documentElement;
 
-  var RANGE = 60;      /* px from a shape's centre */
-  var STAGGER = 120;   /* ms between shapes on touch devices */
-  var shapes = Array.prototype.slice.call(svg.querySelectorAll('.hero-shape'));
+  function one(selector) { return document.querySelector(selector); }
 
-  function reveal(shape) { shape.classList.add('is-shown'); }
+  /* The text the circles keep clear of. */
+  function textBlocks() {
+    return [one('.opening-meta')].concat(
+      Array.prototype.slice.call(document.querySelectorAll('.opening h1 > span')),
+      [one('.opening-bottom p'), one('.opening-bottom .editorial-button')]
+    );
+  }
 
-  function revealInTurn() {
-    shapes.forEach(function (shape, i) {
-      setTimeout(function () { reveal(shape); }, i * STAGGER);
+  /* Right edge of the headline column's actual text, in layer pixels. */
+  function textRight() {
+    var left = layer.getBoundingClientRect().left;
+    var right = 0;
+    textBlocks().slice(1).forEach(function (node) {
+      if (!node) return;
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      right = Math.max(right, range.getBoundingClientRect().right - left);
     });
+    return right;
   }
 
-  function followPointer() {
-    var hidden = shapes.slice();
-    var centres = null;
-    var pointer = { x: 0, y: 0 };
-    var frame = 0;
-    var point = svg.createSVGPoint ? svg.createSVGPoint() : null;
-
-    function measure() {
-      centres = hidden.map(function (shape) {
-        var r = shape.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      });
+  /* The lion sits in the open space between the headline text and the
+     film, where it reads in full and is not behind any letters. (Tried
+     against centring it on the film's edge and tucking it behind the film
+     at the right: both hid most of it behind the film.) Where that space is
+     too narrow it starts just right of the text and shrinks to fit, letting
+     up to a quarter of it sit behind the film. On phones, with no free
+     space, a smaller lion bleeds off the right edge beside the headline. */
+  var RATIO = 0.712;   /* lion width / height, from lion-line.svg */
+  function placeLion(box, measure) {
+    var height = box.height * 0.76;
+    var width = height * RATIO;
+    var film = measure(one('.film-window'));
+    if (window.matchMedia('(max-width: 640px)').matches || !film) {
+      var head = measure(one('.opening h1'));
+      var small = box.height * 0.45;
+      return { cx: box.width - small * RATIO * 0.1, cy: head ? head.top + head.height / 2 : box.height / 2, height: small };
     }
-
-    function inside(shape) {
-      var base = shape.querySelector('.hero-shape-base');
-      var ctm = svg.getScreenCTM();
-      if (!point || !ctm || !base.isPointInFill) return false;
-      point.x = pointer.x;
-      point.y = pointer.y;
-      return base.isPointInFill(point.matrixTransform(ctm.inverse()));
-    }
-
-    function check() {
-      frame = 0;
-      var area = svg.getBoundingClientRect();
-      if (pointer.x < area.left - RANGE || pointer.x > area.right + RANGE ||
-          pointer.y < area.top - RANGE || pointer.y > area.bottom + RANGE) return;
-      if (!centres) measure();
-      var keep = [];
-      var keepCentres = [];
-      hidden.forEach(function (shape, i) {
-        var c = centres[i];
-        if (Math.hypot(pointer.x - c.x, pointer.y - c.y) <= RANGE || inside(shape)) reveal(shape);
-        else { keep.push(shape); keepCentres.push(c); }
-      });
-      hidden = keep;
-      centres = keepCentres;
-      if (!hidden.length) stop();
-    }
-
-    function onMove(e) {
-      if (e.pointerType === 'touch') return;
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-      if (!frame) frame = requestAnimationFrame(check);
-    }
-
-    function remeasure() { centres = null; }
-
-    function stop() {
-      document.removeEventListener('pointermove', onMove);
-      window.removeEventListener('scroll', remeasure);
-      window.removeEventListener('resize', remeasure);
-    }
-
-    document.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('scroll', remeasure, { passive: true });
-    window.addEventListener('resize', remeasure, { passive: true });
+    var right = textRight();
+    var gap = film.left - right;
+    if (width <= gap - 24) return { cx: (right + film.left) / 2, cy: box.height / 2, height: height };
+    width = Math.max(box.height * 0.45 * RATIO, Math.min(width, (gap - 16) / 0.75));
+    return { cx: right + 16 + width / 2, cy: box.height / 2, height: width / RATIO };
   }
 
-  var started = false;
-  function start() {
-    if (started) return;
-    started = true;
-    /* Decided now rather than on load, so it reflects the current input. */
-    var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (finePointer) followPointer();
-    else revealInTurn();
-  }
-
-  /* hero-in is already set if the intro was skipped and the hero came in
-     before this script ran; otherwise wait for the intro to finish. */
-  if (document.documentElement.classList.contains('hero-in')) start();
-  else document.addEventListener('aisoc:intro-done', start);
+  window.ShapeField.init(layer, {
+    seed: 2026,
+    /* 24 to 32 on wide screens, fewer as the hero narrows so the text
+       areas can stay sparse. */
+    count: function (w) {
+      if (w <= 640) return 9;
+      if (w <= 960) return 14;
+      if (w < 1280) return 18;
+      return Math.max(24, Math.min(32, Math.round(w / 55)));
+    },
+    avoid: textBlocks,
+    lion: { src: 'assets/images/lion-line.svg', place: placeLion, opacity: 0.25, glowRadius: 80 },
+    drawOn: ['aisoc:hero-reveal', 'aisoc:intro-done'],
+    interactOn: 'aisoc:intro-done',
+    startedIf: function () { return html.classList.contains('hero-in'); }
+  });
 })();
+
