@@ -712,6 +712,25 @@
           return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.45, cy: box.height / 2, height: Math.max(140, Math.min(170, box.height * 0.5)) };
         }
       });
+    },
+
+    /* resources.html: mostly quarter circles, navy then tint, and the lion
+       high up near the right edge on the upper row line; on phones, small
+       in the top right, level with the eyebrow. Five shapes fill on
+       arrival. */
+    resources: function (container) {
+      return titleBand(container, {
+        seed: 9461,
+        mix: [0.1, 0.35],
+        tones: ['navy', 'tint', 'gold', 'stone'],
+        cell: 95,
+        count: function (w) { return w < 768 ? 5 : w < 1024 ? 7 : Math.min(17, 10 + Math.round((w - 1024) / 100)); },
+        autoFill: 5,
+        lion: function (box, ctx) {
+          if (ctx.narrow) return { cx: box.width - ctx.pad - 56 * 0.36, cy: ctx.lines[0].top + 28, height: 56 };
+          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.92, cy: box.height / 3, height: Math.max(140, Math.min(170, box.height * 0.5)) };
+        }
+      });
     }
   };
 
