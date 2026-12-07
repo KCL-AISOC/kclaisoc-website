@@ -55,6 +55,7 @@
   --z-overlay: 20;
   --z-nav:     50;
   --z-grain:   9999;
+  --z-cursor:  10001;
 }
 
 /* --------------------------------------------------------------------------
@@ -4210,3 +4211,70 @@ textarea {
   .insights-cta-block { flex-direction: column; text-align: center; }
   .insights-cta-block .btn { align-self: center; }
 }
+
+/* --------------------------------------------------------------------------
+   Custom cursor (created by js/main.js on mouse and trackpad devices only)
+   A trailing dot, modelled on livingbridge.com. The outer element follows
+   the pointer with a short lag; the inner circle changes shape. Neither ever
+   takes pointer events, and the system cursor stays visible.
+   -------------------------------------------------------------------------- */
+.aisoc-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease;
+  will-change: transform;
+}
+
+.aisoc-cursor.is-visible { opacity: 1; }
+
+/* No trailing lag: reduced motion, and the very first frame. */
+.aisoc-cursor.is-instant { transition: opacity 0.2s ease; }
+
+.aisoc-cursor__inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: var(--navy);
+  border: 1px solid var(--cream);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Resting dot on navy surfaces (marked data-cursor-theme="dark"). */
+.aisoc-cursor--dark .aisoc-cursor__inner {
+  background-color: var(--gold);
+  border-color: var(--navy);
+}
+
+/* Over an interactive element: white fill with difference blending, so
+   whatever sits underneath shows inverted. On navy this reads as a warm
+   cream disc with dark text. */
+.aisoc-cursor--difference { mix-blend-mode: difference; }
+.aisoc-cursor--difference .aisoc-cursor__inner {
+  background-color: #fff;
+  border-color: transparent;
+}
+
+/* data-cursor-class="gold": for gold surfaces, where white difference turns
+   the gold blue. This fill is gold + navy per channel, so under difference
+   gold becomes navy and navy text becomes gold. */
+.aisoc-cursor--gold { mix-blend-mode: difference; }
+.aisoc-cursor--gold .aisoc-cursor__inner {
+  background-color: #d3c8a5;
+  border-color: transparent;
+}
+

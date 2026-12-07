@@ -101,6 +101,8 @@
     summary.appendChild(el('span', 'event-status', statusFor(ev)));
     var plus = el('span', 'programme-plus', '+');
     plus.setAttribute('aria-hidden', 'true');
+    plus.setAttribute('data-cursor-target', '');
+    plus.setAttribute('data-cursor-padding', '2');
     summary.appendChild(plus);
     row.appendChild(summary);
 
