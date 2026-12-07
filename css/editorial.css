@@ -185,6 +185,51 @@ h1,h2,h3 { letter-spacing:-.045em; }
 .asset-tile-number { font-size:54px; opacity:.45; }
 .asset-tile h3 { font-size:30px; }
 .asset-tile p { font-size:15px; }
+
+.about-pillars {
+  background: var(--cream);
+  padding-block: clamp(44px, 6.5vw, 112px);
+}
+
+.about-pillars-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: clamp(26px, 4vw, 60px);
+}
+
+.about-pillar { padding-inline: clamp(18px, 3.5vw, 56px); }
+.about-pillar:first-child { padding-inline-start: 0; }
+.about-pillar:last-child { padding-inline-end: 0; }
+.about-pillar + .about-pillar { border-inline-start: 1px solid var(--paper-line); }
+
+.about-pillar-icon {
+  --icon-size: 96px;
+  --icon-accent: var(--gold);
+  display: block;
+  margin-bottom: 16px;
+  color: var(--navy);
+  pointer-events: none;
+}
+
+.about-pillar h3 {
+  margin-bottom: 10px;
+  font: 600 clamp(1.65rem, 2.8vw, 2.8rem)/1.1 var(--font-display);
+}
+
+.about-pillar p {
+  max-width: 34ch;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+@media (max-width: 767.98px) {
+ .about-pillars-list { grid-template-columns: minmax(0, 1fr); }
+ .about-pillar { padding: 24px 0; }
+ .about-pillar:first-child { padding-top: 0; }
+ .about-pillar:last-child { padding-bottom: 0; }
+ .about-pillar + .about-pillar { border-inline-start: 0; border-top: 1px solid var(--paper-line); }
+}
+
 .page-about .asset-classes .eyebrow { color:var(--gold); }
 .page-about .timeline .eyebrow { color:#78622e; }
 .page-about section[aria-labelledby="who-we-are-heading"] { background:var(--gold) !important; }

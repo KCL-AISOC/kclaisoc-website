@@ -51,6 +51,7 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="css/icons.css">
   <link rel="stylesheet" href="css/editorial.css">
   <link rel="stylesheet" href="css/shape-styles.css">
 </head>
@@ -109,45 +110,38 @@
     <!-- ============================================================
          WHAT WE DO
          ============================================================ -->
-    <section aria-labelledby="what-we-do-heading">
+    <section class="about-pillars" aria-labelledby="what-we-do-heading">
       <div class="container">
-        <div class="two-col two-col--wide">
-
-          <div>
-
-            <h2 id="what-we-do-heading" class="reveal">What We Do</h2>
-            <div class="gold-rule reveal reveal-delay-1" aria-hidden="true"></div>
-            <p class="reveal reveal-delay-2" style="color: var(--text-secondary); font-size: 1.025rem; line-height: 1.8; margin-bottom: 1.5rem;">
-              KCL AISOC is King's College London's first and only society
-              dedicated exclusively to the alternative investment industry.
-              While most finance societies focus on public markets, we go
-              deeper into the asset classes that define the modern investment
-              landscape: private equity, infrastructure, real estate, hedge
-              funds, private credit, and venture capital.
-            </p>
-            <p class="reveal reveal-delay-3" style="color: var(--text-secondary); font-size: 1.025rem; line-height: 1.8;">
-              We exist to give ambitious students at King's real exposure to
-              these markets through education, events, industry speakers, and
-              practical case competitions.
-            </p>
-          </div>
-
-          <!-- Decorative pull-quote / stat block -->
-          <div class="reveal reveal-delay-2" style="display: flex; flex-direction: column; gap: 2px;">
-            <div style="background: var(--navy); padding: 3rem 2.5rem; flex: 1;">
-              <p style="font-family: var(--font-serif); font-size: clamp(1.25rem, 2.5vw, 1.75rem); color: var(--white); line-height: 1.45; font-style: italic; max-width: none;">
-                &ldquo;The private markets that move the world.&rdquo;
-              </p>
-              <div style="width: 32px; height: 1px; background: var(--gold); margin-top: 1.75rem; opacity: 0.7;"></div>
-            </div>
-            <div style="background: var(--gold); padding: 1.5rem 2.5rem;">
-              <p style="font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--deep-navy); max-width: none;">
-                Founded April 2026 &middot; King's College London
-              </p>
-            </div>
-          </div>
-
-        </div>
+        <h2 id="what-we-do-heading">What We Do</h2>
+        <ul class="about-pillars-list" role="list">
+          <li class="about-pillar">
+            <span class="aisoc-icon about-pillar-icon" data-icon="research" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="96" height="96" focusable="false">
+                <use href="assets/icons/aisoc-icons.svg#icon-research"></use>
+              </svg>
+            </span>
+            <h3>Research</h3>
+            <p>We study alternative assets, from private equity to infrastructure debt.</p>
+          </li>
+          <li class="about-pillar">
+            <span class="aisoc-icon about-pillar-icon" data-icon="events" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="96" height="96" focusable="false">
+                <use href="assets/icons/aisoc-icons.svg#icon-events"></use>
+              </svg>
+            </span>
+            <h3>Events</h3>
+            <p>Hear from industry speakers and take part in workshops and case competitions.</p>
+          </li>
+          <li class="about-pillar">
+            <span class="aisoc-icon about-pillar-icon" data-icon="careers" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="96" height="96" focusable="false">
+                <use href="assets/icons/aisoc-icons.svg#icon-careers"></use>
+              </svg>
+            </span>
+            <h3>Careers</h3>
+            <p>We welcome students exploring the industry or preparing for graduate applications.</p>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -389,6 +383,8 @@
     </div>
   </footer>
 
+  <script src="js/icons.js" defer></script>
+  <script src="js/about.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha512-onMTRKJBKz8M1TnqqDuGBlowlH0ohFzMXYRNebz+yOcc5TQr/zAKsthzhuv0hiyUKEiQEQXEynnXCvNTOk50dg==" crossorigin="anonymous" defer></script>
   <script src="js/shape-field.js" defer></script>
