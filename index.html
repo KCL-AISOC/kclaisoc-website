@@ -25,16 +25,43 @@
        soon as the Fraunces display font is ready (so the large headline never
        reflows when the font swaps in), capped so it never waits, and a load
        failsafe guarantees nothing can stay hidden if scripts fail. -->
+  <!-- Intro (js/intro.js): plays once per session unless reduced motion is on
+       or the page opens at a #hash. When it will play, .intro-armed shows the
+       cream cover from the first paint, and hero-in waits for the intro to
+       finish. A 4 second failsafe here clears the cover and adds hero-in even
+       if intro.js never loads or throws. aisoc:intro-done is dispatched on
+       document whenever hero-in is added, with or without the intro. -->
   <script>
     (function () {
       var d = document.documentElement;
       d.classList.add('reveals-on');
       d.classList.add('hero-armed');
 
-      var played = false;
-      function playHero() { if (!played) { played = true; d.classList.add('hero-in'); } }
+      var intro = false;
+      try {
+        intro = !location.hash &&
+          !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) &&
+          sessionStorage.getItem('aisoc-intro-played') !== '1';
+        if (intro) sessionStorage.setItem('aisoc-intro-played', '1');
+      } catch (e) { intro = false; }
 
-      if (document.fonts && document.fonts.ready) {
+      var played = false;
+      function playHero() {
+        if (played) return;
+        played = true;
+        d.classList.remove('intro-armed', 'intro-lock');
+        d.classList.add('hero-in');
+        var done;
+        try { done = new CustomEvent('aisoc:intro-done'); }
+        catch (e) { done = document.createEvent('Event'); done.initEvent('aisoc:intro-done', false, false); }
+        document.dispatchEvent(done);
+      }
+      window.aisocPlayHero = playHero;
+
+      if (intro) {
+        d.classList.add('intro-armed', 'intro-lock');
+        setTimeout(playHero, 4000);
+      } else if (document.fonts && document.fonts.ready) {
         try { document.fonts.load('600 1em "Fraunces"'); } catch (e) {}
         document.fonts.ready.then(playHero);
         setTimeout(playHero, 700);
@@ -43,7 +70,7 @@
       }
 
       window.addEventListener('load', function () {
-        playHero();
+        if (!intro) playHero();
         setTimeout(function () {
           if (!d.classList.contains('reveals-done')) d.classList.remove('reveals-on');
         }, 600);
@@ -58,6 +85,12 @@
   <link rel="stylesheet" href="css/editorial.css">
 </head>
 <body class="page-home">
+  <!-- Intro cover (js/intro.js). Hidden unless the head script added
+       .intro-armed, so it never shows without JavaScript. -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro-circle"></div>
+    <img class="intro-lion" src="assets/images/logo10.png" alt="">
+  </div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- Scroll progress bar -->
@@ -90,7 +123,7 @@
   </nav>
 
   <main id="main-content">
-    <section class="opening" aria-labelledby="opening-title">
+    <section class="opening" aria-labelledby="opening-title" data-cursor-theme="dark">
       <div class="container opening-meta">
         <span>
           King’s College London · Alternative Investment Society
@@ -98,6 +131,27 @@
       </div>
       <div class="container opening-grid">
         <div class="opening-copy">
+          <!-- Hero shape pattern (styles in css/styles.css, behaviour in js/home.js):
+               16 shapes on a 6 x 4 grid of 120 unit cells. Each has a faint
+               resting outline that takes the fill, and a line that draws in. -->
+          <svg class="hero-shapes" viewBox="0 0 720 480" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
+            <g class="hero-shape hero-shape--gold"><path class="hero-shape-base" pathLength="1" d="M0 120L0 0A120 120 0 0 1 120 120Z"/><path class="hero-shape-line" pathLength="1" d="M0 120L0 0A120 120 0 0 1 120 120Z"/></g>
+            <g class="hero-shape hero-shape--cream"><path class="hero-shape-base" pathLength="1" d="M240 60A60 60 0 1 0 360 60A60 60 0 1 0 240 60Z"/><path class="hero-shape-line" pathLength="1" d="M240 60A60 60 0 1 0 360 60A60 60 0 1 0 240 60Z"/></g>
+            <g class="hero-shape hero-shape--tint"><path class="hero-shape-base" pathLength="1" d="M360 120A60 60 0 0 1 480 120Z"/><path class="hero-shape-line" pathLength="1" d="M360 120A60 60 0 0 1 480 120Z"/></g>
+            <g class="hero-shape hero-shape--stone"><path class="hero-shape-base" pathLength="1" d="M720 0L720 120A120 120 0 0 1 600 0Z"/><path class="hero-shape-line" pathLength="1" d="M720 0L720 120A120 120 0 0 1 600 0Z"/></g>
+            <g class="hero-shape hero-shape--gold"><path class="hero-shape-base" pathLength="1" d="M0 180A60 60 0 1 0 120 180A60 60 0 1 0 0 180Z"/><path class="hero-shape-line" pathLength="1" d="M0 180A60 60 0 1 0 120 180A60 60 0 1 0 0 180Z"/></g>
+            <g class="hero-shape hero-shape--cream"><path class="hero-shape-base" pathLength="1" d="M120 120A60 60 0 0 1 120 240Z"/><path class="hero-shape-line" pathLength="1" d="M120 120A60 60 0 0 1 120 240Z"/></g>
+            <g class="hero-shape hero-shape--tint"><path class="hero-shape-base" pathLength="1" d="M360 120L480 120A120 120 0 0 1 360 240Z"/><path class="hero-shape-line" pathLength="1" d="M360 120L480 120A120 120 0 0 1 360 240Z"/></g>
+            <g class="hero-shape hero-shape--stone"><path class="hero-shape-base" pathLength="1" d="M480 180A60 60 0 1 0 600 180A60 60 0 1 0 480 180Z"/><path class="hero-shape-line" pathLength="1" d="M480 180A60 60 0 1 0 600 180A60 60 0 1 0 480 180Z"/></g>
+            <g class="hero-shape hero-shape--gold"><path class="hero-shape-base" pathLength="1" d="M240 360L120 360A120 120 0 0 1 240 240Z"/><path class="hero-shape-line" pathLength="1" d="M240 360L120 360A120 120 0 0 1 240 240Z"/></g>
+            <g class="hero-shape hero-shape--cream"><path class="hero-shape-base" pathLength="1" d="M360 240A60 60 0 0 1 240 240Z"/><path class="hero-shape-line" pathLength="1" d="M360 240A60 60 0 0 1 240 240Z"/></g>
+            <g class="hero-shape hero-shape--tint"><path class="hero-shape-base" pathLength="1" d="M600 360A60 60 0 0 1 600 240Z"/><path class="hero-shape-line" pathLength="1" d="M600 360A60 60 0 0 1 600 240Z"/></g>
+            <g class="hero-shape hero-shape--stone"><path class="hero-shape-base" pathLength="1" d="M600 300A60 60 0 1 0 720 300A60 60 0 1 0 600 300Z"/><path class="hero-shape-line" pathLength="1" d="M600 300A60 60 0 1 0 720 300A60 60 0 1 0 600 300Z"/></g>
+            <g class="hero-shape hero-shape--gold"><path class="hero-shape-base" pathLength="1" d="M120 360A60 60 0 0 1 0 360Z"/><path class="hero-shape-line" pathLength="1" d="M120 360A60 60 0 0 1 0 360Z"/></g>
+            <g class="hero-shape hero-shape--cream"><path class="hero-shape-base" pathLength="1" d="M240 420A60 60 0 1 0 360 420A60 60 0 1 0 240 420Z"/><path class="hero-shape-line" pathLength="1" d="M240 420A60 60 0 1 0 360 420A60 60 0 1 0 240 420Z"/></g>
+            <g class="hero-shape hero-shape--tint"><path class="hero-shape-base" pathLength="1" d="M360 480L360 360A120 120 0 0 1 480 480Z"/><path class="hero-shape-line" pathLength="1" d="M360 480L360 360A120 120 0 0 1 480 480Z"/></g>
+            <g class="hero-shape hero-shape--stone"><path class="hero-shape-base" pathLength="1" d="M600 360L720 360A120 120 0 0 1 600 480Z"/><path class="hero-shape-line" pathLength="1" d="M600 360L720 360A120 120 0 0 1 600 480Z"/></g>
+          </svg>
           <h1 id="opening-title">
             <span>
               Investing
@@ -115,7 +169,7 @@
               <br>
               Open to all students. No finance experience needed.
             </p>
-            <a href="join.html" class="editorial-button">
+            <a href="join.html" class="editorial-button" data-cursor-cover data-cursor-class="gold">
               Join the Society
               <span aria-hidden="true">
                 ↗
@@ -131,7 +185,7 @@
             <img class="film-mark" src="assets/images/logo10.png" alt="" aria-hidden="true">
           </div>
           <figcaption>
-            <button type="button" class="film-toggle" aria-controls="capital-film" hidden>
+            <button type="button" class="film-toggle" aria-controls="capital-film" data-cursor-cover hidden>
               Play film
               <span aria-hidden="true">
                 ▷
@@ -224,7 +278,7 @@
         </div>
       </div>
     </section>
-    <section class="market-index" aria-labelledby="market-heading">
+    <section class="market-index" aria-labelledby="market-heading" data-cursor-theme="dark">
       <div class="container">
         <div class="section-kicker">
           <span>
@@ -253,7 +307,7 @@
                 <h3>
                   Private Equity
                 </h3>
-                <span class="market-plus" aria-hidden="true">
+                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
                   +
                 </span>
               </summary>
@@ -268,7 +322,7 @@
                 <h3>
                   Hedge Funds
                 </h3>
-                <span class="market-plus" aria-hidden="true">
+                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
                   +
                 </span>
               </summary>
@@ -283,7 +337,7 @@
                 <h3>
                   Infrastructure
                 </h3>
-                <span class="market-plus" aria-hidden="true">
+                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
                   +
                 </span>
               </summary>
@@ -298,7 +352,7 @@
                 <h3>
                   Real Assets
                 </h3>
-                <span class="market-plus" aria-hidden="true">
+                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
                   +
                 </span>
               </summary>
@@ -313,7 +367,7 @@
                 <h3>
                   Private Credit
                 </h3>
-                <span class="market-plus" aria-hidden="true">
+                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
                   +
                 </span>
               </summary>
@@ -328,7 +382,7 @@
                 <h3>
                   Venture Capital
                 </h3>
-                <span class="market-plus" aria-hidden="true">
+                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
                   +
                 </span>
               </summary>
@@ -362,7 +416,7 @@
             </a>
           </div>
         </div>
-        <div class="programme-list" data-event-list="upcoming" data-event-layout="programme" data-event-fallback="past" data-event-limit="3">
+        <div class="programme-list" data-event-list="upcoming" data-event-layout="programme" data-event-fallback="past" data-event-feature data-event-limit="3">
           <!-- Rendered from js/event-data.js by js/event-listings.js -->
           <noscript>
             <p class="events-empty"><a href="events.html">See all events on the Events page</a>.</p>
@@ -370,7 +424,52 @@
         </div>
       </div>
     </section>
-    <section class="invitation" aria-labelledby="home-cta-heading">
+    <!-- Latest insights: the three most recent pieces from insights.html.
+         insights.html is hardcoded (there is no data file), so when a new
+         piece is published there, update this list to match. -->
+    <section class="programme home-insights" aria-labelledby="home-insights-heading">
+      <div class="container">
+        <div class="section-kicker">
+          <span>
+            Our analysis
+          </span>
+        </div>
+        <div class="programme-heading">
+          <h2 id="home-insights-heading" class="reveal">
+            Latest insights
+          </h2>
+          <div>
+            <a href="insights.html" class="text-action">
+              All insights
+              <span aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          </div>
+        </div>
+        <ol class="home-insights-list" role="list">
+          <li class="home-insight reveal">
+            <p class="insight-category">Venture Capital</p>
+            <h3><a href="vc-concentration-article.html">The Great Concentration: Why Record Venture Funding Is Not the Boom It Looks Like</a></h3>
+            <p class="insight-date">6 August 2026</p>
+            <a href="vc-concentration-article.html" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
+          </li>
+          <li class="home-insight reveal">
+            <p class="insight-category">Hedge Funds</p>
+            <h3><a href="situational-awareness-article.html">The Fund That Couldn't See Itself</a></h3>
+            <p class="insight-date">1 August 2026</p>
+            <a href="situational-awareness-article.html" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
+          </li>
+          <li class="home-insight reveal">
+            <p class="insight-category">Private Equity</p>
+            <h3><a href="pe-exit-crisis-article.html">The $3.8 Trillion Traffic Jam: Why Private Equity Cannot Sell</a></h3>
+            <p class="insight-date">9 July 2026</p>
+            <a href="pe-exit-crisis-article.html" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
+          </li>
+        </ol>
+      </div>
+    </section>
+    <section class="invitation" aria-labelledby="home-cta-heading" data-cursor-class="gold">
       <div class="container">
         <div class="invitation-grid">
           <h2 id="home-cta-heading" class="reveal">
@@ -380,7 +479,7 @@
             <p>
               Meet the people and ideas behind private markets.
             </p>
-            <a href="join.html" class="invitation-link">
+            <a href="join.html" class="invitation-link" data-cursor-cover>
               Join the Society
               <span aria-hidden="true">
                 ↗
@@ -475,5 +574,6 @@
   <script src="js/main.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/editorial.js" defer></script>
+  <script src="js/intro.js" defer></script>
 </body>
 </html>

@@ -50,7 +50,7 @@ h1,h2,h3 { letter-spacing:-.045em; }
 .film-window::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,rgba(7,22,48,.5),transparent 55%); pointer-events:none; }
 .film-window video { width:100%; height:100%; position:absolute; inset:0; object-fit:cover; filter:saturate(.5); }
 .film-mark { position:absolute; right:22px; bottom:24px; z-index:1; width:50px; opacity:.9; }
-.opening-film figcaption { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; font-size:11px; color:#bac4d2; letter-spacing:.03em; }
+.opening-film figcaption { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:10px; font-size:11px; color:#bac4d2; letter-spacing:.03em; min-height:54px; } /* room for the film toggle, which JS reveals after load, so the page does not shift */
 .film-toggle { color:var(--gold); font-size:12px; border:0; background:none; min-height:32px; }
 .opening-foot { display:flex; justify-content:space-between; gap:24px; padding-top:30px; padding-bottom:24px; font-size:12px; color:#bbc5d3; }
 .opening-foot a { display:flex; gap:50px; align-items:center; }
@@ -393,6 +393,44 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 .programme-detail p { font-size:15px; color:var(--ink-muted); }
 .programme-detail .event-card-date { font-size:12px; margin-bottom:12px; }
 .programme-actions { display:flex; flex-wrap:wrap; gap:1.5rem; margin-top:1rem; }
+/* Home events, when nothing is upcoming: the latest past event as a card,
+   then planned events with no date yet. */
+.event-feature { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:28px 56px; padding:32px; background:var(--white); border-top:2px solid var(--gold); }
+.event-feature .event-card-tag { margin-bottom:22px; }
+.event-feature-facts { display:grid; gap:16px; }
+.event-feature-facts dt { font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#78622e; margin-bottom:4px; }
+.event-feature-facts dd { font-family:var(--font-display); font-size:17px; line-height:1.4; color:var(--navy); }
+.event-feature-body .event-status { margin-bottom:8px; }
+.event-feature-body h3 { font-size:30px; font-weight:400; line-height:1.15; margin-bottom:14px; }
+.event-feature-copy { font-size:15px; color:var(--ink-muted); }
+.coming-up { margin-top:36px; }
+.coming-up-label { font-size:11px; letter-spacing:.11em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:14px; }
+.coming-up-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 32px; }
+.coming-up-item { padding:18px 0 4px; border-top:1px solid var(--paper-line); }
+.coming-up-category { display:block; font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#77612d; margin-bottom:8px; }
+.coming-up-title { font-family:var(--font-display); font-size:21px; line-height:1.2; color:var(--navy); margin-bottom:4px; }
+.coming-up-note { font-size:13px; color:var(--ink-muted); }
+/* Home insights: the three latest pieces as a row of entries. */
+.home-insights { padding-top:0; }
+.home-insights-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 32px; }
+.home-insight { display:flex; flex-direction:column; padding:22px 0 6px; border-top:1px solid var(--paper-line); }
+.home-insight .insight-category { color:#76602e; margin-bottom:14px; }
+.home-insight h3 { font-size:22px; font-weight:400; line-height:1.25; margin-bottom:10px; }
+.home-insight h3 a { transition:color .25s ease; }
+.home-insight h3 a:hover, .home-insight h3 a:focus-visible { color:#796332; }
+.home-insight .insight-date { margin-bottom:6px; }
+.home-insight .text-action { margin-top:auto; align-self:flex-start; }
+@media (max-width:960px) {
+ .event-feature { grid-template-columns:1fr; gap:22px; }
+ .home-insights-list { grid-template-columns:1fr; }
+ .home-insight { padding-bottom:14px; }
+}
+@media (max-width:640px) {
+ .event-feature { padding:24px; }
+ .event-feature-body h3 { font-size:26px; }
+ .coming-up-list { grid-template-columns:1fr; }
+ .coming-up-item { padding-bottom:14px; }
+}
 .programme-row[open] .programme-detail { animation:detail-in .3s; }
 .invitation { padding:36px 0; }
 .invitation-grid { grid-template-columns:1fr 1fr; gap:8%; align-items:center; }
@@ -415,7 +453,7 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
  .opening-bottom p { font-size:14px; }
  .opening-bottom .editorial-button { width:100%; min-height:64px; font-size:21px; }
  .film-window { height:170px; }
- .opening-film figcaption { padding-top:0; }
+ .opening-film figcaption { padding-top:0; min-height:44px; }
  .society-grid h2 { font-size:36px; }
  .society-stats .stat-number { font-size:30px; }
  .society-stats .stat-item { margin:0; padding-top:18px; border-bottom:0; }
@@ -472,4 +510,79 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 @media (prefers-reduced-motion:reduce) {
  .opening-film, .opening-bottom { animation:none; }
  .editorial-button:hover, .editorial-button:focus-visible { transform:none; }
+}
+
+/* Wide screens (1280px and up). The layout widens with the viewport until
+   about 1800px, then centres. Type follows a ramp, --ramp, that runs from
+   0px at 1280 wide to 1px at 1728 wide, so each size below is
+   "its value at 1280 + growth x ramp". Below 1280 nothing here applies. */
+:root { --ramp:clamp(0px, (100vw - 1280px) / 448, 1px); }
+@media (min-width:1280px) {
+ /* Edge to content: 48px at 1280, about 60px at 1512, 70px at 1728, 72px max.
+    --container-max includes that padding, so content stops at 1656px. */
+ :root { --container-max:1800px; --pad-x:clamp(48px, 4.91vw - 14.86px, 72px); }
+ /* Body and every rem-based size: 16px at 1280 to 17px at 1728. */
+ html { font-size:calc(100% + var(--ramp)); }
+
+ /* Navigation */
+ .nav-links { gap:calc(18px + 6 * var(--ramp)); }
+ .nav-links li a, .nav-links a.nav-cta { font-size:calc(13px + 1.5 * var(--ramp)); }
+ .nav-logo-text { font-size:calc(18px + 2 * var(--ramp)); }
+ .nav-logo-mark { height:calc(36px + 4 * var(--ramp)); }
+
+ /* Display headings grow about 18% */
+ h2 { font-size:calc(57.6px + 10.4 * var(--ramp)); }
+ .opening h1 { font-size:calc(84.48px + 15.2 * var(--ramp)); }
+ .page-header h1 { font-size:calc(81.92px + 14.75 * var(--ramp)); }
+ body[class$="-article"] .page-header h1 { font-size:calc(60.16px + 10.8 * var(--ramp)); }
+ .society-grid h2 { font-size:calc(48.64px + 8.75 * var(--ramp)); }
+ .market-heading h2, .programme-heading h2 { font-size:calc(44.8px + 8.06 * var(--ramp)); }
+ .invitation h2 { font-size:calc(40.96px + 7.37 * var(--ramp)); }
+ .page-cta h2 { font-size:calc(64px + 11.5 * var(--ramp)); }
+ .insight-card:first-child h3 { font-size:calc(51.2px + 9.2 * var(--ramp)); }
+ .society-stats .stat-number { font-size:calc(38.4px + 6.9 * var(--ramp)); }
+
+ /* Card and row titles grow about 10% */
+ .market-row h3 { font-size:calc(28.16px + 2.8 * var(--ramp)); }
+ .programme-row h3, .home-insight h3 { font-size:calc(22px + 2.2 * var(--ramp)); }
+ .event-feature-body h3 { font-size:calc(30px + 3 * var(--ramp)); }
+ .coming-up-title { font-size:calc(21px + 2.1 * var(--ramp)); }
+ .insight-card h3 { font-size:calc(27px + 2.7 * var(--ramp)); }
+ .event-card h3 { font-size:calc(25px + 2.5 * var(--ramp)); }
+ .resource-section-title { font-size:calc(28px + 2.8 * var(--ramp)); }
+ .resource-content h4 { font-size:calc(23px + 2.3 * var(--ramp)); }
+ .asset-tile h3 { font-size:calc(30px + 3 * var(--ramp)); }
+ .committee-card .committee-name { font-size:calc(25px + 2.5 * var(--ramp)); }
+
+ /* Body copy set in px grows by 1px, in step with the rem-based text */
+ .opening-bottom p, .society-description p, .market-detail p, .programme-detail p, .event-feature-copy,
+ .insight-excerpt, .event-card > p, .resource-content p, .asset-tile p { font-size:calc(15px + var(--ramp)); }
+ .society-description p:first-child { font-size:calc(19px + var(--ramp)); }
+ .market-heading p, .invitation-grid p, .footer-brand p, .footer-nav a { font-size:calc(14px + var(--ramp)); }
+ .page-header p { font-size:calc(17px + var(--ramp)); }
+ .page-home .text-action { font-size:calc(13px + var(--ramp)); }
+ .btn { font-size:calc(13px + var(--ramp)); }
+ .eyebrow { font-size:calc(12px + var(--ramp)); }
+ .section-kicker { font-size:calc(11px + var(--ramp)); }
+
+ /* Hero: the film keeps its 1280px shape as its column widens, so the
+    headline and film scale together. The lion is an overlay pinned to the
+    film's corner, so it is never cropped. */
+ .film-window { height:auto; max-height:none; aspect-ratio:432.9 / 380; }
+ .opening-bottom .editorial-button { width:min(100%, calc(340px + 40 * var(--ramp))); font-size:calc(21px + 2 * var(--ramp)); }
+
+ /* Contact forms, guide downloads and long-form articles keep the width
+    they have at 1280 rather than stretching with the grid. Articles stay
+    aligned with the page header's left edge. */
+ .form-section .container--narrow, .cv-download-section .container--narrow, .ia-body .container--narrow { max-width:1280px; }
+ .ia-body .container--narrow { margin-left:max(0px, (100vw - var(--container-max)) / 2); }
+}
+/* Even rows once there is room: twelve portraits in fours, six asset classes
+   in threes. Spring week firms hold the four columns they have at 1280. */
+@media (min-width:1440px) {
+ .committee-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+ .asset-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width:1280px) {
+ .sw-firm-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
 }

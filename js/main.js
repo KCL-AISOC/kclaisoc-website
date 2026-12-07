@@ -840,3 +840,258 @@
   }
 
 })();
+
+/* ==========================================================================
+   Custom cursor: a trailing dot, modelled on livingbridge.com.
+   Kept separate from the GSAP code above so it works even if GSAP fails.
+
+   How it behaves
+   - Resting: a 20px dot that trails the pointer. Navy with a cream border,
+     or gold with a navy border inside anything marked data-cursor-theme="dark".
+   - Over a link, button, summary or [data-cursor] element it switches to a
+     white "difference" disc that inverts whatever is beneath it.
+   - Single line text targets: the disc sizes to the text's line height plus
+     padding, locks to the text's centre line, and slides left and right with
+     the pointer, stopping at each end of the text.
+   - data-cursor-cover: the disc snaps to the element's centre and stretches
+     to cover it plus padding.
+
+   Per element attributes
+     data-cursor-padding, -padding-x, -padding-y   padding in px
+                                       (default: half the font size, max 10)
+     data-cursor-cover                 cover the whole element
+     data-cursor-target                on a child: wrap that child instead
+     data-cursor-class="gold"          use aisoc-cursor--gold instead of the
+                                       difference style (also on a section)
+     data-cursor-disable               hide the cursor over this element
+     data-cursor-hide-on-click         hide the cursor once clicked
+     data-cursor-theme="dark"          navy surface (on a section)
+
+   API: window.aisocCursor.hide(), .show(), .refresh()
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+  var TARGETS = 'a, button, [role="button"], summary, [data-cursor]';
+  var TEXT_FIELDS = 'textarea, select, input:not([type="checkbox"]):not([type="radio"])' +
+    ':not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="range"])' +
+    ':not([type="color"]):not([type="file"]):not([type="image"])';
+  var SIZE = 20;          /* resting diameter, px */
+  var MAX_PADDING = 10;   /* default padding is half the font size, up to this */
+
+  /* Shared components (nav, footer, forms) and surfaces on other pages are
+     marked here once instead of in every page's markup. An attribute that is
+     already in the HTML always wins. */
+  var DEFAULTS = [
+    ['data-cursor-theme', 'dark',
+      '#main-nav, footer, .page-cta, .cv-download-section, .form-section, .asset-classes, ' +
+      '.pricing-card--premium, .partner-kpi-box, .insights-cta-block, .insight-card:first-child, ' +
+      '.ia-stat-block, .ia-chart-wrap, .ia-compare-chart, .ia-why-card, .sw-callout, ' +
+      '.co-callout, .cv-formula-box, [style*="background: var(--navy)"]'],
+    ['data-cursor-class', 'gold',
+      '.btn-primary, .editorial-button, body:not(.page-home) .nav-links .nav-cta, ' +
+      '.page-about [aria-labelledby="who-we-are-heading"], .partner-kpi-source'],
+    ['data-cursor-padding', '7', '.nav-logo'],
+    ['data-cursor-hide-on-click', '', '.nav-toggle'],
+    ['data-cursor-cover', '', '.social-icon, button[type="submit"], input[type="submit"]']
+  ];
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var cursor, inner;
+  var pointer = { x: -100, y: -100, inside: false };
+  var target = null;
+  var visible = false;
+  var frame = 0;
+  var hiddenByApi = false;
+  var hiddenByField = false;
+  var hiddenByClick = null;
+
+  function num(value) {
+    var n = parseFloat(value);
+    return isNaN(n) ? null : n;
+  }
+
+  /* Read an attribute from the wrapped child first, then the hovered target. */
+  function attr(shape, el, name) {
+    if (shape.hasAttribute(name)) return shape.getAttribute(name);
+    return el.hasAttribute(name) ? el.getAttribute(name) : null;
+  }
+
+  function paddingFor(shape, el, style) {
+    var both = num(attr(shape, el, 'data-cursor-padding'));
+    var base = both !== null ? both : Math.min(MAX_PADDING, (num(style.fontSize) || 16) / 2);
+    var x = num(attr(shape, el, 'data-cursor-padding-x'));
+    var y = num(attr(shape, el, 'data-cursor-padding-y'));
+    return { x: x !== null ? x : base, y: y !== null ? y : base };
+  }
+
+  function radiusPx(style, rect) {
+    var raw = style.borderTopLeftRadius || '0';
+    if (raw.indexOf('%') !== -1) return Math.min(rect.width, rect.height) * num(raw) / 100;
+    return num(raw) || 0;
+  }
+
+  /* The box of an element's content: its text and inline children. */
+  function contentBox(el) {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var box = range.getBoundingClientRect();
+    if (range.detach) range.detach();
+    return box;
+  }
+
+  /* Where the disc goes and what shape it takes for a hovered target.
+     Returns null when the target is a large or multi line block, in which
+     case the disc keeps following the pointer at its resting size. */
+  function shapeFor(el) {
+    var shape = el.querySelector('[data-cursor-target]') || el;
+    var style = getComputedStyle(shape);
+    var pad = paddingFor(shape, el, style);
+
+    if (attr(shape, el, 'data-cursor-cover') !== null) {
+      var rect = shape.getBoundingClientRect();
+      var sx = (rect.width + 2 * pad.x) / SIZE;
+      var sy = (rect.height + 2 * pad.y) / SIZE;
+      var r = radiusPx(style, rect);
+      /* Elliptical radius so the corners stay round once scaled. */
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        sx: sx, sy: sy,
+        radius: ((r + pad.x) / sx) + 'px / ' + ((r + pad.y) / sy) + 'px'
+      };
+    }
+
+    var hasText = shape.textContent.trim() !== '';
+    var box = hasText ? contentBox(shape) : shape.getBoundingClientRect();
+    if (!box.width || !box.height) box = shape.getBoundingClientRect();
+    var lineHeight = num(style.lineHeight) || box.height;
+    if (hasText && box.height > lineHeight * 1.5) return null;
+
+    var d = Math.max(lineHeight, box.height) + 2 * pad.y;
+    var x = box.left + box.width / 2;
+    var min = box.left + d / 2 - pad.x;
+    var max = box.right - d / 2 + pad.x;
+    if (min < max) x = Math.min(max, Math.max(min, pointer.x));
+    return { x: x, y: box.top + box.height / 2, sx: d / SIZE, sy: d / SIZE, radius: '50%' };
+  }
+
+  function setTarget(el) {
+    if (el === target) return;
+    if (target) target.classList.remove('is-hovered');
+    target = el;
+    hiddenByClick = null;
+    if (target) target.classList.add('is-hovered');
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+
+  function render() {
+    frame = 0;
+    var under = pointer.inside ? document.elementFromPoint(pointer.x, pointer.y) : null;
+    var el = under && under.closest ? under.closest(TARGETS) : null;
+    if (el && el.matches(':disabled, [aria-disabled="true"]')) el = null;
+    setTarget(el);
+
+    var hide = !under || hiddenByApi || hiddenByField ||
+      under.tagName === 'IFRAME' || !!under.closest('[data-cursor-disable]') ||
+      (hiddenByClick && hiddenByClick === target);
+
+    if (hide) {
+      if (visible) { visible = false; cursor.classList.remove('is-visible'); }
+      return;
+    }
+
+    /* Appear in place rather than gliding in from the last position. */
+    if (!visible) {
+      visible = true;
+      cursor.classList.add('is-instant');
+      requestAnimationFrame(function () {
+        if (!reduceMotion.matches) cursor.classList.remove('is-instant');
+      });
+    }
+
+    var themed = under.closest('[data-cursor-theme]');
+    var shape = target ? shapeFor(target) : null;
+    var mode = '';
+    if (target) {
+      var styled = target.closest('[data-cursor-class]');
+      mode = 'aisoc-cursor--' + (styled ? styled.getAttribute('data-cursor-class') : 'difference');
+    }
+
+    cursor.className = 'aisoc-cursor is-visible' +
+      (cursor.classList.contains('is-instant') ? ' is-instant' : '') +
+      (themed && themed.getAttribute('data-cursor-theme') === 'dark' ? ' aisoc-cursor--dark' : '') +
+      (mode ? ' ' + mode : '');
+
+    var x = shape ? shape.x : pointer.x;
+    var y = shape ? shape.y : pointer.y;
+    cursor.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
+    inner.style.transform = 'translate(-50%, -50%) scale(' +
+      (shape ? shape.sx : 1) + ', ' + (shape ? shape.sy : 1) + ')';
+    inner.style.borderRadius = shape ? shape.radius : '50%';
+  }
+
+  function init() {
+    DEFAULTS.forEach(function (entry) {
+      document.querySelectorAll(entry[2]).forEach(function (el) {
+        if (!el.hasAttribute(entry[0])) el.setAttribute(entry[0], entry[1]);
+      });
+    });
+
+    cursor = document.createElement('div');
+    cursor.className = 'aisoc-cursor is-instant';
+    cursor.setAttribute('aria-hidden', 'true');
+    inner = document.createElement('div');
+    inner.className = 'aisoc-cursor__inner';
+    cursor.appendChild(inner);
+    document.body.appendChild(cursor);
+
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.inside = true;
+      schedule();
+    }, { passive: true });
+
+    /* A touch on a hybrid device, or the pointer leaving the window. */
+    document.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') { pointer.inside = false; schedule(); }
+    }, { passive: true });
+    document.addEventListener('mouseout', function (e) {
+      if (!e.relatedTarget) { pointer.inside = false; schedule(); }
+    });
+
+    window.addEventListener('scroll', schedule, { passive: true, capture: true });
+    window.addEventListener('resize', schedule, { passive: true });
+
+    /* Hide while a text field or select has focus. */
+    document.addEventListener('focusin', function (e) {
+      if (e.target.matches && e.target.matches(TEXT_FIELDS)) { hiddenByField = true; schedule(); }
+    });
+    document.addEventListener('focusout', function (e) {
+      if (e.target.matches && e.target.matches(TEXT_FIELDS)) { hiddenByField = false; schedule(); }
+    });
+
+    document.addEventListener('click', function () {
+      if (target && target.hasAttribute('data-cursor-hide-on-click')) { hiddenByClick = target; schedule(); }
+    });
+
+    window.aisocCursor = {
+      hide: function () { hiddenByApi = true; schedule(); },
+      show: function () { hiddenByApi = false; schedule(); },
+      refresh: schedule
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

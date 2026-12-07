@@ -55,6 +55,7 @@
   --z-overlay: 20;
   --z-nav:     50;
   --z-grain:   9999;
+  --z-cursor:  10001;
 }
 
 /* --------------------------------------------------------------------------
@@ -783,13 +784,28 @@ footer {
 }
 
 .footer-privacy-link {
-  color: rgba(255, 255, 255, 0.25);
+  color: inherit;   /* the strip's own text colour; 25% white failed contrast */
   text-decoration: none;
   transition: color 0.2s;
 }
 
 .footer-privacy-link:hover {
   color: var(--gold);
+}
+
+.footer-privacy-link { white-space: nowrap; }
+
+/* Laptop widths: copyright and privacy link share the first row and the
+   asset class line gets a row of its own, instead of all three wrapping.
+   Phones (768px and below) keep their stacked layout. */
+@media (min-width: 769px) and (max-width: 1199px) {
+  .footer-strip {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .footer-strip-right { flex-basis: 100%; }
 }
 
 /* --------------------------------------------------------------------------
@@ -2486,6 +2502,22 @@ textarea:focus {
   outline: none;
   border-color: rgba(201, 169, 97, 0.6);
   background: rgba(255, 255, 255, 0.08);
+}
+
+/* Keyboard focus on form fields and checkboxes. An outline, because some
+   fields carry inline border and background styles that would override a
+   border or background change. Navy on light forms, gold on navy ones. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.form-section--light input:focus-visible,
+.form-section--light select:focus-visible,
+.form-section--light textarea:focus-visible {
+  outline-color: var(--navy);
 }
 
 textarea {
@@ -4194,4 +4226,189 @@ textarea {
   .filter-btn { font-size: 0.65rem; padding: 0.45rem 1rem; }
   .insights-cta-block { flex-direction: column; text-align: center; }
   .insights-cta-block .btn { align-self: center; }
+}
+
+/* --------------------------------------------------------------------------
+   Custom cursor (created by js/main.js on mouse and trackpad devices only)
+   A trailing dot, modelled on livingbridge.com. The outer element follows
+   the pointer with a short lag; the inner circle changes shape. Neither ever
+   takes pointer events, and the system cursor stays visible.
+   -------------------------------------------------------------------------- */
+.aisoc-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease;
+  will-change: transform;
+}
+
+.aisoc-cursor.is-visible { opacity: 1; }
+
+/* No trailing lag: reduced motion, and the very first frame. */
+.aisoc-cursor.is-instant { transition: opacity 0.2s ease; }
+
+.aisoc-cursor__inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: var(--navy);
+  border: 1px solid var(--cream);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Resting dot on navy surfaces (marked data-cursor-theme="dark"). */
+.aisoc-cursor--dark .aisoc-cursor__inner {
+  background-color: var(--gold);
+  border-color: var(--navy);
+}
+
+/* Over an interactive element: white fill with difference blending, so
+   whatever sits underneath shows inverted. On navy this reads as a warm
+   cream disc with dark text. */
+.aisoc-cursor--difference { mix-blend-mode: difference; }
+.aisoc-cursor--difference .aisoc-cursor__inner {
+  background-color: #fff;
+  border-color: transparent;
+}
+
+/* data-cursor-class="gold": for gold surfaces, where white difference turns
+   the gold blue. This fill is gold + navy per channel, so under difference
+   gold becomes navy and navy text becomes gold. */
+.aisoc-cursor--gold { mix-blend-mode: difference; }
+.aisoc-cursor--gold .aisoc-cursor__inner {
+  background-color: #d3c8a5;
+  border-color: transparent;
+}
+
+
+/* --------------------------------------------------------------------------
+   Homepage intro (js/intro.js, index.html only)
+   A cream cover with a navy circle that pops open around the lion, then
+   expands to fill the screen while the lion flies to the nav. The cover only
+   exists under .intro-armed, which the head script adds when the intro will
+   play, so nothing is hidden without JavaScript.
+   -------------------------------------------------------------------------- */
+.intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;          /* above the nav, under the grain and the cursor */
+  overflow: hidden;
+  background: var(--cream);
+}
+
+.intro-armed .intro { display: block; }
+
+/* Keep the page still and at the top; the reserved gutter stops a layout
+   shift when a classic scrollbar comes back. */
+.intro-lock {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Sized by JS to cover the viewport at scale 1, and shown at radius 48px by
+   scaling down, so its edge stays crisp. Same navy as the hero and nav. */
+.intro-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: var(--deep-navy);
+  transform: scale(0);
+}
+
+.intro-lion,
+.intro-wordmark,
+.intro-rule {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.intro-lion { opacity: 0; }
+
+.intro-wordmark { white-space: nowrap; }
+
+/* The hero entrance waits for the intro. The film's contents animate rather
+   than the whole figure, so the rule beside the headline stays where the
+   intro drew it. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-armed .opening-film,
+  .intro-played .opening-film { animation: none; }
+  .intro-armed .opening-film > *,
+  .intro-played .opening-film > * { animation: film-arrive 1.1s var(--ease-settle) both; }
+}
+
+.intro-armed .opening h1 > span,
+.intro-armed .opening-bottom,
+.intro-armed .opening-film > * { animation-play-state: paused; }
+
+/* --------------------------------------------------------------------------
+   Homepage hero shape pattern (markup in index.html, behaviour in js/home.js)
+   Faint outlines behind the headline column. When the pointer reaches one,
+   js/home.js adds .is-shown: a gold line draws round it, then it fills.
+   Revealed shapes stay revealed. Fills are kept light so the headline above
+   them stays easy to read.
+   -------------------------------------------------------------------------- */
+.hero-shapes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;            /* behind the headline, above the hero background */
+  pointer-events: none;
+}
+
+.hero-shape--gold  { --shape-fill: var(--gold);  --shape-opacity: 0.2; }
+.hero-shape--cream { --shape-fill: var(--cream); --shape-opacity: 0.1; }
+.hero-shape--tint  { --shape-fill: #50607a; --shape-fill: color-mix(in srgb, var(--navy) 70%, var(--cream)); --shape-opacity: 0.45; }
+.hero-shape--stone { --shape-fill: #a1a7aa; --shape-fill: color-mix(in srgb, var(--grey) 55%, var(--cream)); --shape-opacity: 0.16; }
+
+.hero-shape-base {
+  fill: var(--shape-fill);
+  fill-opacity: 0;
+  stroke: var(--cream);
+  stroke-opacity: 0.13;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  transition: fill-opacity 0.9s ease 0.8s;
+}
+
+.hero-shape-line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-opacity: 0.6;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-shape.is-shown .hero-shape-base { fill-opacity: var(--shape-opacity); }
+.hero-shape.is-shown .hero-shape-line { stroke-dashoffset: 0; }
+
+/* Reduced motion: shown already filled and outlined, with no drawing. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-shape-base { fill-opacity: var(--shape-opacity); transition: none; }
+  .hero-shape-line { stroke-dashoffset: 0; transition: none; }
 }
