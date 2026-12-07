@@ -751,6 +751,29 @@
           return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.68, cy: box.height * 0.7, height: Math.min(126, box.height * 0.42) };
         }
       });
+    },
+
+    /* join.html: a finer grid led by full and quarter circles, with four
+       arrival fills and the lion centred in the open space. On phones
+       the lion sits beside the heading. */
+    join: function (container) {
+      return titleBand(container, {
+        seed: 2707,
+        mix: [0.38, 0.64],
+        tones: ['gold', 'tint', 'stone', 'navy'],
+        cell: 73,
+        count: function (w) { return w < 768 ? 5 : w < 1024 ? 9 : Math.min(16, 11 + Math.round((w - 1024) / 140)); },
+        autoFill: 4,
+        lion: function (box, ctx) {
+          if (ctx.narrow) {
+            var head = ctx.heading;
+            if (!head) return null;
+            var height = Math.min(62, (box.width - ctx.pad - head.right - 14) / 0.72);
+            return height < 42 ? null : { cx: box.width - ctx.pad - height * 0.36, cy: (head.top + head.bottom) / 2, height: height };
+          }
+          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.5, cy: box.height / 2, height: Math.min(136, box.height * 0.5) };
+        }
+      });
     }
   };
 
