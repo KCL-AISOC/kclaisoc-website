@@ -113,3 +113,107 @@ var MEMBERS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7vrVQ
     fetchMemberCount();
   }
 })();
+
+/* ==========================================================================
+   Hero shape pattern (index.html .hero-shapes, styles in css/styles.css)
+   The shapes sit under the headline, so they never get pointer events of
+   their own. Instead pointer positions are tested against each shape: inside
+   its outline, or within 60px of its centre, reveals it for good. Touch
+   devices reveal them in turn instead, and reduced motion shows them filled
+   from the start (CSS only). Nothing starts until the intro has finished.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var svg = document.querySelector('.hero-shapes');
+  if (!svg || !svg.querySelectorAll) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var RANGE = 60;      /* px from a shape's centre */
+  var STAGGER = 120;   /* ms between shapes on touch devices */
+  var shapes = Array.prototype.slice.call(svg.querySelectorAll('.hero-shape'));
+
+  function reveal(shape) { shape.classList.add('is-shown'); }
+
+  function revealInTurn() {
+    shapes.forEach(function (shape, i) {
+      setTimeout(function () { reveal(shape); }, i * STAGGER);
+    });
+  }
+
+  function followPointer() {
+    var hidden = shapes.slice();
+    var centres = null;
+    var pointer = { x: 0, y: 0 };
+    var frame = 0;
+    var point = svg.createSVGPoint ? svg.createSVGPoint() : null;
+
+    function measure() {
+      centres = hidden.map(function (shape) {
+        var r = shape.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+    }
+
+    function inside(shape) {
+      var base = shape.querySelector('.hero-shape-base');
+      var ctm = svg.getScreenCTM();
+      if (!point || !ctm || !base.isPointInFill) return false;
+      point.x = pointer.x;
+      point.y = pointer.y;
+      return base.isPointInFill(point.matrixTransform(ctm.inverse()));
+    }
+
+    function check() {
+      frame = 0;
+      var area = svg.getBoundingClientRect();
+      if (pointer.x < area.left - RANGE || pointer.x > area.right + RANGE ||
+          pointer.y < area.top - RANGE || pointer.y > area.bottom + RANGE) return;
+      if (!centres) measure();
+      var keep = [];
+      var keepCentres = [];
+      hidden.forEach(function (shape, i) {
+        var c = centres[i];
+        if (Math.hypot(pointer.x - c.x, pointer.y - c.y) <= RANGE || inside(shape)) reveal(shape);
+        else { keep.push(shape); keepCentres.push(c); }
+      });
+      hidden = keep;
+      centres = keepCentres;
+      if (!hidden.length) stop();
+    }
+
+    function onMove(e) {
+      if (e.pointerType === 'touch') return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      if (!frame) frame = requestAnimationFrame(check);
+    }
+
+    function remeasure() { centres = null; }
+
+    function stop() {
+      document.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', remeasure);
+      window.removeEventListener('resize', remeasure);
+    }
+
+    document.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('scroll', remeasure, { passive: true });
+    window.addEventListener('resize', remeasure, { passive: true });
+  }
+
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    /* Decided now rather than on load, so it reflects the current input. */
+    var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (finePointer) followPointer();
+    else revealInTurn();
+  }
+
+  /* hero-in is already set if the intro was skipped and the hero came in
+     before this script ran; otherwise wait for the intro to finish. */
+  if (document.documentElement.classList.contains('hero-in')) start();
+  else document.addEventListener('aisoc:intro-done', start);
+})();

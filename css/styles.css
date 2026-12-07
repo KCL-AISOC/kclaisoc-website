@@ -4345,3 +4345,54 @@ textarea {
 .intro-armed .opening h1 > span,
 .intro-armed .opening-bottom,
 .intro-armed .opening-film > * { animation-play-state: paused; }
+
+/* --------------------------------------------------------------------------
+   Homepage hero shape pattern (markup in index.html, behaviour in js/home.js)
+   Faint outlines behind the headline column. When the pointer reaches one,
+   js/home.js adds .is-shown: a gold line draws round it, then it fills.
+   Revealed shapes stay revealed. Fills are kept light so the headline above
+   them stays easy to read.
+   -------------------------------------------------------------------------- */
+.hero-shapes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;            /* behind the headline, above the hero background */
+  pointer-events: none;
+}
+
+.hero-shape--gold  { --shape-fill: var(--gold);  --shape-opacity: 0.2; }
+.hero-shape--cream { --shape-fill: var(--cream); --shape-opacity: 0.1; }
+.hero-shape--tint  { --shape-fill: #50607a; --shape-fill: color-mix(in srgb, var(--navy) 70%, var(--cream)); --shape-opacity: 0.45; }
+.hero-shape--stone { --shape-fill: #a1a7aa; --shape-fill: color-mix(in srgb, var(--grey) 55%, var(--cream)); --shape-opacity: 0.16; }
+
+.hero-shape-base {
+  fill: var(--shape-fill);
+  fill-opacity: 0;
+  stroke: var(--cream);
+  stroke-opacity: 0.13;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  transition: fill-opacity 0.9s ease 0.8s;
+}
+
+.hero-shape-line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-opacity: 0.6;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-shape.is-shown .hero-shape-base { fill-opacity: var(--shape-opacity); }
+.hero-shape.is-shown .hero-shape-line { stroke-dashoffset: 0; }
+
+/* Reduced motion: shown already filled and outlined, with no drawing. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-shape-base { fill-opacity: var(--shape-opacity); transition: none; }
+  .hero-shape-line { stroke-dashoffset: 0; transition: none; }
+}
