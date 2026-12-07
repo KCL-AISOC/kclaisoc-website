@@ -28,11 +28,34 @@ h1,h2,h3 { letter-spacing:-.045em; }
 .text-action { display:inline-flex; justify-content:space-between; align-items:center; gap:36px; min-height:48px; border-bottom:1px solid currentColor; font-size:14px; font-weight:500; }
 .text-action span, .editorial-button span, .invitation-link span { display:inline-block; transition:transform .3s; }
 .text-action:hover span, .editorial-button:hover span, .invitation-link:hover span { transform:translate(4px,-4px); }
-/* Opening: a large left-hand masthead and a separate portrait film. */
-.opening { position:relative; background:var(--deep-navy); color:var(--cream); padding:calc(var(--nav-height) + 28px) 0 36px; overflow:hidden; }
-.opening-meta { display:flex; justify-content:space-between; gap:16px; font-size:11px; letter-spacing:.11em; text-transform:uppercase; color:#a9b4c6; }
-.opening-grid { display:grid; grid-template-columns:1.5fr 1fr; gap:4%; padding-top:62px; padding-bottom:42px; align-items:center; }
-.opening-copy { position:relative; z-index:2; }
+/* The masthead and film share the centre line between the nav and ticker. */
+.opening {
+  --opening-height: clamp(560px, 100svh - var(--nav-height), 1100px);
+  position: relative;
+  display: grid;
+  min-height: calc(var(--nav-height) + var(--opening-height));
+  padding: var(--nav-height) 0 36px;
+  overflow: hidden;
+  background: var(--deep-navy);
+  color: var(--cream);
+}
+.opening-meta {
+  position: absolute;
+  inset: calc(var(--nav-height) + clamp(16px, 3svh, 32px)) 0 auto;
+  display: flex;
+  text-transform: uppercase;
+}
+.opening-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  column-gap: clamp(68px, 16vw, 285px);
+  padding-block: clamp(42px, 7svh, 80px);
+  align-items: center;
+}
+.opening-copy { position:relative; z-index:2; width:fit-content; max-width:100%; }
+.opening h1 { width:fit-content; }
 .edition-label { display:flex; align-items:center; gap:10px; color:var(--gold); text-transform:uppercase; font-size:11px; letter-spacing:.13em; margin-bottom:28px; }
 .edition-dot { width:6px; height:6px; background:var(--gold); border-radius:50%; }
 .opening h1 { font-family:var(--font-sans); font-size:clamp(52px,7.8vw,112px); font-weight:500; line-height:.98; letter-spacing:-.075em; color:var(--cream); }
@@ -45,8 +68,8 @@ h1,h2,h3 { letter-spacing:-.045em; }
 .editorial-button { display:inline-flex; align-items:center; justify-content:space-between; gap:30px; padding:17px 22px; background:var(--gold); color:var(--deep-navy); font-size:14px; font-weight:600; transition:background .3s; }
 .editorial-button:hover { background:var(--gold-light); }
 .editorial-button span { font-size:22px; line-height:1; }
-.opening-film { align-self:stretch; padding:0 0 0 20px; border-left:1px solid rgba(201,169,97,.3); min-width:0; }
-.film-window { position:relative; height:100%; min-height:400px; max-height:530px; overflow:hidden; background:#253649 url('../assets/images/capital-poster.jpg') center / cover; }
+.opening-film { align-self:center; padding:0 0 0 20px; border-left:1px solid rgba(201,169,97,.3); min-width:0; }
+.film-window { position:relative; height:clamp(200px,45svh,485px); overflow:hidden; background:#253649 url('../assets/images/capital-poster.jpg') center / cover; }
 .film-window::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,rgba(7,22,48,.5),transparent 55%); pointer-events:none; }
 .film-window video { width:100%; height:100%; position:absolute; inset:0; object-fit:cover; filter:saturate(.5); }
 .film-mark { position:absolute; right:22px; bottom:24px; z-index:1; width:50px; opacity:.9; }
@@ -220,7 +243,6 @@ footer { overflow:hidden; }
  .nav-logo-text { font-size:16px; }
  .nav-links li a { font-size:12px; }
  .nav-links a.nav-cta { padding-inline:14px; }
- .opening-grid { gap:3%; }
  .opening-bottom { gap:18px; }
  .opening-bottom p { font-size:13px; }
  .editorial-button { padding:15px; gap:18px; }
@@ -240,9 +262,7 @@ footer { overflow:hidden; }
  .nav-links a.nav-cta:hover { background:none; color:var(--gold-light); }
  .nav-close { display:flex; position:absolute; right:var(--pad-x); top:18px; align-items:center; justify-content:center; width:48px; height:48px; padding:0; border:1px solid #526077; background:transparent; color:var(--gold); font-size:36px; cursor:pointer; }
  .opening-meta span:nth-child(2) { display:none; }
- .opening-grid { padding-top:44px; }
  .opening h1 { font-size:clamp(48px,7.8vw,76px); }
- .film-window { min-height:360px; }
  .opening-film { padding-left:14px; }
  .opening-bottom { margin-top:32px; }
  .opening-foot { margin-top:16px; }
@@ -260,16 +280,13 @@ footer { overflow:hidden; }
  :root { --nav-height:70px; --pad-x:22px; }
  .nav-logo-mark { height:31px; }
  .nav-logo-text { font-size:17px; }
- .opening { padding-top:calc(var(--nav-height) + 22px); }
  .opening-meta { font-size:9px; letter-spacing:.07em; }
- .opening-grid { grid-template-columns:1fr; gap:36px; padding-top:34px; padding-bottom:16px; }
  .edition-label { font-size:9px; margin-bottom:24px; }
  .opening h1 { font-size:clamp(56px,13.4vw,82px); }
  .opening-bottom { margin-top:28px; align-items:center; gap:16px; }
  .opening-bottom p { font-size:12px; }
  .editorial-button { padding:14px; font-size:12px; gap:16px; }
  .opening-film { padding:0; border:0; }
- .film-window { height:255px; min-height:0; }
  .film-window video { object-position:center 48%; }
  .film-mark { width:35px; bottom:18px; right:18px; }
  .opening-film figcaption { font-size:10px; }
@@ -350,24 +367,13 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 /* Focus refinement: membership is the primary action; the editorial character stays. */
 .page-home .nav-links a.nav-cta { background:transparent; color:var(--gold); padding-inline:0; box-shadow:none; }
 .page-home .nav-links a.nav-cta:hover { background:transparent; color:var(--gold-light); }
-.opening { padding-bottom:48px; }
-/* Two column hero: the headline column sits at the foot of the row, so the
-   button lines up with the film caption and the ticker always sits 28px
-   below it (64px padding less the 36px ticker), at any width or height. */
-@media (min-width:641px) {
- .opening { padding-bottom:64px; }
- .opening-copy { align-self:end; }
-}
 .opening-meta { color:#a9b4c6; font-size:12px; letter-spacing:.06em; }
-.opening-grid { grid-template-columns:1.4fr 1fr; gap:8%; padding-top:42px; padding-bottom:0; }
 .opening h1 { font-size:clamp(52px,6.6vw,92px); }
 .opening h1 > span { animation-duration:.65s; }
 .opening-bottom { flex-direction:column; align-items:flex-start; gap:24px; margin-top:28px; }
 .opening-bottom p { color:#c5cdda; font-size:15px; line-height:1.6; }
 .opening-bottom .editorial-button { width:min(100%,340px); min-height:70px; padding:20px 26px; font-size:21px; letter-spacing:-.02em; }
 .opening-bottom .editorial-button span { font-size:29px; }
-.opening-film { align-self:center; }
-.film-window { height:380px; min-height:0; }
 .film-window video { opacity:.8; }
 .opening-film figcaption { justify-content:flex-end; }
 .film-toggle { color:#aab6c7; min-height:44px; }
@@ -448,20 +454,25 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 .invitation-link { font-size:16px; padding-bottom:8px; }
 .invitation-link span { font-size:25px; }
 @media (max-width:960px) {
- .opening-grid { gap:6%; }
  .opening h1 { font-size:clamp(48px,6.8vw,70px); }
  .opening-bottom p { font-size:14px; }
- .film-window { height:330px; }
 }
 @media (max-width:640px) {
- .opening { padding-bottom:24px; }
  .opening-meta { font-size:10px; letter-spacing:.03em; }
- .opening-grid { grid-template-columns:1fr; gap:28px; padding-top:28px; }
+ .opening-grid {
+   --film-height: clamp(96px, 16svh, 145px);
+   --opening-side: calc(var(--film-height) + 60px);
+   grid-template-columns: minmax(0, 1fr);
+   grid-template-rows: minmax(var(--opening-side), 1fr) auto minmax(var(--opening-side), 1fr);
+   padding-block: 0;
+ }
+ .opening-copy { grid-row: 2; width: 100%; }
+ .opening-film { grid-row: 3; align-self: start; margin-top: 16px; }
  .opening h1 { font-size:clamp(49px,12.8vw,75px); }
  .opening-bottom { margin-top:24px; gap:20px; }
  .opening-bottom p { font-size:14px; }
  .opening-bottom .editorial-button { width:100%; min-height:64px; font-size:21px; }
- .film-window { height:170px; }
+ .film-window { height:var(--film-height); }
  .opening-film figcaption { padding-top:0; min-height:44px; }
  .society-grid h2 { font-size:36px; }
  .society-stats .stat-number { font-size:30px; }
@@ -574,10 +585,6 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
  .eyebrow { font-size:calc(12px + var(--ramp)); }
  .section-kicker { font-size:calc(11px + var(--ramp)); }
 
- /* Hero: the film keeps its 1280px shape as its column widens, so the
-    headline and film scale together. The lion is an overlay pinned to the
-    film's corner, so it is never cropped. */
- .film-window { height:auto; max-height:none; aspect-ratio:432.9 / 380; }
  .opening-bottom .editorial-button { width:min(100%, calc(340px + 40 * var(--ramp))); font-size:calc(21px + 2 * var(--ramp)); }
 
  /* Contact forms, guide downloads and long-form articles keep the width

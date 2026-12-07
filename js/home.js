@@ -129,65 +129,33 @@ var MEMBERS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7vrVQ
 
   function one(selector) { return document.querySelector(selector); }
 
-  /* The text the circles keep clear of. */
-  function textBlocks() {
-    return [one('.opening-meta')].concat(
-      Array.prototype.slice.call(document.querySelectorAll('.opening h1 > span')),
-      [one('.opening-bottom p'), one('.opening-bottom .editorial-button')]
-    );
-  }
-
-  /* Right edge of the headline column's actual text, in layer pixels. */
-  function textRight() {
-    var left = layer.getBoundingClientRect().left;
-    var right = 0;
-    textBlocks().slice(1).forEach(function (node) {
-      if (!node) return;
-      var range = document.createRange();
-      range.selectNodeContents(node);
-      right = Math.max(right, range.getBoundingClientRect().right - left);
-    });
-    return right;
-  }
-
-  /* The lion sits in the open space between the headline text and the
-     film, where it reads in full and is not behind any letters. (Tried
-     against centring it on the film's edge and tucking it behind the film
-     at the right: both hid most of it behind the film.) Where that space is
-     too narrow it starts just right of the text and shrinks to fit, letting
-     up to a quarter of it sit behind the film. On phones, with no free
-     space, a smaller lion bleeds off the right edge beside the headline. */
+  /* Fit the whole lion into the gap, including room for the glow. */
   var RATIO = 421 / 625;   /* lion width / height, from lion-line.svg */
   function placeLion(box, measure) {
-    var height = box.height * 0.76;
-    var width = height * RATIO;
-    var film = measure(one('.film-window'));
-    if (window.matchMedia('(max-width: 640px)').matches || !film) {
-      var head = measure(one('.opening h1'));
-      /* Keep the glow beside the headline, clear of the eyebrow and the
-         introductory copy above and below it. */
-      var small = box.height * 0.45;
-      if (head) small = Math.min(small, head.height + 32);
-      return { cx: box.width - small * RATIO * 0.1, cy: head ? head.top + head.height / 2 : box.height / 2, height: small };
-    }
-    var right = textRight();
-    var gap = film.left - right;
-    if (width <= gap - 24) return { cx: (right + film.left) / 2, cy: box.height / 2, height: height };
-    width = Math.max(box.height * 0.45 * RATIO, Math.min(width, (gap - 16) / 0.75));
-    return { cx: right + 16 + width / 2, cy: box.height / 2, height: width / RATIO };
+    var copy = measure(one('.opening-copy'));
+    var film = measure(one('.opening-film'));
+    var eyebrow = measure(one('.opening-meta span'));
+    if (!copy || !film) return null;
+    var gap = film.left - copy.right;
+    var height = Math.min(box.height * 0.74, (gap - 64) / RATIO, box.height - 2 * (eyebrow.bottom + 24));
+    if (height < 120) return null;
+    return { cx: (copy.right + film.left) / 2, cy: box.height / 2, height: height };
   }
 
   window.ShapeField.init(layer, {
     seed: 2026,
-    /* 24 to 32 on wide screens, fewer as the hero narrows so the text
-       areas can stay sparse. */
-    count: function (w) {
-      if (w <= 640) return 9;
-      if (w <= 960) return 14;
-      if (w < 1280) return 18;
-      return Math.max(24, Math.min(32, Math.round(w / 55)));
+    style: function (count) {
+      var crowns = Math.min(Math.max(0, count - 1), count >= 18 ? 3 : 2);
+      return { coins: count - crowns, crowns: crowns };
     },
-    avoid: textBlocks,
+    count: function (w) {
+      if (w < 768) return 7;
+      return Math.min(28, Math.round(w / 82));
+    },
+    cell: function (w, h) {
+      var size = w < 768 ? 48 : w < 1280 ? 84 : 106;
+      return h / Math.max(3, Math.round(h / size));
+    },
     lion: { src: 'assets/images/lion-line.svg', place: placeLion, opacity: 0.25, glowRadius: 80 },
     drawOn: ['aisoc:hero-reveal', 'aisoc:intro-done'],
     interactOn: 'aisoc:intro-done',

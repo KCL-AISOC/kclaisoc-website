@@ -1,0 +1,50 @@
+/* Phase 0 variation details sit on the existing shape-field strokes. */
+.page-header-text h1[data-shape-avoid],
+.page-header-text p[data-shape-avoid] {
+  width: fit-content;
+}
+
+.sf-detail {
+  fill: none;
+  stroke: var(--sf-rest-color);
+  stroke-opacity: var(--sf-rest-opacity);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: var(--sf-dash, 1);
+  stroke-dashoffset: var(--sf-dash, 1);
+  transition:
+    stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--sf-delay, 0s) + var(--sf-detail-delay, 0.18s)),
+    stroke 0.3s ease 0.8s,
+    stroke-opacity 0.3s ease 0.8s;
+}
+
+:where(.sf-shape[data-style]) :is(.sf-base, .sf-line) {
+  stroke-dasharray: var(--sf-dash, 1);
+  stroke-dashoffset: var(--sf-dash, 1);
+}
+
+.shape-field.is-drawn .sf-detail { stroke-dashoffset: 0; }
+.sf-shape.is-shown .sf-engraving { stroke: var(--navy); stroke-opacity: 0.82; }
+
+.sf-tick { transition-duration: 0.22s, 0.3s, 0.3s; }
+.sf-shape.is-shown .sf-tick { stroke: var(--gold); stroke-opacity: 0.8; }
+
+.sf-base.sf-face { stroke: none; }
+.sf-crown-arc {
+  --sf-detail-delay: 0s;
+  transition-duration: var(--sf-draw), 0.3s, 0.3s;
+}
+.sf-crown-points { transition-duration: 0.35s, 0.3s, 0.3s; }
+.sf-crown-tip { transition-duration: 0.2s, 0.3s, 0.3s; }
+.sf-shape.is-shown .sf-crown-tip { fill: var(--gold); stroke: var(--gold); }
+.sf-shape.is-shown .sf-chart-dot { fill: var(--navy); }
+
+.sf-stamp { opacity: 0; transition: opacity 0.45s ease 0.88s; }
+.sf-shape.is-shown .sf-stamp { opacity: 0.9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-detail { stroke-dashoffset: 0; }
+  .sf-detail, .sf-stamp { transition: none; }
+}

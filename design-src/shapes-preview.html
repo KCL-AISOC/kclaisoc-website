@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>AISOC shape studies</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/editorial.css">
+  <link rel="stylesheet" href="../css/shape-styles.css">
+  <style>
+    body { background: var(--cream); color: var(--navy); }
+    .study { width: min(100% - 32px, 1240px); margin: 0 auto; padding-block: 42px 72px; }
+    .study-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 34px; }
+    .study-header h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+    .study-header p { margin-top: 10px; }
+    #replay { padding: 12px 19px; min-height: 44px; background: var(--navy); color: var(--cream); border: 0; cursor: pointer; }
+    #replay:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+    .swatch { padding: clamp(16px, 3vw, 36px); margin-top: 20px; border: 1px solid var(--border-light); }
+    .swatch--navy { background: var(--deep-navy); color: var(--cream); border-color: transparent; }
+    .swatch h2 { color: inherit; font-size: 2rem; margin-bottom: 14px; }
+    .specimen { display: grid; grid-template-columns: minmax(106px, 0.65fr) repeat(3, minmax(0, 1fr)); align-items: center; gap: 12px 18px; padding-block: 12px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+    .specimen h3 { font-size: 1.25rem; color: inherit; }
+    .sample { display: grid; justify-items: center; align-content: center; min-width: 0; }
+    .sample-label { font-size: 0.7rem; letter-spacing: 0.09em; text-transform: uppercase; }
+    .tiles { position: relative; width: min(var(--tiles-width), 100%); height: 84px; }
+    .sample--rest :is(.sf-base, .sf-detail) { stroke-dashoffset: 0; transition: none; }
+    .sample:not(.sample--filled) .sf-base { fill-opacity: 0; }
+    .sample:not(.sample--filled) .sf-line { stroke-dashoffset: var(--sf-dash, 1); }
+    .preview-reset [pathLength] { transition: none; }
+
+    @media (max-width: 810px) {
+      .specimen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .specimen h3 { grid-column: 1 / -1; }
+    }
+    @media (max-width: 650px) {
+      .specimen { grid-template-columns: 1fr; }
+      .sample { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; }
+    }
+    @media (prefers-reduced-motion: reduce) { #replay { display: none; } }
+  </style>
+  <script src="../js/shape-field.js" defer></script>
+</head>
+<body>
+  <main class="study">
+    <header class="study-header">
+      <div>
+        <h1>Shape studies</h1>
+        <p>Compare the AISOC shapes on navy and cream.</p>
+      </div>
+      <button type="button" id="replay">Replay outlines</button>
+    </header>
+    <section class="swatch swatch--navy" data-surface="navy">
+      <h2>Navy</h2>
+    </section>
+    <section class="swatch" data-surface="cream">
+      <h2>Cream</h2>
+    </section>
+    <noscript><p>Enable JavaScript to view the shape specimens.</p></noscript>
+  </main>
+
+  <template id="specimen">
+    <article class="specimen">
+      <h3></h3>
+      <div class="sample sample--rest"><span class="sample-label">At rest</span><div class="tiles" aria-hidden="true"></div></div>
+      <div class="sample sample--drawn"><span class="sample-label">Drawn</span><div class="tiles" aria-hidden="true"></div></div>
+      <div class="sample sample--filled"><span class="sample-label">Filled</span><div class="tiles" aria-hidden="true"></div></div>
+    </article>
+  </template>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var studies = [
+        { name: 'Coins', style: 'coins', types: ['full', 'half', 'quarter'] },
+        { name: 'Crowns', style: 'crowns', types: ['half'] },
+        { name: 'Fanlights', style: 'fanlights', types: ['half', 'full'] },
+        { name: 'Markets', style: 'markets', types: ['full', 'half', 'quarter'] }
+      ];
+
+      function replay(svg) {
+        svg.classList.add('preview-reset');
+        svg.classList.remove('is-drawn');
+        getComputedStyle(svg.querySelector('.sf-base')).strokeDashoffset;
+        svg.classList.remove('preview-reset');
+        svg.classList.add('is-drawn');
+      }
+
+      document.querySelectorAll('[data-surface]').forEach(function (surface) {
+        var rest = surface.dataset.surface === 'navy'
+          ? { color: 'var(--cream)', opacity: 0.13 }
+          : { color: 'var(--navy)', opacity: 0.11 };
+        studies.forEach(function (study) {
+          var row = document.getElementById('specimen').content.firstElementChild.cloneNode(true);
+          row.querySelector('h3').textContent = study.name;
+          surface.append(row);
+
+          row.querySelectorAll('.tiles').forEach(function (tile) {
+            tile.style.setProperty('--tiles-width', study.types.length * 62 + 'px');
+            var field = ShapeField.init(tile, {
+              style: study.style,
+              rest: rest,
+              stagger: 0,
+              drawTime: 1.2,
+              drawOn: 'aisoc:preview-hold',
+              layout: study.types.map(function (type, i) {
+                return { type: type, x: (i * 62 + 5) / 84, y: (84 - 52) / 168, size: 52 / 84 };
+              })
+            });
+            new MutationObserver(function () {
+              var svg = tile.querySelector('.shape-field');
+              if (!svg) return;
+              if (tile.parentElement.classList.contains('sample--drawn')) replay(svg);
+              if (tile.parentElement.classList.contains('sample--filled')) {
+                svg.classList.add('is-drawn');
+                study.types.forEach(function (_, i) { field.reveal(i); });
+              }
+            }).observe(tile, { childList: true });
+          });
+        });
+      });
+      document.getElementById('replay').addEventListener('click', function () {
+        document.querySelectorAll('.sample--drawn .shape-field').forEach(replay);
+      });
+    });
+  </script>
+</body>
+</html>

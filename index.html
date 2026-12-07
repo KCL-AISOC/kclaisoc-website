@@ -127,6 +127,7 @@
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
   <link rel="stylesheet" href="css/editorial.css">
+  <link rel="stylesheet" href="css/shape-styles.css">
 </head>
 <body class="page-home">
   <!-- Intro cover (js/intro.js). Hidden unless the head script added
@@ -172,13 +173,13 @@
            Built by js/shape-field.js (set up in js/home.js), styled in css/styles.css. -->
       <div class="hero-field" aria-hidden="true"></div>
       <div class="container opening-meta">
-        <span>
+        <span data-shape-avoid>
           King’s College London · Alternative Investment Society
         </span>
       </div>
       <div class="container opening-grid">
         <div class="opening-copy">
-          <h1 id="opening-title">
+          <h1 id="opening-title" data-shape-avoid>
             <span>
               Investing
             </span>
@@ -190,12 +191,12 @@
             </span>
           </h1>
           <div class="opening-bottom">
-            <p>
+            <p data-shape-avoid>
               Join King’s alternative investment community.
               <br>
               Open to all students. No finance experience&nbsp;needed.
             </p>
-            <a href="join.html" class="editorial-button" data-cursor-cover data-cursor-class="gold">
+            <a href="join.html" class="editorial-button" data-shape-avoid data-cursor-cover data-cursor-class="gold">
               Join the Society
               <span aria-hidden="true">
                 ↗
@@ -203,7 +204,7 @@
             </a>
           </div>
         </div>
-        <figure class="opening-film">
+        <figure class="opening-film" data-shape-avoid>
           <div class="film-window">
             <video id="capital-film" muted playsinline preload="none" poster="assets/images/capital-poster.jpg" aria-hidden="true">
               <source src="assets/images/vid1-scrub.mp4" type="video/mp4">

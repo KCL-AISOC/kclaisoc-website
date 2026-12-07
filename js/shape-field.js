@@ -4,7 +4,7 @@
    an optional line drawing of the society lion, drawn into any positioned
    container. Shapes draw their outline in, then fill when the pointer comes
    near and stay filled. Lion pieces glow briefly as the pointer passes.
-   Styles: "Shape field" in css/styles.css.
+   Styles: "Shape field" in css/styles.css and css/shape-styles.css.
 
      var field = ShapeField.init(container, options);
 
@@ -20,6 +20,8 @@
                    { x, y, size, type: 'full'|'half'|'quarter', turn: 0-3 }
                    with x, y, size as fractions of the container height
      count         number, or function (width, height) returning one
+     style         'plain', 'coins', 'crowns', 'fanlights' or 'markets';
+                   a map of style weights, or a function of the final count
      mix           [a, b]: auto layout shapes are full circles below a,
                    halves below b, quarters above ([0.3, 0.65])
      cell          number, or function (width, height): grid cell size in px
@@ -55,9 +57,9 @@
      measureOnDraw lay out again just before the draw, for text that is
                    still moving into place at first (false)
 
-   The layer never takes pointer events. The pointer is followed at
-   document level, so shapes react under text and the film, and only while
-   the container is on screen. Touch devices reveal the shapes one by one
+   Elements marked data-shape-avoid in the containing band reserve space
+   around their visible boxes. The layer never takes pointer events and
+   tracks the pointer only while on screen. Touch devices reveal shapes one by one
    after the draw in; reduced motion shows everything finished at once.
    ========================================================================== */
 (function () {
@@ -65,11 +67,13 @@
 
   var NS = 'http://www.w3.org/2000/svg';
   var lionCache = {};
+  var miniLion = new URL('../assets/images/lion-mini.svg', document.currentScript.src).href;
 
   var DEFAULTS = {
     seed: 1,
     layout: 'auto',
     count: 28,
+    style: 'plain',
     mix: [0.3, 0.65],
     cell: null,
     avoid: null,
@@ -145,6 +149,133 @@
     ][turn % 4];
   }
 
+  /* Use a 100 unit tile for the new drawings, then scale each tile to its
+     cell. The non-scaling strokes keep the weight of the original field. */
+  var STYLES = ['plain', 'coins', 'crowns', 'fanlights', 'markets'];
+
+  function styleOrder(value, count, seed) {
+    if (typeof value === 'string') return Array(count).fill(STYLES.indexOf(value) >= 0 ? value : 'plain');
+    var weights = STYLES.map(function (name) { return Math.max(0, Number(value && value[name]) || 0); });
+    var total = weights.reduce(function (sum, weight) { return sum + weight; }, 0);
+    if (!total) return Array(count).fill('plain');
+
+    var styles = [];
+    var sum = 0;
+    weights.forEach(function (weight, i) {
+      sum += weight;
+      var limit = Math.round(sum * count / total);
+      while (styles.length < limit) styles.push(STYLES[i]);
+    });
+    var rand = random(seed + 29);
+    for (var i = styles.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var other = styles[j];
+      styles[j] = styles[i];
+      styles[i] = other;
+    }
+    return styles;
+  }
+
+  function outline(group, d, faceOnly) {
+    group.appendChild(el('path', { 'class': 'sf-base' + (faceOnly ? ' sf-face' : ''), d: d, pathLength: 1 }));
+    group.appendChild(el('path', { 'class': 'sf-line', d: d, pathLength: 1 }));
+  }
+
+  function detail(group, d, kind, delay) {
+    var node = el('path', { 'class': 'sf-detail ' + (kind || 'sf-engraving'), d: d, pathLength: 1 });
+    if (delay) node.style.setProperty('--sf-detail-delay', delay);
+    group.appendChild(node);
+  }
+
+  function pointsOnArc(cx, cy, radius, angle) {
+    var radians = angle * Math.PI / 180;
+    return [(cx + radius * Math.cos(radians)).toFixed(2), (cy + radius * Math.sin(radians)).toFixed(2)].join(' ');
+  }
+
+  function arc(cx, cy, r, from, to) {
+    return 'M' + pointsOnArc(cx, cy, r, from) + 'A' + r + ' ' + r + ' 0 0 1 ' + pointsOnArc(cx, cy, r, to);
+  }
+
+  function circle(x, y, r) {
+    return shapePath('full', 0, x - r, y - r, r * 2);
+  }
+
+  function coin(group, type, stamp, scale) {
+    var full = type === 'full';
+    var quarter = type === 'quarter';
+    var cx = quarter ? 0 : 50;
+    var cy = full ? 50 : quarter ? 0 : 100;
+    var r = quarter ? 94 : 45;
+    var from = quarter ? 0 : 180;
+    var to = full ? 540 : quarter ? 90 : 360;
+    var rim = full ? circle(cx, cy, r) : arc(cx, cy, r, from, to) + (quarter ? 'L0 0' : '') + 'Z';
+    outline(group, rim);
+    detail(group, full ? circle(cx, cy, r - 9) : arc(cx, cy, r - 9, from, to));
+
+    var tickCount = full ? 32 : quarter ? 14 : 17;
+    var step = (to - from) / (full ? tickCount : tickCount - 1);
+    for (var i = 0; i < tickCount; i++) {
+      var angle = from + i * step;
+      var d = 'M' + pointsOnArc(cx, cy, r + 2, angle) + 'L' + pointsOnArc(cx, cy, r + 5, angle);
+      detail(group, d, 'sf-tick', (0.2 + i * 0.012).toFixed(3) + 's');
+    }
+    if (full && stamp) {
+      var height = Math.max(16, Math.min(32, 42 * scale)) / scale;
+      var width = height * 0.75;
+      group.appendChild(el('image', { 'class': 'sf-stamp', href: miniLion, x: 50 - width / 2, y: 50 - height / 2, width: width, height: height }));
+    }
+  }
+
+  function crown(group) {
+    var bowl = 'M2 50A48 48 0 0 0 98 50';
+    var peaks = 'L82 28 66 48 50 13 34 48 18 28 2 50';
+    outline(group, bowl + peaks + 'Z', true);
+    detail(group, bowl, 'sf-crown-arc');
+    detail(group, 'M98 50' + peaks, 'sf-crown-points', 'var(--sf-draw)');
+    [[18, 28], [50, 13], [82, 28]].forEach(function (point) {
+      detail(group, circle(point[0], point[1] - 2.7, 2.7), 'sf-crown-tip', 'calc(var(--sf-draw) + 0.35s)');
+    });
+  }
+
+  function fanlight(group, type) {
+    outline(group, shapePath(type, 0, 0, 0, 100));
+    var full = type === 'full';
+    var cy = full ? 50 : 100;
+    detail(group, full ? circle(50, cy, 13) : arc(50, cy, 13, 180, 360));
+    var count = full ? 6 : 5;
+    for (var i = 0; i < count; i++) {
+      var angle = full ? i * 60 - 90 : 180 + (i + 1) * 30;
+      detail(group, 'M' + pointsOnArc(50, cy, 13, angle) + 'L' + pointsOnArc(50, cy, 49, angle));
+    }
+  }
+
+  function market(group, type) {
+    outline(group, shapePath(type, 0, 0, 0, 100));
+    var charts = {
+      full: 'M24 66L38 56 50 61 65 43 76 35',
+      half: 'M32 73V81M32 89V94M28 81H36V89H28ZM50 59V67M50 78V89M46 67H54V78H46ZM68 67V74M68 83V92M64 74H72V83H64Z',
+      quarter: 'M15 72C31 71 45 67 54 56S65 36 69 20'
+    };
+    detail(group, charts[type]);
+    if (type === 'full') detail(group, circle(76, 35, 2.4), 'sf-engraving sf-chart-dot');
+  }
+
+  function drawTile(group, shape, style, stamp) {
+    if (style === 'plain') {
+      outline(group, shapePath(shape.type, shape.turn, shape.x, shape.y, shape.size));
+      return;
+    }
+    var scale = shape.size / 100;
+    group.setAttribute('transform', 'translate(' + shape.x + ' ' + shape.y + ') scale(' + scale + ') rotate(' + shape.turn * 90 + ' 50 50)');
+    group.style.setProperty('--sf-dash', Math.max(1, scale));
+    group.setAttribute('data-style', style);
+    group.setAttribute('data-footprint', shape.type);
+    if (style === 'coins') coin(group, shape.type, stamp, scale);
+    else if (style === 'crowns') crown(group);
+    else if (style === 'fanlights') fanlight(group, shape.type);
+    else market(group, shape.type);
+  }
+
   function overlap(a, b) {
     var w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
     var h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -159,12 +290,13 @@
      shape in some of them, chosen at random but kept sparse over text. */
   function grid(o, w, h) {
     var s = result(o.cell, w, h) || h / Math.max(3, Math.round(h / 130));
-    var cols = Math.max(1, Math.floor(w / s));
-    var rows = Math.max(1, Math.floor(h / s));
+    /* A tile size derived from h should keep its final row despite rounding. */
+    var cols = Math.max(1, Math.floor(w / s + 1e-8));
+    var rows = Math.max(1, Math.floor(h / s + 1e-8));
     return { s: s, cols: cols, rows: rows, ox: (w - cols * s) / 2, oy: (h - rows * s) / 2 };
   }
 
-  function autoLayout(o, w, h, avoidRects, lionBounds) {
+  function autoLayout(o, w, h, avoidRects, blocked) {
     var rand = random(o.seed);
     var g = grid(o, w, h);
     var s = g.s, cols = g.cols, rows = g.rows, ox = g.ox, oy = g.oy;
@@ -172,7 +304,7 @@
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
         var box = cellBox(ox + c * s, oy + r * s, s);
-        if (lionBounds && overlap(box, lionBounds)) continue;
+        if (blocked.some(function (area) { return overlap(box, area); })) continue;
         var covered = 0;
         avoidRects.forEach(function (a) { covered += overlap(box, a); });
         cells.push({ x: box.left, y: box.top, weight: covered > o.avoidShare * s * s ? o.avoidDensity : 1, key: rand() });
@@ -231,25 +363,39 @@
     var drawn = false;
     var interacting = false;
     var visible = true;
-    var built = { w: 0, h: 0 };
+    var built = { w: 0, h: 0, zones: [] };
     var pointer = null;
     var inputListeners;
     var fallbackFrame = 0;
     var cooling = 0;
     var fillAll = false;
 
-    function build() {
+    var avoidNodes = Array.prototype.slice.call(container.parentElement.querySelectorAll('[data-shape-avoid]'));
+    function avoidZones() {
+      return avoidNodes.map(measure).filter(function (r) { return r.width && r.height; }).map(function (r) {
+        return { left: r.left - 24, top: r.top - 24, right: r.right + 24, bottom: r.bottom + 24 };
+      });
+    }
+
+    function zonesChanged(zones) {
+      return zones.length !== built.zones.length || zones.some(function (zone, i) {
+        return Object.keys(zone).some(function (edge) { return Math.abs(zone[edge] - built.zones[i][edge]) > 1; });
+      });
+    }
+
+    function build(zones) {
       var w = container.clientWidth;
       var h = container.clientHeight;
       if (!w || !h) return;
-      built = { w: w, h: h };
+      zones = zones || avoidZones();
+      built = { w: w, h: h, zones: zones };
       var box = container.getBoundingClientRect();
       var avoidRects = list(result(o.avoid)).filter(Boolean).map(function (node) {
         var r = node.getBoundingClientRect ? node.getBoundingClientRect() : node;
         return { left: r.left - box.left - 8, top: r.top - box.top - 8, right: r.right - box.left + 8, bottom: r.bottom - box.top + 8 };
       });
       var textRects = avoidRects.slice();
-      var lionBounds = null;
+      var blocked = zones.slice();
 
       var next = el('svg', { 'class': 'shape-field' + (drawn ? ' is-drawn' : ''), viewBox: '0 0 ' + w + ' ' + h,
         'aria-hidden': 'true', focusable: 'false' });
@@ -274,18 +420,26 @@
           /* Leave room around the full artwork, including its hover glow. */
           var halfWidth = spot.height * lionData.width / lionData.height / 2 + 12;
           var halfHeight = spot.height / 2 + 12;
-          lionBounds = { left: spot.cx - halfWidth, right: spot.cx + halfWidth, top: spot.cy - halfHeight, bottom: spot.cy + halfHeight };
+          blocked.push({ left: spot.cx - halfWidth, right: spot.cx + halfWidth, top: spot.cy - halfHeight, bottom: spot.cy + halfHeight });
         }
       }
 
-      /* Circles */
+      /* Tiles go in free grid cells. Explicit layouts drop blocked tiles. */
       var layout = Array.isArray(o.layout)
         ? o.layout.map(function (s) { return { x: s.x * h, y: s.y * h, size: s.size * h, type: s.type, turn: s.turn || 0 }; })
-          .filter(function (s) { return !lionBounds || !overlap(cellBox(s.x, s.y, s.size), lionBounds); })
-        : autoLayout(o, w, h, avoidRects, lionBounds);
+          .filter(function (s) {
+            var bounds = cellBox(s.x, s.y, s.size);
+            return !blocked.some(function (area) { return overlap(bounds, area); });
+          })
+        : autoLayout(o, w, h, avoidRects, blocked);
+      var styles = styleOrder(result(o.style, layout.length), layout.length, o.seed);
       var rand = random(o.seed + 7);
+      var fullCoins = 0;
       shapes = layout.map(function (s, i) {
-        var tone = o.palette[i % o.palette.length];
+        var style = styles[i];
+        if (style === 'crowns' || (style === 'fanlights' && s.type === 'quarter')) s.type = 'half';
+        if (style !== 'plain' && (style !== 'coins' || s.type === 'full')) s.turn = 0;
+        var tone = style === 'plain' ? o.palette[i % o.palette.length] : { fill: 'var(--gold)', opacity: 1 };
         var covered = 0;
         var bounds = cellBox(s.x, s.y, s.size);
         textRects.forEach(function (a) { covered += overlap(bounds, a); });
@@ -296,11 +450,10 @@
         g.style.setProperty('--sf-fill-opacity', faint ? tone.opacity * o.faint : tone.opacity);
         if (faint && o.faint < 1) g.style.setProperty('--sf-line-opacity', 0.6 * o.faint);
         g.style.setProperty('--sf-delay', (rand() * o.stagger).toFixed(2) + 's');
-        var d = shapePath(s.type, s.turn, s.x, s.y, s.size);
-        g.appendChild(el('path', { 'class': 'sf-base', d: d, pathLength: 1 }));
-        g.appendChild(el('path', { 'class': 'sf-line', d: d, pathLength: 1 }));
+        var stamp = style === 'coins' && s.type === 'full' && fullCoins++ % 4 === 0;
+        drawTile(g, s, style, stamp);
         next.appendChild(g);
-        var centre = shapeCentre(s);
+        var centre = style === 'crowns' ? [s.x + s.size / 2, s.y + s.size * 0.55] : shapeCentre(s);
         return { node: g, cx: centre[0], cy: centre[1], reach: Math.max(o.revealRadius, s.size * 0.45), shown: !!shown[i], faint: faint };
       });
       next.style.setProperty('--sf-rest-color', o.rest.color);
@@ -361,7 +514,12 @@
       if (!node) return null;
       var a = container.getBoundingClientRect();
       var r = node.getBoundingClientRect();
-      return { left: r.left - a.left, top: r.top - a.top, right: r.right - a.left, bottom: r.bottom - a.top, width: r.width, height: r.height };
+      /* Entrance translations should not move the reserved space. */
+      var transform = getComputedStyle(node).transform;
+      var matrix = transform === 'none' ? null : new DOMMatrixReadOnly(transform);
+      var left = r.left - a.left - (matrix ? matrix.m41 : 0);
+      var top = r.top - a.top - (matrix ? matrix.m42 : 0);
+      return { left: left, top: top, right: left + r.width, bottom: top + r.height, width: r.width, height: r.height };
     }
 
     function reveal(i) {
@@ -539,8 +697,10 @@
     var resize = 'ResizeObserver' in window && new ResizeObserver(function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        if (Math.abs(container.clientWidth - built.w) > 2 || Math.abs(container.clientHeight - built.h) > 2) {
-          build();
+        if (!ready) return;
+        var zones = avoidZones();
+        if (container.clientWidth !== built.w || container.clientHeight !== built.h || zonesChanged(zones)) {
+          build(zones);
           queueCheck();
         }
       }, 150);
@@ -558,7 +718,10 @@
       document.addEventListener('visibilitychange', trackInput, options);
       if (motion && motion.addEventListener) motion.addEventListener('change', onMotionChange, options);
       if (fine && fine.addEventListener) fine.addEventListener('change', trackInput, options);
-      if (resize) resize.observe(container);
+      if (resize) {
+        resize.observe(container);
+        avoidNodes.forEach(function (node) { resize.observe(node); });
+      }
       if (intersection) intersection.observe(container);
       else trackInput();
     }
@@ -632,20 +795,13 @@
     return rects;
   }
 
-  var TONES = {
-    navy: { fill: 'var(--navy)', opacity: 0.85 },
-    gold: { fill: 'var(--gold)', opacity: 0.75 },
-    stone: { fill: 'color-mix(in srgb, var(--grey) 55%, var(--cream))', fallback: '#a1a7aa', opacity: 0.55 },
-    tint: { fill: 'color-mix(in srgb, var(--navy) 22%, white)', fallback: '#c9ced6', opacity: 0.8 }
-  };
-
   /* Inner page title band: a cream band with the eyebrow, heading and intro
      line on the left and open space on the right. Navy outlines, most
-     shapes to the right, very faint ones behind the text, and a small navy
-     lion that glows gold, tucked in among them. Draws in once the heading
-     and intro line have faded up (main.js sends aisoc:page-header-in), then
+     shapes in the free space to the right, and a small navy lion that
+     glows gold. Draws in once the heading and intro line have faded up
+     (main.js sends aisoc:page-header-in), then
      a few shapes fill on their own. Each page passes its own arrangement:
-       seed, mix, tones (order of TONES), cell (target px, desktop),
+       seed, style, mix, cell (target px, desktop),
        count(w), autoFill, and lion(box, ctx) -> { cx, cy, height } where
        ctx = { lines, right (where the text ends), pad, narrow, heading }. */
   function titleBand(container, page) {
@@ -653,25 +809,13 @@
     function text() {
       return Array.prototype.slice.call(band.querySelectorAll('.page-header-text .eyebrow, .page-header-text h1, .page-header-text p'));
     }
-    /* The text's actual lines, not its boxes (the heading's box runs far
-       past its last letter). In viewport pixels, as avoid expects. */
-    function lines() {
-      var box = container.getBoundingClientRect();
-      return lineRects(container, text()).map(function (r) {
-        return { left: r.left + box.left, top: r.top + box.top, right: r.right + box.left, bottom: r.bottom + box.top };
-      });
-    }
     function narrow(w) { return w < 768; }
     return {
       seed: page.seed,
+      style: page.style,
       mix: page.mix,
       count: page.count,
-      cell: function (w, h) { return h / Math.max(2, Math.round(h / (narrow(w) ? 62 : w < 1024 ? 88 : page.cell))); },
-      avoid: lines,
-      avoidDensity: 0.1,
-      avoidShare: 0.02,
-      faint: 0.12,
-      palette: page.tones.map(function (name) { return TONES[name]; }),
+      cell: function (w, h) { return h / Math.max(2, Math.round(h / (narrow(w) ? 32 : w < 1024 ? 88 : page.cell))); },
       rest: { color: 'var(--navy)', opacity: 0.11 },
       drawTime: 1.2,
       stagger: 0.6,
@@ -723,7 +867,7 @@
       return titleBand(container, {
         seed: 1829,
         mix: [0.3, 0.65],
-        tones: ['navy', 'gold', 'stone', 'tint'],
+        style: 'fanlights',
         cell: 115,
         count: function (w) { return w < 768 ? 5 : w < 1024 ? 6 : Math.min(15, 10 + Math.round((w - 1024) / 160)); },
         autoFill: 4,
@@ -734,14 +878,13 @@
       });
     },
 
-    /* committee.html: a finer grid of mostly halves and quarters, gold
-       first, and the lion further out to the right on the middle row line;
-       on phones, small beside the heading. Three shapes fill on arrival. */
+    /* Committee: a finer grid of crowns, with the lion toward the right
+       edge. On phones the lion sits beside the heading. */
     committee: function (container) {
       return titleBand(container, {
         seed: 3371,
         mix: [0.15, 0.5],
-        tones: ['gold', 'tint', 'navy', 'stone'],
+        style: 'crowns',
         cell: 80,
         count: function (w) { return w < 768 ? 5 : w < 1024 ? 7 : Math.min(19, 13 + Math.round((w - 1024) / 120)); },
         autoFill: 3,
@@ -755,14 +898,13 @@
       });
     },
 
-    /* events.html: mostly full circles on a mid-size grid, stone first,
-       and the lion near the text on the upper row line; on phones, small
-       in the bottom right corner. Four shapes fill on arrival. */
+    /* Events: fanlights with a few crowns, and the lion near the text on
+       desktop or in the bottom right on phones. */
     events: function (container) {
       return titleBand(container, {
         seed: 5113,
         mix: [0.5, 0.82],
-        tones: ['stone', 'navy', 'tint', 'gold'],
+        style: { fanlights: 0.75, crowns: 0.25 },
         cell: 100,
         count: function (w) { return w < 768 ? 5 : w < 1024 ? 7 : Math.min(16, 11 + Math.round((w - 1024) / 140)); },
         autoFill: 4,
@@ -781,15 +923,13 @@
       });
     },
 
-    /* insights.html: a coarse grid, two rows of large shapes, mostly
-       halves, tint first, and the lion in the middle of the open space;
-       on phones, a taller lion beside the eyebrow and heading. Three
-       shapes fill on arrival. */
+    /* Insights: a coarse grid of market charts, with the lion in the
+       middle on desktop or by the eyebrow and heading on phones. */
     insights: function (container) {
       return titleBand(container, {
         seed: 7243,
         mix: [0.2, 0.8],
-        tones: ['tint', 'gold', 'navy', 'stone'],
+        style: 'markets',
         cell: 140,
         count: function (w) { return w < 768 ? 5 : w < 1024 ? 6 : Math.min(12, 8 + Math.round((w - 1024) / 180)); },
         autoFill: 3,
@@ -806,15 +946,13 @@
       });
     },
 
-    /* resources.html: mostly quarter circles, navy then tint, and the lion
-       high up near the right edge on the upper row line; on phones, small
-       in the top right, level with the eyebrow. Five shapes fill on
-       arrival. */
+    /* Resources: market charts and a few coins, with a high lion set
+       toward the right edge. */
     resources: function (container) {
       return titleBand(container, {
         seed: 9461,
         mix: [0.1, 0.35],
-        tones: ['navy', 'tint', 'gold', 'stone'],
+        style: { markets: 0.75, coins: 0.25 },
         cell: 95,
         count: function (w) { return w < 768 ? 5 : w < 1024 ? 7 : Math.min(17, 10 + Math.round((w - 1024) / 100)); },
         autoFill: 5,
@@ -832,7 +970,7 @@
       return titleBand(container, {
         seed: 6079,
         mix: [0.25, 0.75],
-        tones: ['tint', 'stone', 'gold', 'navy'],
+        style: 'coins',
         cell: 108,
         count: function (w) { return w < 768 ? 4 : w < 1024 ? 8 : Math.min(14, 10 + Math.round((w - 1024) / 170)); },
         autoFill: 3,
@@ -845,14 +983,13 @@
       });
     },
 
-    /* join.html: a finer grid led by full and quarter circles, with four
-       arrival fills and the lion centred in the open space. On phones
-       the lion sits beside the heading. */
+    /* Join: crowns and a few coins, with the lion centred in the open
+       space or beside the heading on phones. */
     join: function (container) {
       return titleBand(container, {
         seed: 2707,
         mix: [0.38, 0.64],
-        tones: ['gold', 'tint', 'stone', 'navy'],
+        style: { crowns: 0.72, coins: 0.28 },
         cell: 73,
         count: function (w) { return w < 768 ? 5 : w < 1024 ? 9 : Math.min(16, 11 + Math.round((w - 1024) / 140)); },
         autoFill: 4,
