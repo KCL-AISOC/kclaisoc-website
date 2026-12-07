@@ -38,13 +38,14 @@
                    shapes over text are never picked
      fillDelay     ms after the draw before those fill, and before touch
                    devices start revealing every shape (2000)
-     lion          { src, place(box, measure) -> { cx, cy, height } or null
-                     for no lion, opacity, color, litColor, glowRadius,
-                     origin: [x, y] in lion units,
+     lion          { src, place(box, measure, snap) -> { cx, cy, height }
+                     or null for no lion, opacity, color, litColor,
+                     glowRadius, origin: [x, y] in lion units,
                      clear: keep circles sparse over the lion (true), or
-                     'strict' for no circles over it at all,
-                     snap: move it onto the auto layout grid, centred in a
-                     column and on a row line, so it takes few cells }
+                     'strict' for no circles over it at all }
+                   snap(spot) moves a spot onto the auto layout grid,
+                   centred in a column and on a row line, so it takes few
+                   cells; place can use it before checking the spot.
      drawOn        event name(s) on document that start the draw in
                    ('load' means the window load event, the default)
      interactOn    event name(s) after which the pointer is followed
@@ -254,14 +255,14 @@
          of it as they do of text, and it reads as one drawing. */
       var spot = null;
       if (lionData && o.lion) {
-        spot = o.lion.place ? o.lion.place({ width: w, height: h }, measure) : { cx: w / 2, cy: h / 2, height: h * 0.75 };
-        if (spot && o.lion.snap && !Array.isArray(o.layout)) {
+        var snap = function (at) {
+          if (!at || Array.isArray(o.layout)) return at;
           var g = grid(o, w, h);
-          var col = Math.max(0, Math.min(g.cols - 1, Math.floor((spot.cx - g.ox) / g.s)));
-          var line = Math.max(1, Math.min(g.rows - 1, Math.round((spot.cy - g.oy) / g.s)));
-          spot.cx = g.ox + (col + 0.5) * g.s;
-          if (g.rows > 1) spot.cy = g.oy + line * g.s;
-        }
+          var col = Math.max(0, Math.min(g.cols - 1, Math.floor((at.cx - g.ox) / g.s)));
+          var line = Math.max(1, Math.min(g.rows - 1, Math.round((at.cy - g.oy) / g.s)));
+          return { cx: g.ox + (col + 0.5) * g.s, cy: g.rows > 1 ? g.oy + line * g.s : at.cy, height: at.height };
+        };
+        spot = o.lion.place ? o.lion.place({ width: w, height: h }, measure, snap) : { cx: w / 2, cy: h / 2, height: h * 0.75 };
         if (spot && o.lion.clear !== false) {
           var lw = spot.height * lionData.width / lionData.height;
           (o.lion.clear === 'strict' ? blockRects : avoidRects)
@@ -594,10 +595,10 @@
         opacity: 0.4,
         glowRadius: 80,
         clear: 'strict',
-        snap: true,
-        /* The page picks the spot; it is left out if it would touch a line
-           of text or run off the band. */
-        place: function (box) {
+        /* The page picks the spot, which on wider screens is moved onto the
+           grid; it is left out if it would then touch a line of text or
+           run off the band. */
+        place: function (box, measure, snap) {
           var all = lineRects(container, text());
           var ctx = {
             lines: all,
@@ -607,6 +608,7 @@
             heading: lineRects(container, [band.querySelector('.page-header-text h1')])[0]
           };
           var spot = page.lion(box, ctx);
+          if (spot && !ctx.narrow) spot = snap(spot);
           if (!spot) return null;
           var half = spot.height * 0.36;
           var area = { left: spot.cx - half - 12, right: spot.cx + half + 12, top: spot.cy - spot.height / 2, bottom: spot.cy + spot.height / 2 };
@@ -654,6 +656,32 @@
             return head ? { cx: box.width - ctx.pad - 64 * 0.36, cy: (head.top + head.bottom) / 2, height: 64 } : null;
           }
           return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.84, cy: box.height / 2, height: Math.max(140, Math.min(170, box.height * 0.5)) };
+        }
+      });
+    },
+
+    /* events.html: mostly full circles on a mid-size grid, stone first,
+       and the lion near the text on the upper row line; on phones, small
+       in the bottom right corner. Four shapes fill on arrival. */
+    events: function (container) {
+      return titleBand(container, {
+        seed: 5113,
+        mix: [0.5, 0.82],
+        tones: ['stone', 'navy', 'tint', 'gold'],
+        cell: 100,
+        count: function (w) { return w < 768 ? 5 : w < 1024 ? 7 : Math.min(16, 11 + Math.round((w - 1024) / 140)); },
+        autoFill: 4,
+        lion: function (box, ctx) {
+          if (ctx.narrow) {
+            /* Beside the intro's short last line: as tall as the room
+               between the line above it and the foot of the band allows. */
+            var last = ctx.lines[ctx.lines.length - 1];
+            var above = ctx.lines.filter(function (r) { return r.bottom <= last.top + 2; }).pop();
+            var top = (above ? above.bottom : last.top) + 10;
+            var height = Math.min(64, box.height - 8 - top);
+            return height < 44 ? null : { cx: box.width - ctx.pad - height * 0.36, cy: top + height / 2, height: height };
+          }
+          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.28, cy: box.height / 3, height: Math.max(140, Math.min(170, box.height * 0.5)) };
         }
       });
     }
