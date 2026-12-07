@@ -20,8 +20,9 @@
     return `<time datetime="${escapeHTML(article.date)}">${dateFormat.format(new Date(article.date))}</time>`;
   }
 
-  function icon(name, size) {
-    return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-${escapeHTML(name)}"></use></svg>`;
+  function icon(name, size, className = '') {
+    const classes = className ? ` class="${escapeHTML(className)}"` : '';
+    return `<svg${classes} viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" focusable="false"><use href="assets/icons/aisoc-icons.svg#icon-${escapeHTML(name)}"></use></svg>`;
   }
 
   function category(article) {
@@ -95,7 +96,7 @@
   <p class="insight-category">${category(article)}</p>
   <h3><a href="${escapeHTML(article.url)}">${escapeHTML(article.title)}</a></h3>
   <p class="insight-date">${date(article)}</p>
-  <a href="${escapeHTML(article.url)}" class="text-action" tabindex="-1" aria-hidden="true">Read <span>↗</span></a>
+  <a href="${escapeHTML(article.url)}" class="text-action" tabindex="-1" aria-hidden="true">Read <span aria-hidden="true">${icon('arrow', 16, 'aisoc-arrow')}</span></a>
 </li>`).join('\n');
   }
 

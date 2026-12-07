@@ -18,6 +18,7 @@
      [data-event-hide-empty]       hidden when the list inside it is empty.
      <body data-event-id="slug">   an event's own page. Then:
          [data-event-status]       gets "Upcoming Event" or "Past Event"
+         [data-event-category]     gets the category icon and label
          [data-event-when="upcoming|past"] shown only in that state
    ========================================================================== */
 
@@ -77,6 +78,33 @@
     return a;
   }
 
+  function spriteIcon(name, className, size) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', className);
+    svg.setAttribute('viewBox', '0 0 48 48');
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var shape = document.createElementNS(ns, 'use');
+    shape.setAttribute('href', 'assets/icons/aisoc-icons.svg#icon-' + name);
+    svg.appendChild(shape);
+    return svg;
+  }
+
+  function categoryIcon(category) {
+    if (!Object.hasOwn(CATEGORY_LABELS, category)) return null;
+    return spriteIcon(category, 'event-category-icon', 18);
+  }
+
+  function showCategory(node, category, fallback) {
+    var icon = categoryIcon(category);
+    node.textContent = (icon && CATEGORY_LABELS[category]) || fallback || category || 'Event';
+    if (icon) node.prepend(icon);
+    return node;
+  }
+
   function dateLine(ev) {
     return [ev.when, ev.where].filter(Boolean).join(' · ');
   }
@@ -97,7 +125,12 @@
   function programmeRow(ev) {
     var row = el('details', 'programme-row');
     var summary = el('summary');
-    summary.appendChild(el('h3', null, ev.title));
+    var title = el('h3', 'programme-event-title', ev.title);
+    var icon = categoryIcon(ev.category);
+    if (icon) {
+      title.prepend(icon, el('span', 'visually-hidden', CATEGORY_LABELS[ev.category] + '. '));
+    }
+    summary.appendChild(title);
     summary.appendChild(el('span', 'event-status', statusFor(ev)));
     var plus = el('span', 'programme-plus', '+');
     plus.setAttribute('aria-hidden', 'true');
@@ -121,8 +154,9 @@
 
   function textAction(href, label, external) {
     var a = link(href, 'text-action', label + ' ', external);
-    var arrow = el('span', null, '↗');
+    var arrow = el('span');
     arrow.setAttribute('aria-hidden', 'true');
+    arrow.appendChild(spriteIcon('arrow', 'aisoc-arrow', 16));
     a.appendChild(arrow);
     return a;
   }
@@ -133,7 +167,7 @@
     var article = el('article', 'event-card reveal' + (wide ? ' event-card--wide' : ''));
     if (!isPast(ev)) article.setAttribute('data-category', ev.category);
 
-    article.appendChild(el('span', 'event-card-tag', CATEGORY_LABELS[ev.category] || 'Event'));
+    article.appendChild(showCategory(el('span', 'event-card-tag event-category'), ev.category, 'Event'));
     article.appendChild(el('h3', null, ev.title));
     article.appendChild(el('p', 'event-card-date', dateLine(ev)));
     article.appendChild(el('p', null, copyFor(ev)));
@@ -146,17 +180,13 @@
     return article;
   }
 
-  function categoryLabel(category) {
-    return CATEGORY_LABELS[category] || category || 'Event';
-  }
-
   /* Home page, when nothing is upcoming: the latest past event as a fuller
      card, with its date, venue and recap side by side. */
   function featureCard(ev) {
     var article = el('article', 'event-feature reveal');
 
     var meta = el('div', 'event-feature-meta');
-    meta.appendChild(el('span', 'event-card-tag', categoryLabel(ev.category)));
+    meta.appendChild(showCategory(el('span', 'event-card-tag event-category'), ev.category));
     var facts = el('dl', 'event-feature-facts');
     [['Date', ev.when], ['Venue', ev.where]].forEach(function (pair) {
       if (!pair[1]) return;
@@ -189,7 +219,7 @@
     list.setAttribute('role', 'list');
     items.forEach(function (item) {
       var li = el('li', 'coming-up-item');
-      li.appendChild(el('span', 'coming-up-category', categoryLabel(item.category)));
+      li.appendChild(showCategory(el('span', 'coming-up-category event-category'), item.category));
       li.appendChild(el('p', 'coming-up-title', item.title));
       if (item.note) li.appendChild(el('p', 'coming-up-note', item.note));
       list.appendChild(li);
@@ -265,6 +295,9 @@
 
     document.querySelectorAll('[data-event-status]').forEach(function (node) {
       node.textContent = state === 'past' ? 'Past Event' : 'Upcoming Event';
+    });
+    document.querySelectorAll('[data-event-category]').forEach(function (node) {
+      showCategory(node, ev.category);
     });
     document.querySelectorAll('[data-event-when]').forEach(function (node) {
       node.hidden = node.getAttribute('data-event-when') !== state;

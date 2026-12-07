@@ -114,6 +114,23 @@ var MEMBERS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7vrVQ
   }
 })();
 
+/* Sprite hover is delegated by icons.js. Keyboard focus uses the same draw. */
+(function () {
+  'use strict';
+
+  var icons = window.AISOCIcons;
+  if (!icons) return;
+
+  document.querySelectorAll('.market-row > summary').forEach(function (row) {
+    row.addEventListener('focus', function () {
+      if (!row.matches(':focus-visible')) return;
+      icons.hydrate(row).then(function () {
+        if (document.activeElement === row) icons.redraw(row);
+      });
+    });
+  });
+})();
+
 /* ==========================================================================
    Hero shape field (js/shape-field.js): circles across the whole hero and
    the lion line drawing as its centrepiece. The lion draws in on

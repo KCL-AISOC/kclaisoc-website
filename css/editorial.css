@@ -17,6 +17,7 @@ h1,h2,h3 { letter-spacing:-.045em; }
 .text-action { display:inline-flex; justify-content:space-between; align-items:center; gap:36px; min-height:48px; border-bottom:1px solid currentColor; font-size:14px; font-weight:500; }
 .text-action span, .editorial-button span { display:inline-block; transition:transform .3s; }
 .text-action:hover span, .editorial-button:hover span { transform:translate(4px,-4px); }
+.aisoc-arrow { display:block; inline-size:1em; block-size:1em; }
 /* The masthead and film share the centre line between the nav and ticker. */
 .opening {
   --opening-height: clamp(560px, 100svh - var(--nav-height), 1100px);
@@ -105,7 +106,8 @@ h1,h2,h3 { letter-spacing:-.045em; }
 .market-row summary { list-style:none; display:flex; align-items:center; gap:22px; padding:24px 0; cursor:pointer; }
 .market-row summary::-webkit-details-marker { display:none; }
 .market-number { align-self:start; padding-top:6px; font-size:11px; color:var(--gold); }
-.market-row h3 { font-size:clamp(23px,2.6vw,36px); font-weight:400; color:#e0e5ed; letter-spacing:-.03em; transition:color .2s,transform .3s; }
+.market-row h3 { display:flex; align-items:center; gap:0.55em; min-width:0; font-size:clamp(23px,2.6vw,36px); font-weight:400; color:#e0e5ed; letter-spacing:-.03em; transition:color .2s,transform .3s; }
+.market-class-icon { --icon-size:clamp(24px,2.3vw,32px); --icon-accent:var(--gold); color:var(--gold-light); }
 .market-plus { font-size:24px; color:var(--gold); margin-left:auto; transition:transform .3s; }
 .market-row[open] .market-plus { transform:rotate(45deg); }
 .market-row[open] h3, .market-row summary:hover h3 { color:var(--gold); transform:translateX(5px); }
@@ -503,6 +505,11 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 .coming-up-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 32px; }
 .coming-up-item { padding:18px 0 4px; border-top:1px solid var(--paper-line); }
 .coming-up-category { display:block; font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#77612d; margin-bottom:8px; }
+.event-category { display:inline-flex; align-items:center; gap:0.38rem; }
+.event-category-icon { display:block; inline-size:1.125rem; block-size:1.125rem; flex:none; color:var(--navy); --icon-accent:var(--gold); }
+.event-page-kicker { align-items:center; flex-wrap:wrap; gap:0.45rem; }
+.event-page-kicker::before { margin-right:0; }
+.programme-event-title { display:flex; align-items:center; gap:0.55rem; min-width:0; }
 .coming-up-title { font-family:var(--font-display); font-size:21px; line-height:1.2; color:var(--navy); margin-bottom:4px; }
 .coming-up-note { font-size:13px; color:var(--ink-muted); }
 /* Home insights: the three latest pieces as a row of entries. */
