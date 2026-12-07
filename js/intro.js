@@ -170,8 +170,6 @@
     var cx = vw / 2;
     var cy = Math.min(vh, heroBottom) / 2;
     var reach = Math.ceil(Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) + 24);
-    overlay.style.setProperty('--intro-x', cx + 'px');
-    overlay.style.setProperty('--intro-y', cy + 'px');
 
     /* FLIP: park the lion on the nav mark, then offset it to the centre. */
     var target = parts.mark && parts.mark.getBoundingClientRect();
@@ -184,7 +182,16 @@
       y: cy - (target.top + target.height / 2),
       scale: inCircle * 0.7, opacity: 0, transformOrigin: '50% 50%'
     });
-    gsap.set(cover, { '--r': '0px' });
+    /* The hole: the cover is clipped to the screen rectangle with a circle
+       cut out (evenodd), redrawn from this radius on every frame. */
+    var hole = { r: 0 };
+    function drawHole() {
+      var r = Math.max(0, hole.r);
+      var ring = r < 0.5 ? '' :
+        'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0Z';
+      cover.style.clipPath = 'path(evenodd, "M0 0H' + vw + 'V' + vh + 'H0Z' + ring + '")';
+    }
+    drawHole();
 
     var tl = gsap.timeline({ paused: true, onComplete: finish });
     var grow = T.start + T.pop + T.hold;
@@ -192,9 +199,9 @@
     var out = 'power3.out';
 
     /* The hole and the lion. */
-    tl.to(cover, { '--r': RADIUS + 'px', duration: T.pop, ease: 'back.out(' + OVERSHOOT + ')' }, T.start)
+    tl.to(hole, { r: RADIUS, duration: T.pop, ease: 'back.out(' + OVERSHOOT + ')', onUpdate: drawHole }, T.start)
       .to(lion, { opacity: 1, scale: inCircle, duration: 0.45, ease: 'power2.out' }, T.start + 0.25)
-      .to(cover, { '--r': reach + 'px', duration: T.expand, ease: 'power3.inOut' }, grow)
+      .to(hole, { r: reach, duration: T.expand, ease: 'power3.inOut', onUpdate: drawHole }, grow)
       .to(lion, { x: 0, y: 0, scale: 1, duration: T.expand, ease: 'power3.inOut' }, grow)
       .add(removeCover, grow + T.expand);
 
@@ -225,16 +232,15 @@
     return tl;
   }
 
-  /* The cover relies on a CSS mask; without one, skip straight to the page. */
-  function maskSupported() {
-    var test = 'radial-gradient(circle, transparent 1px, #000 2px)';
-    return !!(window.CSS && CSS.supports &&
-      (CSS.supports('mask-image', test) || CSS.supports('-webkit-mask-image', test)));
+  /* The hole is a clip-path path(); without support, skip straight to the
+     page. (A radial mask stuttered in Safari, so this replaced it.) */
+  function holeSupported() {
+    return !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path(evenodd, "M0 0H1V1H0Z")'));
   }
 
   function start() {
     try {
-      if (!window.gsap || !maskSupported()) { finish(); return; }
+      if (!window.gsap || !holeSupported()) { finish(); return; }
       cursor('hide');
       window.scrollTo(0, 0);
       hide();

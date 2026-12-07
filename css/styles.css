@@ -4328,18 +4328,18 @@ textarea {
 
 .intro-armed .intro { display: block; }
 
-/* The hole: a radial mask whose radius (--r) GSAP animates. --intro-x and
-   --intro-y place it, normally the centre of the screen. */
+/* The hole: js/intro.js clips the cover to the screen rectangle with a
+   circle cut out (clip-path: path(evenodd, ...)) and grows the circle. A
+   radial mask did the same but stuttered in Safari. The unclipped .intro
+   parent still covers the screen, so a click in the hole skips the intro
+   rather than reaching a link underneath. */
 .intro-cover {
-  --r: 0px;
   position: absolute;
   inset: 0;
   background: var(--cream);
-  -webkit-mask-image: radial-gradient(circle at var(--intro-x, 50%) var(--intro-y, 50%), transparent var(--r), #000 calc(var(--r) + 1px));
-          mask-image: radial-gradient(circle at var(--intro-x, 50%) var(--intro-y, 50%), transparent var(--r), #000 calc(var(--r) + 1px));
 }
 
-/* The lion sits above the cover, outside the mask, so it shows in the hole. */
+/* The lion sits above the cover, outside its clip, so it shows in the hole. */
 .intro-lion {
   position: fixed;
   top: 0;
