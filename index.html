@@ -25,8 +25,8 @@
        soon as the Fraunces display font is ready (so the large headline never
        reflows when the font swaps in), capped so it never waits, and a load
        failsafe guarantees nothing can stay hidden if scripts fail. -->
-  <!-- Intro (js/intro.js): plays once per session unless reduced motion is on
-       or the page opens at a #hash. When it will play, .intro-armed shows the
+  <!-- Intro (js/intro.js): plays on every load of this page unless reduced
+       motion is on or the page opens at a #hash. When it will play, .intro-armed shows the
        cream cover from the first paint, and hero-in waits for the intro to
        finish. A 4 second failsafe here clears the cover and adds hero-in even
        if intro.js never loads or throws. aisoc:intro-done is dispatched on
@@ -40,9 +40,7 @@
       var intro = false;
       try {
         intro = !location.hash &&
-          !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) &&
-          sessionStorage.getItem('aisoc-intro-played') !== '1';
-        if (intro) sessionStorage.setItem('aisoc-intro-played', '1');
+          !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       } catch (e) { intro = false; }
 
       var played = false;
@@ -60,6 +58,9 @@
 
       if (intro) {
         d.classList.add('intro-armed', 'intro-lock');
+        /* A refresh would otherwise restore the old scroll position mid intro. */
+        try { history.scrollRestoration = 'manual'; } catch (e) {}
+        window.scrollTo(0, 0);
         setTimeout(playHero, 4000);
       } else if (document.fonts && document.fonts.ready) {
         try { document.fonts.load('600 1em "Fraunces"'); } catch (e) {}
@@ -68,6 +69,18 @@
       } else {
         setTimeout(playHero, 60);
       }
+
+      /* Back/forward cache: the page comes back exactly as it was left,
+         timers and all. Make sure it is in its finished state even if it
+         was left mid intro: no cover, scroll unlocked, hero in, cursor on. */
+      window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        playHero();
+        d.classList.remove('intro-armed', 'intro-lock');
+        var cover = document.querySelector('.intro');
+        if (cover && cover.parentNode) cover.parentNode.removeChild(cover);
+        if (window.aisocCursor) window.aisocCursor.show();
+      });
 
       window.addEventListener('load', function () {
         if (!intro) playHero();
@@ -303,11 +316,11 @@
           </div>
           <div class="market-rows">
             <details class="market-row">
-              <summary>
+              <summary data-cursor-cover data-cursor-class="soft" data-cursor-padding-x="16" data-cursor-padding-y="6">
                 <h3>
                   Private Equity
                 </h3>
-                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
+                <span class="market-plus" aria-hidden="true">
                   +
                 </span>
               </summary>
@@ -318,11 +331,11 @@
               </div>
             </details>
             <details class="market-row" >
-              <summary>
+              <summary data-cursor-cover data-cursor-class="soft" data-cursor-padding-x="16" data-cursor-padding-y="6">
                 <h3>
                   Hedge Funds
                 </h3>
-                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
+                <span class="market-plus" aria-hidden="true">
                   +
                 </span>
               </summary>
@@ -333,11 +346,11 @@
               </div>
             </details>
             <details class="market-row" >
-              <summary>
+              <summary data-cursor-cover data-cursor-class="soft" data-cursor-padding-x="16" data-cursor-padding-y="6">
                 <h3>
                   Infrastructure
                 </h3>
-                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
+                <span class="market-plus" aria-hidden="true">
                   +
                 </span>
               </summary>
@@ -348,11 +361,11 @@
               </div>
             </details>
             <details class="market-row" >
-              <summary>
+              <summary data-cursor-cover data-cursor-class="soft" data-cursor-padding-x="16" data-cursor-padding-y="6">
                 <h3>
                   Real Assets
                 </h3>
-                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
+                <span class="market-plus" aria-hidden="true">
                   +
                 </span>
               </summary>
@@ -363,11 +376,11 @@
               </div>
             </details>
             <details class="market-row" >
-              <summary>
+              <summary data-cursor-cover data-cursor-class="soft" data-cursor-padding-x="16" data-cursor-padding-y="6">
                 <h3>
                   Private Credit
                 </h3>
-                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
+                <span class="market-plus" aria-hidden="true">
                   +
                 </span>
               </summary>
@@ -378,11 +391,11 @@
               </div>
             </details>
             <details class="market-row" >
-              <summary>
+              <summary data-cursor-cover data-cursor-class="soft" data-cursor-padding-x="16" data-cursor-padding-y="6">
                 <h3>
                   Venture Capital
                 </h3>
-                <span class="market-plus" aria-hidden="true" data-cursor-target data-cursor-padding="2">
+                <span class="market-plus" aria-hidden="true">
                   +
                 </span>
               </summary>
