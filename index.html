@@ -25,16 +25,43 @@
        soon as the Fraunces display font is ready (so the large headline never
        reflows when the font swaps in), capped so it never waits, and a load
        failsafe guarantees nothing can stay hidden if scripts fail. -->
+  <!-- Intro (js/intro.js): plays once per session unless reduced motion is on
+       or the page opens at a #hash. When it will play, .intro-armed shows the
+       cream cover from the first paint, and hero-in waits for the intro to
+       finish. A 4 second failsafe here clears the cover and adds hero-in even
+       if intro.js never loads or throws. aisoc:intro-done is dispatched on
+       document whenever hero-in is added, with or without the intro. -->
   <script>
     (function () {
       var d = document.documentElement;
       d.classList.add('reveals-on');
       d.classList.add('hero-armed');
 
-      var played = false;
-      function playHero() { if (!played) { played = true; d.classList.add('hero-in'); } }
+      var intro = false;
+      try {
+        intro = !location.hash &&
+          !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) &&
+          sessionStorage.getItem('aisoc-intro-played') !== '1';
+        if (intro) sessionStorage.setItem('aisoc-intro-played', '1');
+      } catch (e) { intro = false; }
 
-      if (document.fonts && document.fonts.ready) {
+      var played = false;
+      function playHero() {
+        if (played) return;
+        played = true;
+        d.classList.remove('intro-armed', 'intro-lock');
+        d.classList.add('hero-in');
+        var done;
+        try { done = new CustomEvent('aisoc:intro-done'); }
+        catch (e) { done = document.createEvent('Event'); done.initEvent('aisoc:intro-done', false, false); }
+        document.dispatchEvent(done);
+      }
+      window.aisocPlayHero = playHero;
+
+      if (intro) {
+        d.classList.add('intro-armed', 'intro-lock');
+        setTimeout(playHero, 4000);
+      } else if (document.fonts && document.fonts.ready) {
         try { document.fonts.load('600 1em "Fraunces"'); } catch (e) {}
         document.fonts.ready.then(playHero);
         setTimeout(playHero, 700);
@@ -43,7 +70,7 @@
       }
 
       window.addEventListener('load', function () {
-        playHero();
+        if (!intro) playHero();
         setTimeout(function () {
           if (!d.classList.contains('reveals-done')) d.classList.remove('reveals-on');
         }, 600);
@@ -58,6 +85,12 @@
   <link rel="stylesheet" href="css/editorial.css">
 </head>
 <body class="page-home">
+  <!-- Intro cover (js/intro.js). Hidden unless the head script added
+       .intro-armed, so it never shows without JavaScript. -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro-circle"></div>
+    <img class="intro-lion" src="assets/images/logo10.png" alt="">
+  </div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- Scroll progress bar -->
@@ -520,5 +553,6 @@
   <script src="js/main.js" defer></script>
   <script src="js/home.js" defer></script>
   <script src="js/editorial.js" defer></script>
+  <script src="js/intro.js" defer></script>
 </body>
 </html>

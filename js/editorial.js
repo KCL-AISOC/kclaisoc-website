@@ -27,6 +27,8 @@
     }
     function pause() { video.pause(); label(); }
     async function play() {
+      /* The homepage intro (js/intro.js) holds the film until it finishes. */
+      if (document.documentElement.classList.contains('intro-armed')) return;
       try { await video.play(); } catch (_) { /* Keep the poster and play control if autoplay is blocked. */ }
       if (!requested || document.hidden || !inView) pause();
       label();
@@ -51,6 +53,9 @@
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) pause();
       else if (requested && inView) play();
+    });
+    document.addEventListener('aisoc:intro-done', function () {
+      if (requested && inView && !document.hidden) play();
     });
   }
 

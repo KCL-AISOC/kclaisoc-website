@@ -4278,3 +4278,70 @@ textarea {
   border-color: transparent;
 }
 
+
+/* --------------------------------------------------------------------------
+   Homepage intro (js/intro.js, index.html only)
+   A cream cover with a navy circle that pops open around the lion, then
+   expands to fill the screen while the lion flies to the nav. The cover only
+   exists under .intro-armed, which the head script adds when the intro will
+   play, so nothing is hidden without JavaScript.
+   -------------------------------------------------------------------------- */
+.intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;          /* above the nav, under the grain and the cursor */
+  overflow: hidden;
+  background: var(--cream);
+}
+
+.intro-armed .intro { display: block; }
+
+/* Keep the page still and at the top; the reserved gutter stops a layout
+   shift when a classic scrollbar comes back. */
+.intro-lock {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Sized by JS to cover the viewport at scale 1, and shown at radius 48px by
+   scaling down, so its edge stays crisp. Same navy as the hero and nav. */
+.intro-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: var(--deep-navy);
+  transform: scale(0);
+}
+
+.intro-lion,
+.intro-wordmark,
+.intro-rule {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.intro-lion { opacity: 0; }
+
+.intro-wordmark { white-space: nowrap; }
+
+/* The hero entrance waits for the intro. The film's contents animate rather
+   than the whole figure, so the rule beside the headline stays where the
+   intro drew it. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-armed .opening-film,
+  .intro-played .opening-film { animation: none; }
+  .intro-armed .opening-film > *,
+  .intro-played .opening-film > * { animation: film-arrive 1.1s var(--ease-settle) both; }
+}
+
+.intro-armed .opening h1 > span,
+.intro-armed .opening-bottom,
+.intro-armed .opening-film > * { animation-play-state: paused; }
