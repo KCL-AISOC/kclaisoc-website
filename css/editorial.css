@@ -140,16 +140,12 @@ h1,h2,h3 { letter-spacing:-.045em; }
 .page-header p { color:var(--ink-muted); font-size:17px; max-width:55ch; }
 .page-header-numeral { font-family:var(--font-sans); color:#c3b795; font-weight:300; font-size:clamp(70px,12vw,155px); line-height:.9; border-top:1px solid #a5997c; padding-top:24px; }
 .page-header + section { padding-top:64px; }
-/* Portraits are now a gallery, with the original member dialog retained. */
-.committee-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:48px 28px; }
-.committee-card { background:transparent; padding:0 0 22px; border:0; border-bottom:1px solid var(--paper-line); text-align:left; }
+/* Committee roster and member profiles. */
+.committee-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; }
+.committee-card { background:transparent; padding:12px 0 18px; border:0; border-bottom:1px solid var(--paper-line); text-align:left; }
 .committee-card:hover { box-shadow:none; }
-.committee-card .committee-photo { width:100%; height:auto; aspect-ratio:4/4.4; border-radius:0; border:0; margin-bottom:20px; background:#dedbd2; }
-.committee-card .committee-photo img { filter:saturate(.65); transition:filter .4s,transform .4s; object-position:center 25%; }
-.committee-card:hover .committee-photo img { filter:saturate(1); }
-.committee-card .committee-name { font-size:25px; font-weight:400; }
+.committee-card .committee-name { font-size:25px; font-weight:400; overflow-wrap:anywhere; }
 .committee-card .committee-role { font-size:11px; letter-spacing:.07em; color:#77612d; }
-.committee-initials { font-size:64px; color:var(--navy); }
 .committee-modal-inner { border-top:5px solid var(--gold); }
 /* Insights: a lead story and a two-column editorial index. */
 .insights-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 48px; }
@@ -421,7 +417,6 @@ input[type="text"], input[type="email"], input[type="tel"], input[type="url"], s
  .committee-grid { gap:28px 18px; }
  .committee-card .committee-name { font-size:20px; }
  .committee-card .committee-role { font-size:9px; }
- .committee-card .committee-photo { aspect-ratio:3 / 4; }
  .insights-grid { grid-template-columns:1fr; }
  .insight-card:first-child { padding:28px; margin-bottom:12px; }
  .insight-card:first-child h3 { font-size:32px; }
@@ -662,7 +657,7 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
  .form-section .container--narrow, .cv-download-section .container--narrow, .ia-body .container--narrow { max-width:1280px; }
  .ia-body .container--narrow { margin-left:max(0px, (100vw - var(--container-max)) / 2); }
 }
-/* Even rows once there is room: twelve portraits in fours, six asset classes
+/* Even rows once there is room: twelve committee members in fours, six asset classes
    in threes. Spring week firms hold the four columns they have at 1280. */
 @media (min-width:1440px) {
  .committee-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
