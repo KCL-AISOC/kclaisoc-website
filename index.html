@@ -28,8 +28,8 @@
   <!-- Intro (js/intro.js): plays on every load of this page unless reduced
        motion is on or the page opens at a #hash. When it will play, .intro-armed shows the
        cream cover from the first paint, and hero-in waits for the intro to
-       finish. A 4 second failsafe here clears the cover and adds hero-in even
-       if intro.js never loads or throws. aisoc:intro-done is dispatched on
+       finish. A 6 second failsafe here clears the cover, shows anything the
+       intro hid and adds hero-in, even if intro.js never loads or throws. aisoc:intro-done is dispatched on
        document whenever hero-in is added, with or without the intro. -->
   <script>
     (function () {
@@ -44,24 +44,52 @@
       } catch (e) { intro = false; }
 
       var played = false;
+
+      /* Undo anything js/intro.js hid, in case it never finished: inline
+         styles on the elements it marked, and the cover itself. */
+      function revealAll() {
+        var props = ['opacity', 'visibility', 'transform', 'clip-path', '-webkit-clip-path',
+          'transition', 'transform-origin', 'translate', 'rotate', 'scale', '--intro-navline', '--intro-rule'];
+        var hidden = document.querySelectorAll('[data-intro-hide]');
+        for (var i = 0; i < hidden.length; i++) {
+          for (var j = 0; j < props.length; j++) hidden[i].style.removeProperty(props[j]);
+          hidden[i].removeAttribute('data-intro-hide');
+        }
+        var cover = document.querySelector('.intro');
+        if (cover && cover.parentNode) cover.parentNode.removeChild(cover);
+        if (window.aisocCursor) window.aisocCursor.show();
+      }
+
+      function dispatch(name) {
+        var event;
+        try { event = new CustomEvent(name); }
+        catch (e) { event = document.createEvent('Event'); event.initEvent(name, false, false); }
+        document.dispatchEvent(event);
+      }
+
       function playHero() {
         if (played) return;
         played = true;
         d.classList.remove('intro-armed', 'intro-lock');
         d.classList.add('hero-in');
-        var done;
-        try { done = new CustomEvent('aisoc:intro-done'); }
-        catch (e) { done = document.createEvent('Event'); done.initEvent('aisoc:intro-done', false, false); }
-        document.dispatchEvent(done);
+        /* With the intro, aisoc:hero-reveal always comes before
+           aisoc:intro-done, whichever script gets here first. */
+        if (intro && !window.aisocHeroRevealed) {
+          window.aisocHeroRevealed = true;
+          dispatch('aisoc:hero-reveal');
+        }
+        dispatch('aisoc:intro-done');
       }
       window.aisocPlayHero = playHero;
 
       if (intro) {
-        d.classList.add('intro-armed', 'intro-lock');
+        /* intro-run stays for the life of the page: while it is set the
+           hero's CSS entrance is off and js/intro.js owns those properties. */
+        d.classList.add('intro-armed', 'intro-lock', 'intro-run');
         /* A refresh would otherwise restore the old scroll position mid intro. */
         try { history.scrollRestoration = 'manual'; } catch (e) {}
         window.scrollTo(0, 0);
-        setTimeout(playHero, 4000);
+        setTimeout(function () { if (!played) { revealAll(); playHero(); } }, 6000);
       } else if (document.fonts && document.fonts.ready) {
         try { document.fonts.load('600 1em "Fraunces"'); } catch (e) {}
         document.fonts.ready.then(playHero);
@@ -75,11 +103,9 @@
          was left mid intro: no cover, scroll unlocked, hero in, cursor on. */
       window.addEventListener('pageshow', function (e) {
         if (!e.persisted) return;
+        revealAll();
         playHero();
         d.classList.remove('intro-armed', 'intro-lock');
-        var cover = document.querySelector('.intro');
-        if (cover && cover.parentNode) cover.parentNode.removeChild(cover);
-        if (window.aisocCursor) window.aisocCursor.show();
       });
 
       window.addEventListener('load', function () {
@@ -101,7 +127,7 @@
   <!-- Intro cover (js/intro.js). Hidden unless the head script added
        .intro-armed, so it never shows without JavaScript. -->
   <div class="intro" aria-hidden="true">
-    <div class="intro-circle"></div>
+    <div class="intro-cover"></div>
     <img class="intro-lion" src="assets/images/logo10.png" alt="">
   </div>
   <a class="skip-link" href="#main-content">Skip to content</a>

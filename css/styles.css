@@ -4310,10 +4310,13 @@ textarea {
 
 /* --------------------------------------------------------------------------
    Homepage intro (js/intro.js, index.html only)
-   A cream cover with a navy circle that pops open around the lion, then
-   expands to fill the screen while the lion flies to the nav. The cover only
-   exists under .intro-armed, which the head script adds when the intro will
-   play, so nothing is hidden without JavaScript.
+   A cream cover with a hole cut out of it. The hole pops open around the
+   lion, then grows past the screen edges, so it works as a window onto the
+   real page: the navy seen through it is the hero itself, and the hero and
+   nav reveal piece by piece while it is still growing. Nothing fades out at
+   the end; the cover is removed once the hole is bigger than the screen.
+   The cover only exists under .intro-armed, which the head script adds when
+   the intro will play, so nothing is hidden without JavaScript.
    -------------------------------------------------------------------------- */
 .intro {
   display: none;
@@ -4321,10 +4324,30 @@ textarea {
   inset: 0;
   z-index: 9998;          /* above the nav, under the grain and the cursor */
   overflow: hidden;
-  background: var(--cream);
 }
 
 .intro-armed .intro { display: block; }
+
+/* The hole: a radial mask whose radius (--r) GSAP animates. --intro-x and
+   --intro-y place it, normally the centre of the screen. */
+.intro-cover {
+  --r: 0px;
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  -webkit-mask-image: radial-gradient(circle at var(--intro-x, 50%) var(--intro-y, 50%), transparent var(--r), #000 calc(var(--r) + 1px));
+          mask-image: radial-gradient(circle at var(--intro-x, 50%) var(--intro-y, 50%), transparent var(--r), #000 calc(var(--r) + 1px));
+}
+
+/* The lion sits above the cover, outside the mask, so it shows in the hole. */
+.intro-lion {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 
 /* Keep the page still and at the top; the reserved gutter stops a layout
    shift when a classic scrollbar comes back. */
@@ -4333,47 +4356,51 @@ textarea {
   scrollbar-gutter: stable;
 }
 
-/* Sized by JS to cover the viewport at scale 1, and shown at radius 48px by
-   scaling down, so its edge stays crisp. Same navy as the hero and nav. */
-.intro-circle {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 96px;
-  height: 96px;
-  margin: -48px 0 0 -48px;
-  border-radius: 50%;
-  background: var(--deep-navy);
-  transform: scale(0);
-}
+/* While the intro owns the hero (.intro-run), the hero's CSS entrance is
+   off, so GSAP is the only thing animating these elements. */
+.intro-run .opening h1 > span,
+.intro-run .opening-bottom,
+.intro-run .opening-film,
+.intro-run .opening-film > * { animation: none; }
 
-.intro-lion,
-.intro-wordmark,
-.intro-rule {
-  position: fixed;
-  top: 0;
+/* The nav border and the rule beside the headline are drawn by the intro,
+   so they become pseudo elements that can scale. At rest they look exactly
+   like the borders they replace. */
+.intro-run #main-nav,
+.intro-run #main-nav.scrolled { border-bottom-color: transparent; }
+
+.intro-run #main-nav::after {
+  content: '';
+  position: absolute;
   left: 0;
-  margin: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: rgba(201, 169, 97, 0.28);
+  transform: scaleX(var(--intro-navline, 1));
+  transform-origin: left;
   pointer-events: none;
 }
 
-.intro-lion { opacity: 0; }
+@media (min-width: 641px) {
+  .intro-run .opening-film {
+    position: relative;
+    border-left-color: transparent;
+  }
 
-.intro-wordmark { white-space: nowrap; }
-
-/* The hero entrance waits for the intro. The film's contents animate rather
-   than the whole figure, so the rule beside the headline stays where the
-   intro drew it. */
-@media (prefers-reduced-motion: no-preference) {
-  .intro-armed .opening-film,
-  .intro-played .opening-film { animation: none; }
-  .intro-armed .opening-film > *,
-  .intro-played .opening-film > * { animation: film-arrive 1.1s var(--ease-settle) both; }
+  .intro-run .opening-film::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    width: 1px;
+    background: rgba(201, 169, 97, 0.3);
+    transform: scaleY(var(--intro-rule, 1));
+    transform-origin: top;
+    pointer-events: none;
+  }
 }
-
-.intro-armed .opening h1 > span,
-.intro-armed .opening-bottom,
-.intro-armed .opening-film > * { animation-play-state: paused; }
 
 /* --------------------------------------------------------------------------
    Homepage hero shape pattern (markup in index.html, behaviour in js/home.js)
