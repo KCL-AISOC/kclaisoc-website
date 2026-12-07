@@ -133,6 +133,10 @@
     listen(false);
     document.removeEventListener('aisoc:intro-done', finish);
     window.removeEventListener('pagehide', finish);
+    if (lion) {
+      lion.removeEventListener('load', play);
+      lion.removeEventListener('error', finish);
+    }
     if (timeline) timeline.kill();
     heroReveal();
     removeCover();
@@ -177,7 +181,7 @@
 
     /* FLIP: park the lion on the nav mark, then offset it to the centre. */
     var target = parts.mark && parts.mark.getBoundingClientRect();
-    if (!target || !target.width) target = { left: cx - 14, top: cy - 17, width: 28, height: 35 };
+    if (!target || !target.width || !target.height) return null;
     var inCircle = LION_HEIGHT / target.height;
     lion.style.cssText = 'left:' + target.left + 'px;top:' + target.top + 'px;width:' + target.width +
       'px;height:' + target.height + 'px';
@@ -241,15 +245,33 @@
     return !!(window.CSS && CSS.supports && CSS.supports('clip-path', 'path(evenodd, "M0 0H1V1H0Z")'));
   }
 
+  function play() {
+    if (finished) return;
+    if (!lion.naturalWidth) { finish(); return; }
+    try {
+      timeline = build();
+      /* A late image should give way to the page before the failsafe can
+         cut off the flight and leave the lion short of the nav. */
+      var deadline = window.aisocIntroDeadline;
+      if (!timeline || (deadline && performance.now() + timeline.duration() * 1000 >= deadline)) { finish(); return; }
+      timeline.play();
+    } catch (e) {
+      finish();
+    }
+  }
+
   function start() {
     try {
-      if (!window.gsap || !holeSupported()) { finish(); return; }
+      if (!lion || !window.gsap || !holeSupported()) { finish(); return; }
       cursor('hide');
       window.scrollTo(0, 0);
       hide();
       listen(true);
-      timeline = build();
-      timeline.play();
+      if (lion.complete) play();
+      else {
+        lion.addEventListener('load', play, { once: true });
+        lion.addEventListener('error', finish, { once: true });
+      }
     } catch (e) {
       finish();
     }
