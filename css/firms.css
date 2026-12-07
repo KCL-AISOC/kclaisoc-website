@@ -1,0 +1,123 @@
+.firms-strip {
+  --firm-slot: max(9rem, calc(min(100vw, var(--container-max)) / 5));
+  --firm-row: clamp(76px, 8vw, 108px);
+  --firm-step: 6s;
+  padding-block: clamp(28px, 4vw, 56px);
+  background: var(--navy);
+  color: var(--cream);
+}
+
+.firms-strip + .home-insights { padding-top: var(--section-gap); }
+
+.firms-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 18px;
+}
+
+.firms-header h2 {
+  color: var(--cream);
+  font: 600 clamp(1.85rem, 3.8vw, 3.5rem)/1.1 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.firms-toggle {
+  display: none;
+  min-inline-size: 8.5rem;
+  border: 1px solid var(--gold);
+  color: var(--cream);
+  background: transparent;
+}
+
+.firms-toggle:hover {
+  color: var(--navy);
+  background: var(--gold);
+}
+
+.firms-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.firms-item {
+  inline-size: min(100%, 10rem);
+}
+
+.firms-link {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--firm-row);
+  padding: 12px 16px;
+  color: var(--cream);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.firms-mark {
+  inline-size: min(100%, 9.5rem);
+  block-size: 48px;
+  background: var(--cream);
+  mask: var(--firm-logo) center / contain no-repeat;
+}
+
+.firms-link:focus-visible,
+.firms-toggle:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .firms-toggle { display: inline-flex; }
+
+  .firms-window {
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .firms-list {
+    position: relative;
+    min-block-size: var(--firm-row);
+  }
+
+  /* Offset each link in the same loop. A link wraps after leaving one edge
+     and re-enters from beyond the other, with one tab stop per firm. */
+  .firms-item {
+    position: absolute;
+    inset: 0 auto auto calc(-1 * var(--firm-slot));
+    inline-size: var(--firm-slot);
+    animation: firms-scroll calc(var(--firm-count) * var(--firm-step)) linear infinite;
+    animation-delay: calc((var(--firm-index) + 1 - var(--firm-count)) * var(--firm-step));
+  }
+
+  @keyframes firms-scroll {
+    from { transform: translateX(calc(var(--firm-slot) * var(--firm-count))); }
+    to { transform: none; }
+  }
+
+  .firms-window:focus-within .firms-item,
+  .firms-strip[data-firms-paused] .firms-item {
+    animation-play-state: paused;
+  }
+
+  /* Show every link during keyboard navigation. The paused loop keeps its
+     position and resumes from there once focus leaves the links. */
+  .firms-window:has(.firms-link:focus-visible) { overflow: visible; }
+  .firms-window:has(.firms-link:focus-visible) .firms-item {
+    position: static;
+    inline-size: min(100%, 10rem);
+    transform: none !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .firms-window:hover .firms-item { animation-play-state: paused; }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .firms-link:hover { background: rgba(243, 240, 232, 0.08); }
+}
