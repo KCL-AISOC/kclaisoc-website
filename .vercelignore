@@ -1,0 +1,5 @@
+# Kept in the repo but never deployed.
+# Design source files and tools (lion line drawing source and its build script).
+design-src/
+# Design preview pages, not part of the site.
+lion-preview.html
