@@ -8,28 +8,50 @@
 
      var field = ShapeField.init(container, options);
 
+   or, with a named preset (see PRESETS at the end of this file), simply
+     <div data-shape-field="about" aria-hidden="true"></div>
+   which is set up on its own once this script runs. Load the script only
+   on pages that use it.
+
    Options (all optional)
+     preset        name of a preset to start from; options given here win
      seed          number   same seed, same layout
      layout        'auto' or a hand placed list of
                    { x, y, size, type: 'full'|'half'|'quarter', turn: 0-3 }
                    with x, y, size as fractions of the container height
      count         number, or function (width, height) returning one
      cell          number, or function (width, height): grid cell size in px
-     avoid         function returning elements to keep clear of (text);
-                   cells over them are kept much sparser
+     avoid         function returning elements (or viewport rects) to keep
+                   clear of, such as text; cells over them are kept much
+                   sparser
      avoidDensity  0-1, chance a cell over text still gets a shape (0.12)
+     avoidShare    0-1, how much of a cell text must cover to count (0.15)
+     faint         0-1, fill strength of shapes that touch text at all (1)
      palette       [{ fill, opacity }] fills, used in turn
      rest          { color, opacity } resting outline
      revealRadius  px from a shape's centre that reveals it (60)
-     autoFill      how many shapes fill by themselves once drawn (0)
-     lion          { src, place(box, measure) -> { cx, cy, height },
-                     opacity, glowRadius, origin: [x, y] in lion units,
-                     clear: keep circles sparse over the lion (true) }
+     drawTime      seconds each outline takes to draw in (1.6)
+     stagger       seconds over which the outlines start (0.6)
+     autoFill      how many shapes fill by themselves once drawn (0);
+                   shapes over text are never picked
+     fillDelay     ms after the draw before those fill, and before touch
+                   devices start revealing every shape (2000)
+     lion          { src, place(box, measure) -> { cx, cy, height } or null
+                     for no lion, opacity, color, litColor, glowRadius,
+                     origin: [x, y] in lion units,
+                     clear: keep circles sparse over the lion (true), or
+                     'strict' for no circles over it at all,
+                     snap: move it onto the auto layout grid, centred in a
+                     column and on a row line, so it takes few cells }
      drawOn        event name(s) on document that start the draw in
                    ('load' means the window load event, the default)
      interactOn    event name(s) after which the pointer is followed
                    (defaults to drawOn)
      startedIf     function: true if those events have already happened
+     failsafe      ms after which the draw starts anyway, in case its
+                   event never comes (off)
+     measureOnDraw lay out again just before the draw, for text that is
+                   still moving into place at first (false)
 
    The layer never takes pointer events. The pointer is followed at
    document level, so shapes react under text and the film, and only while
@@ -49,6 +71,8 @@
     cell: null,
     avoid: null,
     avoidDensity: 0.12,
+    avoidShare: 0.15,
+    faint: 1,
     palette: [
       { fill: 'var(--gold)', opacity: 0.2 },
       { fill: 'var(--cream)', opacity: 0.1 },
@@ -57,11 +81,16 @@
     ],
     rest: { color: 'var(--cream)', opacity: 0.13 },
     revealRadius: 60,
+    drawTime: 1.6,
+    stagger: 0.6,
     autoFill: 0,
+    fillDelay: 2000,
     lion: null,
     drawOn: 'load',
     interactOn: null,
-    startedIf: null
+    startedIf: null,
+    failsafe: null,
+    measureOnDraw: false
   };
 
   /* Small seeded random generator, so a layout is the same on every visit. */
@@ -121,20 +150,25 @@
 
   /* Auto layout: a grid of square cells fitted to the container, with a
      shape in some of them, chosen at random but kept sparse over text. */
-  function autoLayout(o, w, h, avoidRects) {
-    var rand = random(o.seed);
+  function grid(o, w, h) {
     var s = result(o.cell, w, h) || h / Math.max(3, Math.round(h / 130));
     var cols = Math.max(1, Math.floor(w / s));
     var rows = Math.max(1, Math.floor(h / s));
-    var ox = (w - cols * s) / 2;
-    var oy = (h - rows * s) / 2;
+    return { s: s, cols: cols, rows: rows, ox: (w - cols * s) / 2, oy: (h - rows * s) / 2 };
+  }
+
+  function autoLayout(o, w, h, avoidRects, blockRects) {
+    var rand = random(o.seed);
+    var g = grid(o, w, h);
+    var s = g.s, cols = g.cols, rows = g.rows, ox = g.ox, oy = g.oy;
     var cells = [];
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
         var box = { left: ox + c * s, top: oy + r * s, right: ox + (c + 1) * s, bottom: oy + (r + 1) * s };
+        if (blockRects.some(function (a) { return overlap(box, a); })) continue;
         var covered = 0;
         avoidRects.forEach(function (a) { covered += overlap(box, a); });
-        cells.push({ x: box.left, y: box.top, weight: covered > 0.15 * s * s ? o.avoidDensity : 1, key: rand() });
+        cells.push({ x: box.left, y: box.top, weight: covered > o.avoidShare * s * s ? o.avoidDensity : 1, key: rand() });
       }
     }
     var target = Math.min(cells.length, Math.round(result(o.count, w, h)));
@@ -172,8 +206,11 @@
 
   function init(container, options) {
     if (!container) return null;
+    options = options || {};
+    var preset = PRESETS[options.preset] ? PRESETS[options.preset](container) : {};
     var o = {};
     for (var k in DEFAULTS) o[k] = DEFAULTS[k];
+    for (var m in preset) o[m] = preset[m];
     for (var j in options) o[j] = options[j];
 
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -197,9 +234,11 @@
       built = { w: w, h: h };
       var box = container.getBoundingClientRect();
       var avoidRects = list(result(o.avoid)).filter(Boolean).map(function (node) {
-        var r = node.getBoundingClientRect();
+        var r = node.getBoundingClientRect ? node.getBoundingClientRect() : node;
         return { left: r.left - box.left - 8, top: r.top - box.top - 8, right: r.right - box.left + 8, bottom: r.bottom - box.top + 8 };
       });
+      var textRects = avoidRects.slice();
+      var blockRects = [];
 
       var next = el('svg', { 'class': 'shape-field' + (drawn ? ' is-drawn' : ''), viewBox: '0 0 ' + w + ' ' + h,
         'aria-hidden': 'true', focusable: 'false' });
@@ -213,33 +252,47 @@
       var spot = null;
       if (lionData && o.lion) {
         spot = o.lion.place ? o.lion.place({ width: w, height: h }, measure) : { cx: w / 2, cy: h / 2, height: h * 0.75 };
+        if (spot && o.lion.snap && !Array.isArray(o.layout)) {
+          var g = grid(o, w, h);
+          var col = Math.max(0, Math.min(g.cols - 1, Math.floor((spot.cx - g.ox) / g.s)));
+          var line = Math.max(1, Math.min(g.rows - 1, Math.round((spot.cy - g.oy) / g.s)));
+          spot.cx = g.ox + (col + 0.5) * g.s;
+          if (g.rows > 1) spot.cy = g.oy + line * g.s;
+        }
         if (spot && o.lion.clear !== false) {
           var lw = spot.height * lionData.width / lionData.height;
-          avoidRects.push({ left: spot.cx - lw * 0.42, right: spot.cx + lw * 0.42, top: spot.cy - spot.height * 0.45, bottom: spot.cy + spot.height * 0.45 });
+          (o.lion.clear === 'strict' ? blockRects : avoidRects)
+            .push({ left: spot.cx - lw * 0.42, right: spot.cx + lw * 0.42, top: spot.cy - spot.height * 0.45, bottom: spot.cy + spot.height * 0.45 });
         }
       }
 
       /* Circles */
       var layout = Array.isArray(o.layout)
         ? o.layout.map(function (s) { return { x: s.x * h, y: s.y * h, size: s.size * h, type: s.type, turn: s.turn || 0 }; })
-        : autoLayout(o, w, h, avoidRects);
+        : autoLayout(o, w, h, avoidRects, blockRects);
       var rand = random(o.seed + 7);
       shapes = layout.map(function (s, i) {
         var tone = o.palette[i % o.palette.length];
+        var covered = 0;
+        var cellBox = { left: s.x, top: s.y, right: s.x + s.size, bottom: s.y + s.size };
+        textRects.forEach(function (a) { covered += overlap(cellBox, a); });
+        var faint = covered > 0.02 * s.size * s.size;
         var g = el('g', { 'class': 'sf-shape' + (shown[i] ? ' is-shown' : '') });
         var mixed = !tone.fallback || (window.CSS && CSS.supports && CSS.supports('color', tone.fill));
         g.style.setProperty('--sf-fill', mixed ? tone.fill : tone.fallback);
-        g.style.setProperty('--sf-fill-opacity', tone.opacity);
-        g.style.setProperty('--sf-delay', (rand() * 0.6).toFixed(2) + 's');
+        g.style.setProperty('--sf-fill-opacity', faint ? tone.opacity * o.faint : tone.opacity);
+        if (faint && o.faint < 1) g.style.setProperty('--sf-line-opacity', 0.6 * o.faint);
+        g.style.setProperty('--sf-delay', (rand() * o.stagger).toFixed(2) + 's');
         var d = shapePath(s.type, s.turn, s.x, s.y, s.size);
         g.appendChild(el('path', { 'class': 'sf-base', d: d, pathLength: 1 }));
         g.appendChild(el('path', { 'class': 'sf-line', d: d, pathLength: 1 }));
         next.appendChild(g);
         var centre = shapeCentre(s);
-        return { node: g, cx: centre[0], cy: centre[1], reach: Math.max(o.revealRadius, s.size * 0.45), shown: !!shown[i] };
+        return { node: g, cx: centre[0], cy: centre[1], reach: Math.max(o.revealRadius, s.size * 0.45), shown: !!shown[i], faint: faint };
       });
       next.style.setProperty('--sf-rest-color', o.rest.color);
       next.style.setProperty('--sf-rest-opacity', o.rest.opacity);
+      next.style.setProperty('--sf-draw', o.drawTime + 's');
 
       /* Lion */
       pieces = [];
@@ -249,6 +302,8 @@
         var ty = spot.cy - spot.height / 2;
         var lg = el('g', { 'class': 'sf-lion', transform: 'translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ') scale(' + k.toFixed(4) + ')' });
         if (o.lion.opacity != null) next.style.setProperty('--sf-lion-opacity', o.lion.opacity);
+        if (o.lion.color) next.style.setProperty('--sf-lion-color', o.lion.color);
+        if (o.lion.litColor) next.style.setProperty('--sf-lion-lit', o.lion.litColor);
         var origin = o.lion.origin || [lionData.width * 0.45, lionData.height * 0.38];
         next.appendChild(lg);
         var order = [];
@@ -368,6 +423,13 @@
 
     function draw() {
       if (drawn) return;
+      /* Measure again now the text is in its final place (it may have been
+         mid entrance at the first build). Nothing is drawn yet, so this is
+         unseen; the style read lets the draw in transition from the start. */
+      if (o.measureOnDraw) {
+        build();
+        if (svg) getComputedStyle(svg).opacity;
+      }
       drawn = true;
       if (svg) svg.classList.add('is-drawn');
       var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -375,18 +437,18 @@
         shapes.forEach(function (s, i) { reveal(i); });
         return;
       }
-      /* After the lion has drawn (about 2s): touch devices reveal every
-         shape in turn; otherwise fill any autoFill shapes. */
+      /* Once the lion has drawn (fillDelay): touch devices reveal every
+         shape in turn; otherwise fill any autoFill shapes, away from text. */
       setTimeout(function () {
         if (!fine) {
           shapes.forEach(function (s, i) { setTimeout(function () { reveal(i); }, i * 120); });
         } else if (o.autoFill) {
           var rand = random(o.seed + 13);
-          var order = shapes.map(function (s, i) { return { i: i, k: rand() }; })
+          var order = shapes.map(function (s, i) { return { i: i, k: s.faint ? 2 : rand() }; })
             .sort(function (a, b) { return a.k - b.k; }).slice(0, o.autoFill);
           order.forEach(function (item, n) { setTimeout(function () { reveal(item.i); }, n * 300); });
         }
-      }, 2000);
+      }, o.fillDelay);
     }
 
     function interact() {
@@ -431,6 +493,7 @@
     function requestInteract() { wantInteract = true; if (ready) interact(); }
     whenever(o.drawOn, requestDraw);
     whenever(o.interactOn || o.drawOn, requestInteract);
+    if (o.failsafe) setTimeout(function () { requestDraw(); requestInteract(); }, o.failsafe);
 
     function start() {
       ready = true;
@@ -440,11 +503,10 @@
       if (wantInteract) interact();
     }
 
-    if (o.lion && o.lion.src) {
-      loadLion(o.lion.src).then(function (data) { lionData = data; }, function () {}).then(start);
-    } else {
-      start();
-    }
+    /* Build once the fonts are in, so the text is measured as it will be. */
+    var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    var lion = o.lion && o.lion.src ? loadLion(o.lion.src).then(function (data) { lionData = data; }, function () {}) : null;
+    Promise.all([fonts, lion]).then(start, start);
 
     return {
       rebuild: build,
@@ -453,5 +515,112 @@
     };
   }
 
-  window.ShapeField = { init: init };
+  /* ------------------------------------------------------------------
+     Presets: one named arrangement per page, so each page can have its
+     own layout and lion position. A preset is a function of the container
+     returning options; the container's data-shape-field names it.
+     ------------------------------------------------------------------ */
+
+  /* The line boxes of some text, in container pixels. */
+  function lineRects(container, nodes) {
+    var box = container.getBoundingClientRect();
+    var rects = [];
+    nodes.forEach(function (node) {
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      Array.prototype.forEach.call(range.getClientRects(), function (r) {
+        if (r.width && r.height) rects.push({ left: r.left - box.left, top: r.top - box.top, right: r.right - box.left, bottom: r.bottom - box.top });
+      });
+    });
+    return rects;
+  }
+
+  var PRESETS = {
+    /* Inner page title band (about.html): a cream band with the eyebrow,
+       heading and intro line on the left and open space on the right.
+       Navy outlines, most shapes to the right, very faint ones behind the
+       text, and a small navy lion tucked in among them. Draws in once the
+       heading and intro line have faded up (main.js sends
+       aisoc:page-header-in). */
+    about: function (container) {
+      var band = container.parentNode;
+      function text() {
+        return Array.prototype.slice.call(band.querySelectorAll('.page-header-text .eyebrow, .page-header-text h1, .page-header-text p'));
+      }
+      /* The text's actual lines, not its boxes (the heading's box runs far
+         past its last letter). In viewport pixels, as avoid expects. */
+      function lines() {
+        var box = container.getBoundingClientRect();
+        return lineRects(container, text()).map(function (r) {
+          return { left: r.left + box.left, top: r.top + box.top, right: r.right + box.left, bottom: r.bottom + box.top };
+        });
+      }
+      function narrow(w) { return w < 768; }
+      return {
+        seed: 1829,
+        count: function (w) { return narrow(w) ? 5 : w < 1024 ? 6 : Math.min(15, 10 + Math.round((w - 1024) / 160)); },
+        cell: function (w, h) { return h / Math.max(2, Math.round(h / (narrow(w) ? 62 : w < 1024 ? 88 : 115))); },
+        avoid: lines,
+        avoidDensity: 0.1,
+        avoidShare: 0.02,
+        faint: 0.12,
+        palette: [
+          { fill: 'var(--navy)', opacity: 0.85 },
+          { fill: 'var(--gold)', opacity: 0.75 },
+          { fill: 'color-mix(in srgb, var(--grey) 55%, var(--cream))', fallback: '#a1a7aa', opacity: 0.55 },
+          { fill: 'color-mix(in srgb, var(--navy) 22%, white)', fallback: '#c9ced6', opacity: 0.8 }
+        ],
+        rest: { color: 'var(--navy)', opacity: 0.11 },
+        drawTime: 1.2,
+        stagger: 0.6,
+        autoFill: 4,
+        fillDelay: 1400,
+        drawOn: 'aisoc:page-header-in',
+        startedIf: function () { return !!window.aisocPageHeaderIn; },
+        failsafe: 3000,
+        measureOnDraw: true,
+        lion: {
+          src: 'assets/images/lion-line.svg',
+          color: 'var(--navy)',
+          litColor: 'var(--gold)',
+          opacity: 0.4,
+          glowRadius: 80,
+          clear: 'strict',
+          snap: true,
+          /* Desktop: 140 to 180px tall, in the open space right of the
+             text. Phones: small, in the top right corner, or left out if
+             it would touch a line of text. */
+          place: function (box) {
+            var lines = lineRects(container, text());
+            var pad = parseFloat(getComputedStyle(band).paddingRight) || 24;
+            var right = lines.reduce(function (m, r) { return Math.max(m, r.right); }, 0);
+            var height, cx, cy;
+            if (narrow(box.width)) {
+              height = 64;
+              cx = box.width - pad - height * 0.36;
+              cy = 12 + height / 2;
+            } else {
+              height = Math.max(140, Math.min(180, box.height * 0.5));
+              cx = right + (box.width - pad - right) * 0.6;
+              cy = box.height / 2;
+            }
+            var half = height * 0.36;
+            var spot = { left: cx - half - 12, right: cx + half + 12, top: cy - height / 2, bottom: cy + height / 2 };
+            if (cx + half > box.width || lines.some(function (r) { return overlap(r, spot); })) return null;
+            return { cx: cx, cy: cy, height: height };
+          }
+        }
+      };
+    }
+  };
+
+  window.ShapeField = { init: init, presets: PRESETS };
+
+  function auto() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-shape-field]'), function (node) {
+      init(node, { preset: node.getAttribute('data-shape-field') });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto);
+  else auto();
 })();

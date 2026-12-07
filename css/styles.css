@@ -4429,14 +4429,14 @@ textarea {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   transition:
-    stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1) var(--sf-delay, 0s),
+    stroke-dashoffset var(--sf-draw, 1.6s) cubic-bezier(0.22, 1, 0.36, 1) var(--sf-delay, 0s),
     fill-opacity 0.9s ease 0.8s;
 }
 
 .sf-line {
   fill: none;
   stroke: var(--gold);
-  stroke-opacity: 0.6;
+  stroke-opacity: var(--sf-line-opacity, 0.6);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
   stroke-dasharray: 1;
@@ -4451,7 +4451,7 @@ textarea {
 .sf-lion-line,
 .sf-lion-glow {
   fill: none;
-  stroke: var(--gold);
+  stroke: var(--sf-lion-lit, var(--gold));
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -4460,11 +4460,13 @@ textarea {
 }
 
 .sf-lion-line {
+  stroke: var(--sf-lion-color, var(--gold));
   stroke-width: 1.2px;
   stroke-opacity: var(--sf-lion-opacity, 0.25);
   transition:
     stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--sf-delay, 0s),
-    stroke-opacity 1.5s ease;
+    stroke-opacity 1.5s ease,
+    stroke 1.5s ease;
 }
 
 /* The glow: a wider, faint stroke behind the line. */
@@ -4481,10 +4483,12 @@ textarea {
 
 /* Near the pointer: full gold quickly, then back over 1.5s once it leaves. */
 .sf-lion-piece.is-lit .sf-lion-line {
+  stroke: var(--sf-lion-lit, var(--gold));
   stroke-opacity: 1;
   transition:
     stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--sf-delay, 0s),
-    stroke-opacity 0.15s ease;
+    stroke-opacity 0.15s ease,
+    stroke 0.15s ease;
 }
 
 .sf-lion-piece.is-lit .sf-lion-glow {
@@ -4512,5 +4516,19 @@ textarea {
   top: var(--nav-height);
   bottom: 36px;            /* the ticker's height */
   z-index: -1;
+  pointer-events: none;
+}
+
+/* Inner page title band (preset 'about'): from the foot of the nav to the
+   divider under the band, behind the text. */
+.page-header { isolation: isolate; }
+
+.page-field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--nav-height);
+  bottom: 0;
+  z-index: 0;
   pointer-events: none;
 }
