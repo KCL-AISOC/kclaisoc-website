@@ -939,7 +939,8 @@ window.aisocFrame = (function () {
    - Resting: a 20px dot that trails the pointer. Navy with a cream border,
      or gold with a navy border inside anything marked data-cursor-theme="dark".
    - Over a link, button, summary or [data-cursor] element it switches to a
-     white "difference" disc that inverts whatever is beneath it.
+     white "difference" disc up to 72px across. Larger targets keep the
+     resting dot or get a gold View disc if they contain media.
    - Single line text targets: the disc sizes to the text's line height plus
      padding, locks to the text's centre line, and slides left and right with
      the pointer, stopping at each end of the text.
@@ -953,6 +954,8 @@ window.aisocFrame = (function () {
      data-cursor-radius                corner radius in px for cover mode
                                        (default: element radius + padding)
      data-cursor-target                on a child: wrap that child instead
+     data-cursor-view                  force the View disc unless in cover mode
+     data-cursor-label                 text on the View disc (default: View)
      data-cursor-class="gold"          use aisoc-cursor--gold instead of the
                                        difference style (also on a section)
      data-cursor-disable               hide the cursor over this element
@@ -966,12 +969,15 @@ window.aisocFrame = (function () {
 
   if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-  var TARGETS = 'a, button, [role="button"], summary, [data-cursor]';
+  var TARGETS = 'a, button, [role="button"], summary, [data-cursor], [data-cursor-view]:not([data-cursor-target])';
+  var MEDIA = 'img, picture, video, canvas';
   var TEXT_FIELDS = 'textarea, select, input:not([type="checkbox"]):not([type="radio"])' +
     ':not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="range"])' +
     ':not([type="color"]):not([type="file"]):not([type="image"])';
   var SIZE = 20;          /* resting diameter, px */
+  var MAX_DISC_DIAMETER = 72;
   var MAX_PADDING = 10;   /* default padding is half the font size, up to this */
+  var UNSCALED_DISC = { sx: 1, sy: 1, radius: '50%' };
 
   /* Shared components (nav, footer, forms) and surfaces on other pages are
      marked here once instead of in every page's markup. An attribute that is
@@ -990,7 +996,7 @@ window.aisocFrame = (function () {
   ];
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var cursor, inner;
+  var cursor, inner, view;
   var pointer = { x: -100, y: -100, inside: false };
   var target = null;
   var visible = false;
@@ -1033,9 +1039,11 @@ window.aisocFrame = (function () {
     return box;
   }
 
-  /* Where the disc goes and what shape it takes for a hovered target.
-     Returns null when the target is a large or multi line block, in which
-     case the disc keeps following the pointer at its resting size. */
+  function viewDisc(shape, el) {
+    return { label: attr(shape, el, 'data-cursor-label') || 'View' };
+  }
+
+  /* Return the interactive disc, or null for an unblended resting dot. */
   function shapeFor(el) {
     var shape = el.querySelector('[data-cursor-target]') || el;
     var style = getComputedStyle(shape);
@@ -1058,13 +1066,25 @@ window.aisocFrame = (function () {
       };
     }
 
+    if (attr(shape, el, 'data-cursor-view') !== null) return viewDisc(shape, el);
+
+    /* The Insights title link has a hit area that spans the entire card. */
+    var card = el.matches('.insights-story-link') && el.closest('.insights-story');
+    var hitArea = card || el;
     var hasText = shape.textContent.trim() !== '';
-    var box = hasText ? contentBox(shape) : shape.getBoundingClientRect();
+    var box = hasText && !card ? contentBox(shape) : (card || shape).getBoundingClientRect();
     if (!box.width || !box.height) box = shape.getBoundingClientRect();
     var lineHeight = num(style.lineHeight) || box.height;
-    if (hasText && box.height > lineHeight * 1.5) return null;
+    var multiline = hasText && box.height > lineHeight * 1.5;
+    /* These links already use a small difference dot over both lines. */
+    if (multiline && el.matches('.nav-drawer-link')) return UNSCALED_DISC;
 
     var d = Math.max(lineHeight, box.height) + 2 * pad.y;
+    if (d > MAX_DISC_DIAMETER) {
+      return hitArea.matches(MEDIA) || hitArea.querySelector(MEDIA) ? viewDisc(shape, el) : null;
+    }
+    if (multiline) return UNSCALED_DISC;
+
     var x = box.left + box.width / 2;
     var min = box.left + d / 2 - pad.x;
     var max = box.right - d / 2 + pad.x;
@@ -1112,8 +1132,12 @@ window.aisocFrame = (function () {
 
     var themed = under.closest('[data-cursor-theme]');
     var shape = target ? shapeFor(target) : null;
+    var label = shape && shape.label;
     var mode = '';
-    if (target) {
+    if (label) {
+      mode = 'aisoc-cursor--view';
+      if (view.textContent !== label) view.textContent = label;
+    } else if (shape) {
       var styled = target.closest('[data-cursor-class]');
       mode = 'aisoc-cursor--' + (styled ? styled.getAttribute('data-cursor-class') : 'difference');
     }
@@ -1123,12 +1147,12 @@ window.aisocFrame = (function () {
       (themed && themed.getAttribute('data-cursor-theme') === 'dark' ? ' aisoc-cursor--dark' : '') +
       (mode ? ' ' + mode : '');
 
-    var x = shape ? shape.x : pointer.x;
-    var y = shape ? shape.y : pointer.y;
+    var x = shape?.x ?? pointer.x;
+    var y = shape?.y ?? pointer.y;
     cursor.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
     inner.style.transform = 'translate(-50%, -50%) scale(' +
-      (shape ? shape.sx : 1) + ', ' + (shape ? shape.sy : 1) + ')';
-    inner.style.borderRadius = shape ? shape.radius : '50%';
+      (shape?.sx ?? 1) + ', ' + (shape?.sy ?? 1) + ')';
+    inner.style.borderRadius = shape?.radius ?? '50%';
   }
 
   function trackInput() {
@@ -1181,7 +1205,9 @@ window.aisocFrame = (function () {
     cursor.setAttribute('aria-hidden', 'true');
     inner = document.createElement('div');
     inner.className = 'aisoc-cursor__inner';
-    cursor.appendChild(inner);
+    view = document.createElement('span');
+    view.className = 'aisoc-cursor__view';
+    cursor.append(inner, view);
     document.body.appendChild(cursor);
 
     trackInput();

@@ -4272,6 +4272,38 @@ textarea {
   border-color: transparent;
 }
 
+.aisoc-cursor__view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--navy);
+  font: 500 12px/1 var(--font-body);
+  letter-spacing: 0.04em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  visibility: hidden;
+  transform: translate(-50%, -50%) scale(0.26);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.aisoc-cursor--view { mix-blend-mode: normal; }
+.aisoc-cursor--view .aisoc-cursor__inner { visibility: hidden; }
+.aisoc-cursor--view .aisoc-cursor__view {
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aisoc-cursor__view { transition: none; }
+}
+
 
 /* --------------------------------------------------------------------------
    Homepage intro (js/intro.js, index.html only)
