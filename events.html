@@ -55,7 +55,11 @@
   <link rel="stylesheet" href="css/shape-styles.css">
   <style>
     .filter-bar[hidden] { display: none; }
-    .reveals-on .events-past .events-grid:empty { min-height: 16rem; }
+    /* Reserve one past-event card before the deferred listing script runs. */
+    .hero-armed .events-past .events-grid { min-block-size: 24rem; }
+    @media (max-width: 767px) {
+      .hero-armed .events-past .events-grid { min-block-size: clamp(24rem, calc(44rem - 50vw), 35rem); }
+    }
     .events-empty--card p { max-width: 42rem; }
   </style>
 </head>
