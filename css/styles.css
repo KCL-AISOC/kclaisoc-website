@@ -3495,10 +3495,11 @@ textarea {
   pointer-events: none;
 }
 
-.cv-structure-item h4 {
+.cv-structure-item h3 {
   font-family: var(--font-heading);
   font-size: 0.9rem;
   font-weight: 600;
+  letter-spacing: -0.01em;   /* as before, when these were h4 */
   margin-bottom: 0.5rem;
 }
 
