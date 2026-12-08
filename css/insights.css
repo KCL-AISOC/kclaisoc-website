@@ -27,15 +27,16 @@
 }
 
 .insights-story {
+  position: relative;
   min-width: 0;
   border-bottom: 1px solid var(--paper-line);
 }
 
-.insights-story-link {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  color: var(--navy);
+/* Keep the full card clickable while the title supplies the link name. */
+.insights-story-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .insights-thumb {
@@ -94,7 +95,7 @@
 }
 
 .insights-story h3 {
-  color: inherit;
+  color: var(--navy);
   font: 600 clamp(1.35rem, 2.1vw, 2.25rem)/1.12 var(--font-display);
 }
 
@@ -185,7 +186,7 @@
 
 .insights-sort option { background: var(--cream); color: var(--navy); }
 
-.insights-story-link:focus-visible,
+.insights-story-link:focus-visible::after,
 .insights-filter:focus-visible,
 .insights-sort select:focus-visible {
   outline: 2px solid var(--navy);
@@ -198,7 +199,8 @@
   font-size: 0.85rem;
 }
 
-.insights-story-link:focus-visible h3 {
+.insights-story-link:focus-visible {
+  outline: none;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
@@ -206,7 +208,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .insights-filter:hover { border-color: var(--navy); }
-  .insights-story-link:hover h3 {
+  .insights-story-link:hover {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.15em;

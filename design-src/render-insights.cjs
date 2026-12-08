@@ -22,8 +22,8 @@ function update(file, fragments) {
 }
 
 update('insights.html', [
-  ['highlights', renderCards(highlights, 'highlights')],
+  ['highlights', renderCards(highlights)],
   ['insights options', renderOptions()],
-  ['insights archive', renderCards(entries, 'archive')]
+  ['insights archive', renderCards(entries)]
 ]);
 update('index.html', [['latest insights', renderLatest()]]);

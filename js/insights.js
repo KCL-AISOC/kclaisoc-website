@@ -69,24 +69,21 @@
 </svg>`;
   }
 
-  function renderCards(articles, section) {
-    return articles.map(function (article, index) {
-      const headingId = `${section}-story-${index + 1}`;
+  function renderCards(articles) {
+    return articles.map(function (article) {
       const byline = article.author ? `<span>By ${escapeHTML(article.author)}</span>` : '';
       return `<article class="insights-story">
-  <a class="insights-story-link" href="${escapeHTML(article.url)}" aria-labelledby="${headingId}">
-    ${thumbnail(article).replaceAll('\n', '\n    ')}
-    <div class="insights-story-copy">
-      <p class="insights-story-category">${icon(article.assetClass || 'research', 20)} ${category(article)}</p>
-      <h3 id="${headingId}">${escapeHTML(article.title)}</h3>
-      <div class="insights-story-meta">
-        ${date(article)}
-        <span class="insights-read-time">${icon('clock', 16)} <span class="visually-hidden">Reading time </span>${article.readingMinutes} min</span>
-        ${byline}
-      </div>
-      <p class="insights-story-summary">${escapeHTML(article.summary)}</p>
+  ${thumbnail(article).replaceAll('\n', '\n  ')}
+  <div class="insights-story-copy">
+    <p class="insights-story-category">${icon(article.assetClass || 'research', 20)} ${category(article)}</p>
+    <h3><a class="insights-story-link" href="${escapeHTML(article.url)}">${escapeHTML(article.title)}</a></h3>
+    <div class="insights-story-meta">
+      ${date(article)}
+      <span class="insights-read-time">${icon('clock', 16)} <span class="visually-hidden">Reading time </span>${article.readingMinutes} min</span>
+      ${byline}
     </div>
-  </a>
+    <p class="insights-story-summary">${escapeHTML(article.summary)}</p>
+  </div>
 </article>`;
     }).join('\n');
   }
@@ -130,7 +127,7 @@
   const archive = document.querySelector('[data-insights-archive]');
   if (!archive) return;
 
-  document.querySelector('[data-insights-highlights]').innerHTML = renderCards(highlights, 'highlights');
+  document.querySelector('[data-insights-highlights]').innerHTML = renderCards(highlights);
   const controls = document.querySelector('[data-insights-controls]');
   const options = controls.querySelector('[data-insights-options]');
   const status = controls.querySelector('[data-insights-status]');
@@ -143,7 +140,7 @@
     chips.forEach(chip => chip.setAttribute('aria-pressed', selected.has(chip.dataset.insightsClass)));
     const filtered = entries.filter(article => !selected.size || selected.has(article.assetClass));
     if (sort.value === 'oldest') filtered.reverse();
-    archive.innerHTML = renderCards(filtered, 'archive');
+    archive.innerHTML = renderCards(filtered);
     const count = filtered.length;
     status.textContent = count ? `Showing ${count} ${count === 1 ? 'insight' : 'insights'}` : 'No insights match these filters.';
   }
