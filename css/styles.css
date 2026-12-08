@@ -35,8 +35,9 @@
 
   /* Spacing & Layout */
   --sidebar-width: 200px;
-  --nav-expanded-height: 88px;
-  --nav-height: calc(var(--nav-expanded-height) + var(--nav-announcement-height, 0px));
+  --nav-expanded-height: clamp(76px, 52px + 2.85vw, 124px);
+  --nav-announcement-height: clamp(22px, 16.5px + 0.76vw, 36px);
+  --nav-height: calc(var(--nav-expanded-height) + var(--nav-announcement-height));
   --container-max: 1200px;
   --pad-x:         clamp(1.25rem, 5vw, 3rem);
   --section-gap:   clamp(4rem, 8vw, 8rem);
@@ -406,37 +407,65 @@ section { padding-block: var(--section-gap); }
    -------------------------------------------------------------------------- */
 #main-nav {
   --nav-bar-height: var(--nav-expanded-height);
-  --nav-mark-height: 40px;
+  --nav-strip-height: var(--nav-announcement-height);
+  --nav-full-mark: clamp(34px, 22px + 1.42vw, 58px);
+  --nav-mark-height: var(--nav-full-mark);
   --nav-wordmark-scale: 1;
+  --nav-pad-x: calc(var(--pad-x) + max(0px, (100vw - 1800px) * 0.02));
+  --nav-link-size: clamp(14px, 10px + 0.4vw, 20px);
+  --nav-control-size: clamp(44px, 32px + 1vw, 58px);
+  --nav-action-gap: clamp(14px, 9px + 0.7vw, 28px);
   position: fixed;
   inset: 0 0 auto;
   z-index: var(--z-nav);
-  height: calc(var(--nav-bar-height) + var(--nav-announcement-height, 0px));
+  height: calc(var(--nav-bar-height) + var(--nav-strip-height));
   background: var(--deep-navy);
   border-bottom: 1px solid rgba(201, 169, 97, 0.28);
   transition: height 0.3s ease;
 }
 
 #main-nav.scrolled {
-  --nav-bar-height: 64px;
-  --nav-mark-height: 30px;
+  --nav-bar-height: calc(var(--nav-expanded-height) * 0.7);
+  --nav-strip-height: calc(var(--nav-announcement-height) * 0.7);
+  --nav-mark-height: calc(var(--nav-full-mark) * 0.75);
   --nav-wordmark-scale: 0.84;
 }
 
-.nav-announcement {
+/* Reserve and label the strip before the shared navigation script runs. */
+.nav-announcement,
+#main-nav:not(:has(.nav-announcement))::before {
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 0.65em;
-  height: var(--nav-announcement-height);
-  padding-inline: var(--pad-x);
+  justify-content: space-between;
+  gap: 24px;
+  height: var(--nav-strip-height);
+  padding-inline: var(--nav-pad-x);
   background: #050f22;
   color: var(--cream);
   font-size: 0.75rem;
   line-height: 1.2;
+  transition: height 0.3s ease;
 }
 
-.nav-announcement span {
+#main-nav:not(:has(.nav-announcement))::before { content: "KING'S COLLEGE LONDON"; }
+
+.nav-announcement-brand,
+#main-nav:not(:has(.nav-announcement))::before {
+  color: var(--gold);
+  font-size: clamp(9px, 7px + 0.2vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.nav-announcement-note {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  min-width: 0;
+}
+
+.nav-announcement-note span {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -450,21 +479,20 @@ section { padding-block: var(--section-gap); }
 }
 
 .nav-container {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  max-width: var(--container-max);
   height: var(--nav-bar-height);
-  margin-inline: auto;
-  padding-inline: var(--pad-x);
+  padding-inline: var(--nav-pad-x);
   transition: height 0.3s ease;
 }
 
 .nav-logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-inline-end: auto;
-  flex-shrink: 0;
+  justify-self: start;
+  gap: clamp(10px, 0.8vw, 20px);
   color: var(--gold);
 }
 
@@ -480,7 +508,7 @@ section { padding-block: var(--section-gap); }
 .nav-logo-text {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(17px, 1.4vw, 22px);
+  font-size: clamp(17px, 13px + 0.58vw, 28px);
   line-height: 1;
   white-space: nowrap;
   transform: scale(var(--nav-wordmark-scale));
@@ -489,17 +517,40 @@ section { padding-block: var(--section-gap); }
 }
 
 .nav-links {
+  grid-column: 2;
   display: flex;
   align-items: center;
-  gap: clamp(9px, 1.3vw, 24px);
+  gap: clamp(16px, 7px + 1.7vw, 50px);
 }
 
-.nav-links li a {
+.nav-actions,
+.nav-container > .nav-toggle {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-action-gap);
+}
+
+/* The HTML keeps its plain list and footer-menu fallback without JavaScript. */
+.nav-links li:has(> .nav-cta) {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--nav-pad-x) + var(--nav-control-size) + var(--nav-action-gap));
+  display: flex;
+  align-items: center;
+}
+
+.nav-links a,
+#main-nav .nav-cta {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 44px;
-  font-size: clamp(0.75rem, 1vw, 1rem);
+  min-height: var(--nav-control-size);
+  font-size: var(--nav-link-size);
   font-weight: 500;
   line-height: 1.2;
   color: var(--cream);
@@ -521,8 +572,8 @@ section { padding-block: var(--section-gap); }
 .nav-links a:is(:hover, .active):not(.nav-cta) { color: var(--gold); }
 .nav-links a:is(:hover, :focus-visible, .active):not(.nav-cta)::after { transform: scaleX(1); }
 
-.nav-links a.nav-cta {
-  padding-inline: clamp(14px, 1.3vw, 22px);
+#main-nav .nav-cta {
+  padding-inline: clamp(14px, 5px + 1vw, 31px);
   border-radius: 999px;
   background: var(--gold);
   color: var(--deep-navy);
@@ -530,9 +581,9 @@ section { padding-block: var(--section-gap); }
   transition: background-color 0.22s ease;
 }
 
-.nav-links a.nav-cta:hover { background: var(--gold-light); }
-.nav-links a.nav-cta:focus-visible { outline-color: var(--cream); }
-.nav-links a.nav-cta.active { box-shadow: 0 0 0 1px var(--deep-navy), 0 0 0 2px var(--gold); }
+#main-nav .nav-cta:hover { background: var(--gold-light); }
+#main-nav .nav-cta:focus-visible { outline-color: var(--cream); }
+#main-nav .nav-cta.active { box-shadow: 0 0 0 1px var(--deep-navy), 0 0 0 2px var(--gold); }
 
 .nav-icon-button {
   display: grid;
@@ -553,7 +604,8 @@ section { padding-block: var(--section-gap); }
   color: var(--gold-light);
 }
 
-.nav-toggle { margin-inline-start: clamp(10px, 1.45vw, 24px); }
+.nav-toggle { width: var(--nav-control-size); height: var(--nav-control-size); }
+.nav-toggle svg { width: clamp(26px, 18px + 0.65vw, 34px); height: auto; }
 
 .nav-locked {
   overflow: hidden;
@@ -671,15 +723,28 @@ dialog.nav-drawer.is-visible { opacity: 1; }
   font: 400 0.8rem/1.45 var(--font-body);
 }
 
-@media (max-width: 767.98px) {
-  :root { --nav-expanded-height: 64px; }
+/* WebKit needs 941px to clear both sides of the centred links by 24px. */
+@media (width < 941px) {
+  .nav-links > li:not(:has(> .nav-cta)) { display: none; }
+}
 
-  #main-nav, #main-nav.scrolled {
-    --nav-mark-height: 32px;
-    --nav-wordmark-scale: 1;
+@media (max-width: 767.98px) {
+  :root {
+    --nav-expanded-height: 64px;
+    --nav-announcement-height: 0px;
   }
 
-  .nav-links li:not(:last-child) { display: none; }
+  #main-nav, #main-nav.scrolled {
+    --nav-bar-height: var(--nav-expanded-height);
+    --nav-mark-height: 32px;
+    --nav-wordmark-scale: 1;
+    --nav-link-size: 0.75rem;
+    --nav-control-size: 44px;
+    --nav-action-gap: clamp(10px, 1.45vw, 24px);
+  }
+
+  .nav-announcement, #main-nav:not(:has(.nav-announcement))::before { display: none; }
+  #main-nav .nav-cta { padding-inline: 14px; }
   .nav-drawer-panel { --nav-pattern-width: 38px; width: 100%; border-inline-start: none; }
 }
 
@@ -687,6 +752,15 @@ dialog.nav-drawer.is-visible { opacity: 1; }
    the extra controls in their respective layouts on the same reveal cue. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes nav-extra-in { to { opacity: 1; } }
+
+  .intro-run:not(.hero-in) .nav-announcement,
+  .intro-run:not(.hero-in) #main-nav:not(:has(.nav-announcement))::before,
+  .intro-run:not(.hero-in) .nav-actions > .nav-cta { opacity: 0; }
+
+  .intro-run:not(.hero-in) .nav-revealing .nav-announcement,
+  .intro-run:not(.hero-in) .nav-revealing .nav-actions > .nav-cta {
+    animation: nav-extra-in 0.7s ease 0.1s both;
+  }
 
   @media (min-width: 961px) {
     .intro-run:not(.hero-in) .nav-toggle { opacity: 0; }

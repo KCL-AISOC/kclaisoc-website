@@ -157,18 +157,24 @@ window.aisocFrame = (function () {
     var nav = document.getElementById('main-nav');
     if (!nav) return;
 
+    var strip = document.createElement('div');
+    var brand = document.createElement('span');
+    strip.className = 'nav-announcement';
+    brand.className = 'nav-announcement-brand';
+    brand.textContent = "KING'S COLLEGE LONDON";
+    strip.append(brand);
     if (announcement) {
-      var strip = document.createElement('div');
+      var note = document.createElement('div');
       var text = document.createElement('span');
       var link = document.createElement('a');
-      strip.className = 'nav-announcement';
+      note.className = 'nav-announcement-note';
       text.textContent = announcement.text;
       link.href = announcement.href;
       link.textContent = announcement.label;
-      strip.append(text, link);
-      nav.prepend(strip);
-      docEl.style.setProperty('--nav-announcement-height', '28px');
+      note.append(text, link);
+      strip.append(note);
     }
+    nav.prepend(strip);
 
     function updateNav() {
       nav.classList.toggle('scrolled', !docEl.classList.contains('intro-armed') && window.scrollY > 80);
@@ -214,6 +220,15 @@ window.aisocFrame = (function () {
     }
 
     var fallback = document.getElementById('nav-toggle');
+    var join = nav.querySelector('.nav-cta');
+    if (fallback && join) {
+      var joinItem = join.parentElement;
+      var actions = document.createElement('div');
+      actions.className = 'nav-actions';
+      fallback.replaceWith(actions);
+      actions.append(join, fallback);
+      joinItem.remove();
+    }
     var drawer = document.createElement('dialog');
     if (!fallback || typeof drawer.showModal !== 'function') return;
 
@@ -1035,7 +1050,7 @@ window.aisocFrame = (function () {
       '.ia-stat-block, .ia-chart-wrap, .ia-compare-chart, .ia-why-card, .sw-callout, ' +
       '.co-callout, .cv-formula-box, [style*="background: var(--navy)"]'],
     ['data-cursor-class', 'gold',
-      '.btn-primary, .editorial-button, .nav-links .nav-cta, ' +
+      '.btn-primary, .editorial-button, #main-nav .nav-cta, ' +
       '.page-about [aria-labelledby="who-we-are-heading"], .partner-kpi-source'],
     ['data-cursor-padding', '7', '.nav-logo, .footer-logo-link'],
     ['data-cursor-cover', '', '.social-icon, button[type="submit"], input[type="submit"]']
