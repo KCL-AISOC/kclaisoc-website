@@ -354,7 +354,6 @@
 
     var motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
-    var scheduler = window.aisocFrame;
     var lionData = null;
     var svg = null;
     var shapes = [];      /* { node, cx, cy, reach, shown } */
@@ -366,6 +365,7 @@
     var built = { w: 0, h: 0, zones: [] };
     var pointer = null;
     var inputListeners;
+    var scheduler;
     var fallbackFrame = 0;
     var cooling = 0;
     var fillAll = false;
@@ -531,9 +531,11 @@
     }
 
     function queueCheck() {
-      if (!inputListeners) return;
+      if (!inputListeners || fallbackFrame) return;
+      /* The shared scheduler can load after this field is initialised. */
+      if (!scheduler) scheduler = window.aisocFrame;
       if (scheduler) scheduler.request(check);
-      else if (!fallbackFrame) fallbackFrame = requestAnimationFrame(check);
+      else fallbackFrame = requestAnimationFrame(check);
     }
 
     /* Check after input, scrolling or a glow timeout. A resting pointer
