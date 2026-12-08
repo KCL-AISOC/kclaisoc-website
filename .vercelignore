@@ -3,3 +3,12 @@
 design-src/
 # Design preview pages, not part of the site.
 lion-preview.html
+# Private files: the sponsorship proposals and raw logo files, the form
+# backend (Apps Script) and its setup notes, old committee photos the site
+# no longer shows, and notes.
+Resources/
+apps-script/
+hero-ticker-snippet.md
+assets/committee/
+.DS_Store
+*.md
