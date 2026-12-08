@@ -696,16 +696,20 @@
 
     /* Stop observers while the document is cached and reconnect on return. */
     var resizeTimer = 0;
+    function updateLayout() {
+      if (!ready) return;
+      var zones = avoidZones();
+      if (container.clientWidth !== built.w || container.clientHeight !== built.h || zonesChanged(zones)) {
+        build(zones);
+        queueCheck();
+      }
+    }
+
     var resize = 'ResizeObserver' in window && new ResizeObserver(function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        if (!ready) return;
-        var zones = avoidZones();
-        if (container.clientWidth !== built.w || container.clientHeight !== built.h || zonesChanged(zones)) {
-          build(zones);
-          queueCheck();
-        }
-      }, 150);
+      /* The static artwork is already visible. Correct font reflow before paint. */
+      if (motion && motion.matches) updateLayout();
+      else resizeTimer = setTimeout(updateLayout, 150);
     });
     var intersection = 'IntersectionObserver' in window && new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
