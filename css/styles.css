@@ -14,6 +14,7 @@
   --deep-navy:  #071630;
   --gold:       #C9A961;
   --gold-light: #E5D5A8;
+  --gold-text:  #80611D;   /* gold for text on light backgrounds (5.1:1 on cream, 5.8:1 on white) */
   --cream:      #F8F5EE;
   --grey:       #5A6B7D;
   --white:      #FFFFFF;
@@ -196,8 +197,17 @@ p { max-width: 68ch; }
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-text);
   margin-bottom: 1.4rem;
+}
+
+/* Gold labels on navy (sections marked data-cursor-theme="dark", the
+   footer and page CTA bands) stay bright gold; --gold-text is only
+   for light backgrounds. */
+[data-cursor-theme="dark"] :is(.eyebrow, .timeline-date, .event-card-tag, .pricing-tier, .calendar-term-period),
+footer :is(.eyebrow, .event-card-tag),
+.page-cta .eyebrow {
+  color: var(--gold);
 }
 
 .section-number {
@@ -1532,7 +1542,7 @@ footer {
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-text);
   border: 1px solid rgba(201, 169, 97, 0.4);
   padding: 0.3rem 0.7rem;
   display: inline-block;
@@ -1800,7 +1810,7 @@ footer {
 .timeline-date {
   font-family: var(--font-serif);
   font-size: 0.85rem;
-  color: var(--gold);
+  color: var(--gold-text);
   letter-spacing: 0.06em;
   padding-top: 0.2rem;
 }
@@ -2332,7 +2342,7 @@ footer {
 }
 
 .resource-type--pdf,
-.resource-type--guide   { background: rgba(201, 169, 97, 0.1);  color: #9A7A30; border: 1px solid rgba(201, 169, 97, 0.3); }
+.resource-type--guide   { background: rgba(201, 169, 97, 0.1);  color: var(--gold-text); border: 1px solid rgba(201, 169, 97, 0.3); }
 .resource-type--link    { background: rgba(10, 31, 68, 0.06);   color: var(--navy); border: 1px solid rgba(10, 31, 68, 0.15); }
 .resource-type--template { background: rgba(90, 107, 125, 0.08); color: var(--text-secondary); border: 1px solid rgba(90, 107, 125, 0.2); }
 
@@ -2488,7 +2498,7 @@ footer {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-text);
   margin-bottom: 0.75rem;
 }
 
@@ -2555,7 +2565,7 @@ footer {
   font-weight: 600;
 }
 .pricing-card--premium .pricing-period {
-  color: rgba(248, 245, 238, 0.45);
+  color: rgba(248, 245, 238, 0.75);
 }
 .pricing-card--premium .btn-outline {
   color: var(--gold);
@@ -3203,7 +3213,7 @@ textarea {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-text);
   margin-bottom: 0.35rem;
 }
 
@@ -3304,6 +3314,12 @@ textarea {
 .cv-y { color: var(--gold-light); border-color: var(--gold-light); }
 .cv-z { color: rgba(201, 169, 97, 0.65); border-color: rgba(201, 169, 97, 0.65); }
 
+/* The large X, Y and Z markers sit on white: three gold shades, each at
+   least 3:1 (X 5.8:1, Z 4.5:1, Y 3.6:1), Y still the lightest. */
+.cv-xyz-marker.cv-x { color: var(--gold-text); }
+.cv-xyz-marker.cv-y { color: #A4823A; }
+.cv-xyz-marker.cv-z { color: #94722A; }
+
 /* XYZ definition grid */
 .cv-xyz-grid {
   display: grid;
@@ -3384,7 +3400,7 @@ textarea {
   margin-bottom: 0.65rem;
 }
 
-.cv-example--after .cv-example-label { color: var(--gold); }
+.cv-example--after .cv-example-label { color: var(--gold-text); }
 
 .cv-example--before {
   background: rgba(10, 31, 68, 0.04);
