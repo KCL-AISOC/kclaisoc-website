@@ -137,7 +137,10 @@
        .intro-armed, so it never shows without JavaScript. -->
   <div class="intro" aria-hidden="true">
     <div class="intro-cover"></div>
-    <img class="intro-lion" src="assets/images/logo10.png" fetchpriority="high" alt="">
+    <picture class="lion-mark">
+      <source type="image/webp" srcset="assets/images/lion-mark-320.webp 1x, assets/images/lion-mark-480.webp 2x">
+      <img class="intro-lion" src="assets/images/lion-mark-320.png" srcset="assets/images/lion-mark-480.png 2x" width="384" height="480" fetchpriority="high" alt="">
+    </picture>
   </div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
@@ -149,7 +152,10 @@
   <nav id="main-nav" aria-label="Main navigation">
     <div class="nav-container">
       <a href="index.html" class="nav-logo" aria-label="KCL AISOC, Home">
-        <img src="assets/images/logo10.png" width="1080" height="1350" alt="" class="nav-logo-mark" onerror="this.style.display='none'">
+        <picture class="lion-mark">
+          <source type="image/webp" srcset="assets/images/lion-mark-160.webp 1x, assets/images/lion-mark-320.webp 2x">
+          <img src="assets/images/lion-mark-160.png" srcset="assets/images/lion-mark-320.png 2x" width="128" height="160" alt="" class="nav-logo-mark" onerror="this.style.display='none'">
+        </picture>
         <span class="nav-logo-text">KCL AISOC</span>
       </a>
       <ul class="nav-links" id="nav-links" role="list">
@@ -212,7 +218,10 @@
             <video id="capital-film" muted playsinline preload="none" poster="assets/images/capital-poster.jpg" aria-hidden="true">
               <source src="assets/images/vid1-scrub.mp4" type="video/mp4">
             </video>
-            <img class="film-mark" src="assets/images/logo10.png" alt="" aria-hidden="true">
+            <picture class="lion-mark">
+              <source type="image/webp" srcset="assets/images/lion-mark-320.webp 1x, assets/images/lion-mark-480.webp 2x">
+              <img class="film-mark" src="assets/images/lion-mark-320.png" srcset="assets/images/lion-mark-480.png 2x" width="384" height="480" alt="" aria-hidden="true">
+            </picture>
           </div>
           <figcaption>
             <button type="button" class="film-toggle" aria-controls="capital-film" data-cursor-cover hidden>
@@ -587,8 +596,10 @@
         <address class="footer-address">King's College London<br>Strand, London WC2R 2LS</address>
         <div class="footer-brand">
           <a href="index.html" class="footer-logo-link" aria-label="KCL AISOC, Home">
-            <img src="assets/images/logo10.png" width="1080" height="1350" alt="" class="footer-logo-mark"
-                 onerror="this.style.display='none'">
+            <picture class="lion-mark">
+              <source type="image/webp" srcset="assets/images/lion-mark-160.webp 1x, assets/images/lion-mark-320.webp 2x">
+              <img src="assets/images/lion-mark-160.png" srcset="assets/images/lion-mark-320.png 2x" width="128" height="160" alt="" class="footer-logo-mark" onerror="this.style.display='none'">
+            </picture>
             <span class="footer-logo">KCL AISOC</span>
           </a>
           <div class="footer-founded">Founded April 2026 &middot; London</div>

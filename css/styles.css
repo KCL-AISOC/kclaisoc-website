@@ -118,6 +118,10 @@ body::after {
 }
 
 img, video { display: block; max-width: 100%; }
+/* The lion mark's picture wrapper adds no box, and its source is not a
+   layout item, so the img lays out exactly as it did before. */
+.lion-mark { display: contents; }
+.lion-mark > source { display: none; }
 ul, ol { list-style: none; }
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; }
@@ -2577,7 +2581,8 @@ footer {
   left: 0;
   right: 0;
   bottom: 0;
-  background: url('../assets/images/logo10.png') center / cover no-repeat;
+  background: url('../assets/images/lion-mark-480.png') center / cover no-repeat;
+  background: image-set(url('../assets/images/lion-mark-480.webp') type('image/webp'), url('../assets/images/lion-mark-480.png') type('image/png')) center / cover no-repeat;
   filter: brightness(0);
   opacity: 0.25;
   pointer-events: none;
