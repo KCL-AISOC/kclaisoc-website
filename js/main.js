@@ -281,41 +281,87 @@ window.aisocFrame = (function () {
     var closeButton = drawer.querySelector('.nav-close');
     var links = Array.from(list.querySelectorAll('a'));
     var last = links[links.length - 1] || closeButton;
+    var panel = drawer.querySelector('.nav-drawer-panel');
+    var drawerMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var openFrame = 0;
+    var closeTimer = 0;
+    var restoreDrawerFocus = false;
 
     function openMenu() {
+      if (drawer.open) return;
       docEl.classList.add('nav-locked');
+      var instant = drawerMotion.matches;
+      if (instant) drawer.classList.add('is-visible', 'is-open');
       drawer.showModal();
       toggle.setAttribute('aria-expanded', 'true');
       if (window.aisocCursor) window.aisocCursor.setLayer(drawer);
+      if (instant) return;
+
+      /* Paint the modal with the panel off screen before starting the slide. */
+      openFrame = requestAnimationFrame(function () {
+        drawer.classList.add('is-visible');
+        openFrame = requestAnimationFrame(function () {
+          openFrame = 0;
+          drawer.classList.add('is-open');
+        });
+      });
     }
 
-    function closeMenu(restoreFocus) {
-      if (!drawer.open) return;
+    function finishClose() {
+      clearTimeout(closeTimer);
+      closeTimer = 0;
+      cancelAnimationFrame(openFrame);
+      openFrame = 0;
+      drawer.classList.remove('is-visible', 'is-open', 'is-closing');
       drawer.close();
       docEl.classList.remove('nav-locked');
       toggle.setAttribute('aria-expanded', 'false');
       if (window.aisocCursor) window.aisocCursor.setLayer(document.body);
-      if (restoreFocus) toggle.focus({ preventScroll: true });
+      if (restoreDrawerFocus) toggle.focus({ preventScroll: true });
     }
 
+    function closeMenu(restoreFocus, immediate) {
+      if (!drawer.open || (closeTimer && !immediate)) return;
+      restoreDrawerFocus = restoreFocus;
+      if (immediate || drawerMotion.matches || !drawer.classList.contains('is-open')) {
+        finishClose();
+        return;
+      }
+
+      drawer.classList.remove('is-open');
+      drawer.classList.add('is-closing');
+      closeTimer = setTimeout(finishClose, 350);
+    }
+
+    panel.addEventListener('transitionend', function (event) {
+      if (closeTimer && event.target === panel && event.propertyName === 'transform') finishClose();
+    });
+    if (drawerMotion.addEventListener) drawerMotion.addEventListener('change', function () {
+      if (closeTimer && drawerMotion.matches) finishClose();
+    });
     toggle.addEventListener('click', openMenu);
     closeButton.addEventListener('click', function () { closeMenu(true); });
     drawer.addEventListener('cancel', function (event) {
       event.preventDefault();
-      closeMenu(true);
+      closeMenu(true, !event.cancelable);
     });
     drawer.addEventListener('click', function (event) {
       if (event.target === drawer) closeMenu(true);
       else if (event.target.closest('a') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeMenu(false);
     });
     drawer.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu(true);
+        return;
+      }
       if (event.key !== 'Tab') return;
       var edge = event.shiftKey ? closeButton : last;
       if (document.activeElement !== edge) return;
       event.preventDefault();
       (event.shiftKey ? last : closeButton).focus();
     });
-    window.addEventListener('pagehide', function () { closeMenu(false); });
+    window.addEventListener('pagehide', function () { closeMenu(false, true); });
   }
 
   /* ------------------------------------------------------------------
