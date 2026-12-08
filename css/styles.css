@@ -4646,3 +4646,20 @@ textarea {
   z-index: 0;
   pointer-events: none;
 }
+
+/* Audit fix 5: phones only. Capitals labels at least 11px, other reading text at least 12px. */
+@media (max-width: 767.98px) {
+  .aq-doc-label,
+  .aq-answer-label,
+  .cv-example-label,
+  .cl-anno-title,
+  .event-card .btn,
+  .pricing-tier,
+  .calendar-term-period { font-size: 11px; }
+
+  /* These three are set inline in partners.html and join.html */
+  .partner-kpi-box > p:first-child,
+  .partner-kpi-source p,
+  [aria-label="Follow on Instagram"] .container > div > p:first-child { font-size: 11px !important; }
+  .partner-kpi-box div > div > p:last-child { font-size: 12px !important; }
+}

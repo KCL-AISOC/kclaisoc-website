@@ -419,6 +419,16 @@
       padding: 3rem 0 1rem;
       text-align: center;
     }
+
+    /* Audit fix 5: phones only. Capitals labels at least 11px, other reading text at least 12px. */
+    @media (max-width: 767.98px) {
+      .otj-filter-label,
+      .otj-tag,
+      .otj-list-head,
+      .otj-visit { font-size: 11px; }
+      .otj-filter,
+      .otj-count { font-size: 12px; }
+    }
   </style>
   <link rel="stylesheet" href="css/editorial.css">
 </head>

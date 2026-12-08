@@ -103,6 +103,11 @@
     .priv-section a:hover {
       color: #6b5418;
     }
+
+    /* Audit fix 5: phones only. Capitals labels at least 11px, other reading text at least 12px. */
+    @media (max-width: 767.98px) {
+      .priv-num { font-size: 11px; }
+    }
   </style>
   <link rel="stylesheet" href="css/editorial.css">
 </head>

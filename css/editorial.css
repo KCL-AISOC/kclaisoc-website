@@ -666,3 +666,14 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
 @media (min-width:1280px) {
  .sw-firm-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); }
 }
+
+/* Audit fix 5: phones only. Capitals labels at least 11px, other reading text at least 12px. */
+@media (max-width:767.98px) {
+ .page-header .eyebrow { font-size:12px; }
+ /* Already 12px above 640px: only lift the smaller phone size */
+ @media (max-width:640px) { .opening-meta { font-size:11px; text-wrap:balance; } }
+ .society-stats .stat-label { font-size:12px; }
+ .committee-card .committee-role { font-size:12px; }
+ .resource-type { font-size:11px; }
+ .event-status { font-size:12px; }
+}

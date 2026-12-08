@@ -450,6 +450,13 @@
         transition: none !important;
       }
     }
+
+    /* Audit fix 5: phones only. Capitals labels at least 11px, other reading text at least 12px. */
+    @media (max-width: 767.98px) {
+      .co-channel-letter,
+      .co-sample-label,
+      .co-channel-note { font-size: 11px; }
+    }
   </style>
   <link rel="stylesheet" href="css/editorial.css">
 </head>

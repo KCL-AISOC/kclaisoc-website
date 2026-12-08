@@ -456,6 +456,19 @@
         font-size: 0.48rem;
       }
     }
+
+    /* Audit fix 5: phones only. Capitals labels at least 11px, other reading text at least 12px. */
+    @media (max-width: 767.98px) {
+      .ia-compare-chart-title,
+      .ia-legend-item,
+      .ia-references-heading { font-size: 11px; }
+      .ia-compare-group-label { font-size: 12px; }
+      /* Bars are set in px up to 180px tall: give every group the full 180px
+         so the bars share one baseline and the labels sit below them */
+      .ia-compare-bars { height: auto; align-items: flex-start; }
+      .ia-compare-group { height: auto; }
+      .ia-compare-group-bars { flex: none; height: 180px; }
+    }
   </style>
   <link rel="stylesheet" href="css/editorial.css">
 </head>
