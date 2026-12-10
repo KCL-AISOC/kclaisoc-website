@@ -18,7 +18,7 @@
    The code reads the number, rounds it DOWN to the nearest 5, and shows "N+"
    (so 61 and 63 show "60+", 66 shows "65+"). It also still works if you point
    it at a full sheet (it counts rows minus the header). If the fetch fails,
-   "60+" is shown as a fallback.
+   "130+" is shown as a fallback.
    -------------------------------------------------------------------------- */
 
 var MEMBERS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7vrVQ1DIpFtBXDiYbL07P01n8BnrSaLp2khQplePJfkq_Y4Odw-AX7FDN45IkzTu-O_tmjg0c4h6X/pub?gid=1163297358&single=true&output=csv';
@@ -26,7 +26,7 @@ var MEMBERS_SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS7vrVQ
 (function () {
   'use strict';
 
-  var FALLBACK_COUNT = '60+';
+  var FALLBACK_COUNT = '130+';
 
   function updateMemberCount(count) {
     var el = document.getElementById('member-count');
