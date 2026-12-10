@@ -138,11 +138,16 @@
 
   function renderArchive() {
     chips.forEach(chip => chip.setAttribute('aria-pressed', selected.has(chip.dataset.insightsClass)));
-    const filtered = entries.filter(article => !selected.size || selected.has(article.assetClass));
+    // With no filter, the Highlights above already show three pieces, so the
+    // grid leaves them out. Any filter shows every match, highlights included.
+    const filtered = selected.size
+      ? entries.filter(article => selected.has(article.assetClass))
+      : entries.filter(article => !highlights.includes(article));
     if (sort.value === 'oldest') filtered.reverse();
     archive.innerHTML = renderCards(filtered);
     const count = filtered.length;
-    status.textContent = count ? `Showing ${count} ${count === 1 ? 'insight' : 'insights'}` : 'No insights match these filters.';
+    if (count) status.textContent = `Showing ${count} ${count === 1 ? 'insight' : 'insights'}`;
+    else status.textContent = selected.size ? 'No insights match these filters.' : '';
   }
 
   function readLocation() {

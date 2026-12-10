@@ -1092,22 +1092,6 @@ footer {
   padding-top: var(--nav-height);
 }
 
-/* HERO BACKGROUND: gradient fallback; swap in a real image via hero-bg.png */
-.hero-bg {
-  position: absolute;
-  top: -80px;
-  left: 0;
-  right: 0;
-  bottom: -80px;
-  background-color: var(--deep-navy);
-  background-image:
-    linear-gradient(160deg, rgba(13, 38, 83, 0.92) 0%, rgba(7, 22, 48, 0.97) 50%, rgba(4, 13, 30, 0.98) 100%),
-    url('assets/images/hero-bg.png');
-  background-size: cover;
-  background-position: center top;
-  z-index: 0;
-}
-
 /* Lion watermark — large, centred behind the text.
    Centring via GSAP (xPercent/yPercent) to avoid transform conflict with scale. */
 .hero-lion {
