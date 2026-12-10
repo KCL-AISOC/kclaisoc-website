@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The page you're looking for has moved or doesn't exist.">
+  <meta name="robots" content="noindex">
+  <title>Page not found | KCL AISOC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Spectral:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0A1F44">
+  <!-- Arm the scroll reveal and hero entrance start states the instant JS runs,
+       so content is hidden only while JavaScript is present to bring it back.
+       The hero entrance is decoupled from the deferred GSAP bundle: it plays as
+       soon as the Fraunces display font is ready (so the large headline never
+       reflows when the font swaps in), capped so it never waits, and a load
+       failsafe guarantees nothing can stay hidden if scripts fail. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('reveals-on');
+      d.classList.add('hero-armed');
+
+      var played = false;
+      function playHero() { if (!played) { played = true; d.classList.add('hero-in'); } }
+
+      if (document.fonts && document.fonts.ready) {
+        try { document.fonts.load('600 1em "Fraunces"'); } catch (e) {}
+        document.fonts.ready.then(playHero);
+        setTimeout(playHero, 700);
+      } else {
+        setTimeout(playHero, 60);
+      }
+
+      window.addEventListener('load', function () {
+        playHero();
+        setTimeout(function () {
+          if (!d.classList.contains('reveals-done')) d.classList.remove('reveals-on');
+        }, 600);
+      });
+    })();
+  </script>
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="/css/icons.css">
+  <link rel="stylesheet" href="/css/editorial.css">
+  <link rel="stylesheet" href="/css/shape-styles.css">
+</head>
+<body class="page-404">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Scroll progress bar -->
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+  <!-- ============================================================
+       TOP NAVIGATION
+       ============================================================ -->
+  <nav id="main-nav" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="/index.html" class="nav-logo" aria-label="KCL AISOC, Home">
+        <picture class="lion-mark">
+          <source type="image/webp" srcset="/assets/images/lion-mark-160.webp 1x, /assets/images/lion-mark-320.webp 2x">
+          <img src="/assets/images/lion-mark-160.png" srcset="/assets/images/lion-mark-320.png 2x" width="128" height="160" alt="" class="nav-logo-mark" onerror="this.style.display='none'">
+        </picture>
+        <span class="nav-logo-text">KCL AISOC</span>
+      </a>
+      <ul class="nav-links" id="nav-links" role="list">
+        <li><a href="/index.html">Home</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/committee.html">Committee</a></li>
+        <li><a href="/events.html">Events</a></li>
+        <li><a href="/insights.html">Insights</a></li>
+        <li><a href="/resources.html">Resources</a></li>
+        <li><a href="/partners.html">Partners</a></li>
+        <li><a href="/join.html" class="nav-cta btn-magnetic">Join</a></li>
+      </ul>
+      <a class="nav-toggle nav-icon-button" id="nav-toggle" href="#footer-navigation" aria-label="Menu">
+        <svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true" focusable="false">
+          <use href="/assets/icons/aisoc-icons.svg#icon-menu"></use>
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <main id="main-content">
+
+    <!-- ============================================================
+         PAGE HEADER
+         ============================================================ -->
+    <header class="page-header" aria-label="Page header">
+      <!-- Shape background, preset 'about' in js/shape-field.js. -->
+      <div class="page-field" data-shape-field="about" aria-hidden="true"></div>
+      <div class="page-header-inner">
+        <div class="page-header-text">
+          <h1 data-shape-avoid>Page not found</h1>
+          <p data-shape-avoid>The page you're looking for has moved or doesn't exist.</p>
+          <div data-shape-avoid style="margin-top: 2rem;">
+            <a href="/index.html" class="btn btn-primary">Back to the homepage</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer>
+    <div class="footer-cta">
+      <h2 class="footer-cta-heading">
+        <a href="/join.html" class="footer-cta-link" data-cursor-class="gold">
+          Join the
+          <span class="footer-cta-end">
+            Society
+            <span class="footer-cta-arrow" aria-hidden="true" data-cursor-target data-cursor-cover data-cursor-padding="3">
+              <svg viewBox="0 0 48 48" width="40" height="40" focusable="false">
+                <use href="/assets/icons/aisoc-icons.svg#icon-arrow"></use>
+              </svg>
+            </span>
+          </span>
+        </a>
+      </h2>
+    </div>
+
+    <div class="footer-main">
+      <nav class="footer-nav" id="footer-navigation" aria-label="Footer navigation" tabindex="-1">
+        <h2>Navigate</h2>
+        <ul role="list">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/committee.html">Committee</a></li>
+          <li><a href="/events.html">Events</a></li>
+          <li><a href="/insights.html">Insights</a></li>
+          <li><a href="/resources.html">Resources</a></li>
+          <li><a href="/partners.html">Partners</a></li>
+          <li><a href="/join.html">Join</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-social">
+        <h2>Follow us</h2>
+        <div class="footer-social-links">
+          <a href="https://www.instagram.com/kclaisoc"
+             class="social-icon"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="KCL AISOC on Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/company/kclaisoc/" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="KCL AISOC on LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/>
+              <rect x="2" y="9" width="4" height="12"/>
+              <circle cx="4" cy="4" r="2"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-find">
+        <h2>Find us</h2>
+        <address class="footer-address">King's College London<br>Strand, London WC2R 2LS</address>
+        <div class="footer-brand">
+          <a href="/index.html" class="footer-logo-link" aria-label="KCL AISOC, Home">
+            <picture class="lion-mark">
+              <source type="image/webp" srcset="/assets/images/lion-mark-160.webp 1x, /assets/images/lion-mark-320.webp 2x">
+              <img src="/assets/images/lion-mark-160.png" srcset="/assets/images/lion-mark-320.png 2x" width="128" height="160" alt="" class="footer-logo-mark" onerror="this.style.display='none'">
+            </picture>
+            <span class="footer-logo">KCL AISOC</span>
+          </a>
+          <div class="footer-founded">Founded April 2026 &middot; London</div>
+        </div>
+        <!-- Partner logos
+        <div class="footer-partner-logos"></div>
+        -->
+      </div>
+    </div>
+
+    <div class="footer-strip">
+      <span>&copy; 2026 KCL Alternative Investment Society. King's College London.</span>
+      <a href="/privacy.html" class="footer-privacy-link">Privacy Policy</a>
+      <span class="footer-strip-right">Private Equity &middot; Hedge Funds &middot; Real Assets &middot; Venture Capital</span>
+    </div>
+  </footer>
+
+  <script src="/js/icons.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha512-onMTRKJBKz8M1TnqqDuGBlowlH0ohFzMXYRNebz+yOcc5TQr/zAKsthzhuv0hiyUKEiQEQXEynnXCvNTOk50dg==" crossorigin="anonymous" defer></script>
+  <script src="/js/shape-field.js" defer></script>
+  <script src="/js/main.js" defer></script>
+  <script src="/js/editorial.js" defer></script>
+</body>
+</html>
