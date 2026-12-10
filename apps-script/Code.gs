@@ -30,7 +30,8 @@ var HEADERS = [
   'Are you interested in joining the committee?',
   'Area of interest within alternatives',
   'How did you hear about us?',
-  'Please share your LinkedIn profile URL'
+  'Please share your LinkedIn profile URL',
+  'Demographic consent'
 ];
 
 // Prevent spreadsheet formula/CSV injection: prefix risky leading chars so the
@@ -64,6 +65,12 @@ function doPost(e) {
     // "Area of interest" is a group of checkboxes named interest[].
     var interests = all['interest[]'] ? all['interest[]'].join(', ') : '';
 
+    // Gender and ethnicity are only stored with the consent tick. The form
+    // already blanks them without it; this is a second check on the server.
+    var consent = p.demographic_consent === 'yes' ? 'yes' : 'no';
+    var gender = consent === 'yes' ? p.gender : '';
+    var ethnicity = consent === 'yes' ? p.ethnicity : '';
+
     // Order MUST match the sheet's columns (see note at top).
     var ROW = [
       new Date(),                         // Timestamp
@@ -77,12 +84,13 @@ function doPost(e) {
       safe(p.degree_name),                // Degree Name
       safe(p.year_of_graduation),         // Year of graduation
       safe(p.international_student),      // Are you an International Student?
-      safe(p.gender),                     // Gender
-      safe(p.ethnicity),                  // How do you identify your ethnicity?
+      safe(gender),                       // Gender
+      safe(ethnicity),                    // How do you identify your ethnicity?
       safe(p.join_committee),             // Are you interested in joining the committee?
       safe(interests),                    // Area of interest within alternatives
       safe(p.heard_via),                  // How did you hear about us?
-      safe(p.linkedin_url)                // Please share your LinkedIn profile URL
+      safe(p.linkedin_url),               // Please share your LinkedIn profile URL
+      consent                             // Demographic consent (new last column)
     ];
 
     sheet.appendRow(ROW);

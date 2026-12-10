@@ -262,8 +262,8 @@
                 </div>
 
                 <div class="form-group form-group--full">
-                  <label for="join-gender" style="color: var(--text-secondary);">Gender <span aria-hidden="true">*</span></label>
-                  <select id="join-gender" name="gender" required
+                  <label for="join-gender" style="color: var(--text-secondary);">Gender <span>(optional)</span></label>
+                  <select id="join-gender" name="gender"
                           style="background: var(--cream); border-color: var(--border-light); color: var(--text-primary);">
                     <option value="" disabled selected>Select&hellip;</option>
                     <option value="Male">Male</option>
@@ -275,8 +275,8 @@
                 </div>
 
                 <div class="form-group form-group--full">
-                  <label for="join-ethnicity" style="color: var(--text-secondary);">How do you identify your ethnicity? <span aria-hidden="true">*</span></label>
-                  <select id="join-ethnicity" name="ethnicity" required
+                  <label for="join-ethnicity" style="color: var(--text-secondary);">How do you identify your ethnicity? <span>(optional)</span></label>
+                  <select id="join-ethnicity" name="ethnicity"
                           style="background: var(--cream); border-color: var(--border-light); color: var(--text-primary);">
                     <option value="" disabled selected>Select&hellip;</option>
                     <option value="Asian or Asian British">Asian or Asian British</option>
@@ -290,6 +290,13 @@
                     For details, see the
                     <a href="https://www.ethnicity-facts-figures.service.gov.uk/style-guide/ethnic-groups/" target="_blank" rel="noopener noreferrer" style="color: var(--navy); text-decoration: underline;">gov.uk ethnic groups guide</a>.
                   </p>
+                </div>
+
+                <div class="form-group form-group--full">
+                  <div class="multi-select-item" style="align-items: flex-start;">
+                    <input type="checkbox" id="join-demographic-consent" name="demographic_consent" value="yes" style="margin-top: 0.2rem;">
+                    <label for="join-demographic-consent" style="color: var(--text-secondary);">I agree to KCL AISOC using my gender and ethnicity answers, in anonymised form, for diversity reporting.</label>
+                  </div>
                 </div>
 
                 <div class="form-group form-group--full">
@@ -526,9 +533,19 @@
         try {
           // Apps Script doesn't send CORS headers, so we use no-cors: the row is
           // still appended, but the response is opaque. No thrown error = success.
+          // Gender and ethnicity are only sent with the consent tick.
+          var data = new FormData(form);
+          var consent = document.getElementById('join-demographic-consent');
+          if (consent && consent.checked) {
+            data.set('demographic_consent', 'yes');
+          } else {
+            data.set('gender', '');
+            data.set('ethnicity', '');
+            data.set('demographic_consent', 'no');
+          }
           await fetch(JOIN_ENDPOINT, {
             method: 'POST',
-            body: new FormData(form),
+            body: data,
             mode: 'no-cors'
           });
           form.style.display = 'none';
