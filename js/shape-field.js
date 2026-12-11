@@ -36,17 +36,15 @@
      revealRadius  px from a shape's centre that reveals it (60)
      drawTime      seconds each outline takes to draw in (1.6)
      stagger       seconds over which the outlines start (0.6)
-     autoFill      how many shapes fill by themselves once drawn (0);
-                   shapes over text are never picked
-     fillDelay     ms after the draw before those fill, and before touch
-                   devices start revealing every shape (2000)
-     lion          { src, place(box, measure, snap) -> { cx, cy, height }
+     fillDelay     ms after the draw before touch devices start revealing
+                   every shape, and before a grid's starred tiles fill (2000)
+     lion          { src, place(box, measure) -> { cx, cy, height }
                      or null for no lion, opacity, color, litColor,
                      glowRadius, origin: [x, y] in lion units,
                      clear: set to false to allow shapes over the lion }
-                   snap(spot) moves a spot onto the auto layout grid,
-                   centred in a column and on a row line, so it takes few
-                   cells; place can use it before checking the spot.
+     grid          a composed title band design from BANDS (see the end of
+                   this file). Replaces the auto layout: every tile sits in
+                   its own square cell, set against the right content edge.
      drawOn        event name(s) on document that start the draw in
                    ('load' means the window load event, the default)
      interactOn    event name(s) after which the pointer is followed
@@ -90,14 +88,14 @@
     revealRadius: 60,
     drawTime: 1.6,
     stagger: 0.6,
-    autoFill: 0,
     fillDelay: 2000,
     lion: null,
     drawOn: 'load',
     interactOn: null,
     startedIf: null,
     failsafe: null,
-    measureOnDraw: false
+    measureOnDraw: false,
+    grid: null
   };
 
   /* Small seeded random generator, so a layout is the same on every visit. */
@@ -403,19 +401,13 @@
       if (svg && svg.parentNode) svg.parentNode.replaceChild(next, svg);
       else container.appendChild(next);
       svg = next;
+      if (o.grid) { buildGrid(next, w, h); return; }
 
       /* Where the lion goes, worked out first so the circles can keep clear
          of it as they do of text, and it reads as one drawing. */
       var spot = null;
       if (lionData && o.lion) {
-        var snap = function (at) {
-          if (!at || Array.isArray(o.layout)) return at;
-          var g = grid(o, w, h);
-          var col = Math.max(0, Math.min(g.cols - 1, Math.floor((at.cx - g.ox) / g.s)));
-          var line = Math.max(1, Math.min(g.rows - 1, Math.round((at.cy - g.oy) / g.s)));
-          return { cx: g.ox + (col + 0.5) * g.s, cy: g.rows > 1 ? g.oy + line * g.s : at.cy, height: at.height };
-        };
-        spot = o.lion.place ? o.lion.place({ width: w, height: h }, measure, snap) : { cx: w / 2, cy: h / 2, height: h * 0.75 };
+        spot = o.lion.place ? o.lion.place({ width: w, height: h }, measure) : { cx: w / 2, cy: h / 2, height: h * 0.75 };
         if (spot && o.lion.clear !== false) {
           /* Leave room around the full artwork, including its hover glow. */
           var halfWidth = spot.height * lionData.width / lionData.height / 2 + 12;
@@ -460,7 +452,12 @@
       next.style.setProperty('--sf-rest-opacity', o.rest.opacity);
       next.style.setProperty('--sf-draw', o.drawTime + 's');
 
-      /* Lion */
+      drawLion(next, spot);
+      if (fillAll) shapes.forEach(function (s, i) { reveal(i); });
+    }
+
+    /* The lion, centred on spot = { cx, cy, height } in container pixels. */
+    function drawLion(next, spot) {
       pieces = [];
       if (spot) {
         var k = spot.height / lionData.height;
@@ -499,7 +496,179 @@
           item.entry.node.style.setProperty('--sf-delay', ((i / Math.max(1, order.length - 1)) * 0.8).toFixed(3) + 's');
         });
       }
-      if (fillAll) shapes.forEach(function (s, i) { reveal(i); });
+    }
+
+    /* ---------------- Composed grid (title bands) ---------------- */
+
+    function tokens(row) { return String(row).trim().split(/\s+/); }
+    function bare(token) { return token.replace('*', ''); }
+
+    /* Where the block goes and which map it uses. Desktop: the full map,
+       losing left columns while the cells are under 40px, set against the
+       right content edge. Phones (or a map that cannot fit): one row. */
+    function gridPlan(w, h) {
+      var spec = o.grid;
+      var inner = measure(container.parentElement.querySelector('.page-header-inner'));
+      var right = inner ? inner.right : w - 24;
+      if (window.innerWidth >= 768) {
+        var textRight = lineRects(container, avoidNodes).reduce(function (m, r) { return Math.max(m, r.right); }, 0);
+        var freeW = right - (textRight + 24);
+        var freeH = h - 32;
+        var full = spec.map.map(tokens);
+        var rows = full.length;
+        for (var dropped = 0; dropped < full[0].length; dropped++) {
+          var used = full.map(function (row) { return row.slice(dropped); });
+          var cols = used[0].length;
+          var cell = Math.floor(Math.min(96, window.innerWidth * 0.048, freeH / rows, freeW / cols));
+          if (cell >= 40) {
+            var shapeCols = 0;
+            for (var c = 0; c < cols; c++) {
+              if (used.some(function (row) { return !/^[.L]$/.test(bare(row[c])); })) shapeCols++;
+            }
+            if (shapeCols < 3) break;
+            return {
+              mode: 'desktop', cell: cell, rows: rows, cols: cols, dropped: dropped, map: used,
+              ox: right - cols * cell,
+              oy: spec.anchor === 'bottom' ? h - 16 - rows * cell : (h - rows * cell) / 2
+            };
+          }
+          /* Never drop a column holding the lion, the seat or the gap. */
+          var nextCol = dropped;
+          if (full.some(function (row) { return /^[LYM]$/.test(bare(row[nextCol])); })) break;
+        }
+      }
+      var phone = [tokens(spec.phone)];
+      return { mode: 'phone', cell: 36, rows: 1, cols: phone[0].length, dropped: 0, map: phone,
+        ox: right - phone[0].length * 36, oy: h - 8 - 36 };
+    }
+
+    /* A rounded square, for the Join seat and the 404 missing tile. */
+    function seat(g, x, y, size, fills) {
+      var r = size * 0.12;
+      var d = 'M' + (x + r) + ' ' + y + 'H' + (x + size - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + size) + ' ' + (y + r) +
+        'V' + (y + size - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + size - r) + ' ' + (y + size) +
+        'H' + (x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + size - r) +
+        'V' + (y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y + 'Z';
+      g.setAttribute('data-style', 'seat');
+      if (fills) g.appendChild(el('path', { 'class': 'sf-base sf-face', d: d, pathLength: 1 }));
+      g.appendChild(el('path', { 'class': 'sf-seat', d: d }));
+      if (fills) g.appendChild(el('path', { 'class': 'sf-line', d: d, pathLength: 1 }));
+    }
+
+    function buildGrid(next, w, h) {
+      var spec = o.grid;
+      var plan = gridPlan(w, h);
+      var s = plan.cell, ox = plan.ox, oy = plan.oy;
+      var desktop = plan.mode === 'desktop';
+      var map = plan.map;
+      next.setAttribute('data-grid', '1');
+      next.setAttribute('data-mode', plan.mode);
+      next.setAttribute('data-cell', s);
+      next.setAttribute('data-ox', ox.toFixed(2));
+      next.setAttribute('data-oy', oy.toFixed(2));
+      next.setAttribute('data-cols', plan.cols);
+      next.setAttribute('data-rows', plan.rows);
+      next.setAttribute('data-map', JSON.stringify(map.map(function (row) { return row.join(' '); })));
+      next.setAttribute('data-dropped', plan.dropped);
+      next.style.setProperty('--sf-rest-color', o.rest.color);
+      next.style.setProperty('--sf-rest-opacity', o.rest.opacity);
+      next.style.setProperty('--sf-draw', o.drawTime + 's');
+
+      /* Map columns of the full design to columns of the map in use. */
+      function span(range) {
+        if (!range) return null;
+        if (!desktop) return [0, plan.cols - 1];
+        var a = Math.max(0, range[0] - plan.dropped), b = range[1] - plan.dropped;
+        return b < a ? null : [a, b];
+      }
+
+      /* Cell lines, behind everything */
+      var cells = [];
+      if (spec.grid) {
+        var gs = span(spec.grid);
+        map.forEach(function (row, r) {
+          row.forEach(function (t, c) {
+            if (!gs || c < gs[0] || c > gs[1]) return;
+            if (!desktop && bare(t) === 'L') return;
+            cells.push('M' + (ox + c * s) + ' ' + (oy + r * s) + 'h' + s + 'v' + s + 'h' + -s + 'Z');
+          });
+        });
+      }
+      if (cells.length) {
+        var lines = el('g', { 'class': 'sf-grid' });
+        lines.appendChild(el('path', { d: cells.join('') }));
+        next.appendChild(lines);
+      }
+
+      /* Ladder path through the tiles, left to right (desktop only) */
+      var tiles = [];
+      map.forEach(function (row, r) {
+        row.forEach(function (t, c) { if (!/^[.L]$/.test(bare(t))) tiles.push({ r: r, c: c, t: bare(t), auto: /\*$/.test(t) }); });
+      });
+      if (spec.path && desktop) {
+        var stops = tiles.slice().sort(function (a, b) { return a.c - b.c; }).map(function (t) {
+          return (ox + (t.c + 0.5) * s).toFixed(1) + ' ' + (oy + (t.r + 0.5) * s).toFixed(1);
+        });
+        next.appendChild(el('path', { 'class': 'sf-path', d: 'M' + stops.join('L') }));
+      }
+
+      /* Baseline under the listed columns, 8px past each end */
+      var bs = span(spec.baseline);
+      if (bs) {
+        var by = oy + plan.rows * s;
+        next.appendChild(el('line', { 'class': 'sf-baseline', x1: ox + bs[0] * s - 8, y1: by, x2: ox + (bs[1] + 1) * s + 8, y2: by, pathLength: 1 }));
+      }
+
+      /* Tiles: 4px in from the cell's sides and top. Half shapes and crowns
+         stand on the cell's bottom edge, so a row shares one line. */
+      var size = s - 8;
+      shapes = [];
+      tiles.forEach(function (t) {
+        var x0 = ox + t.c * s, y0 = oy + t.r * s;
+        var key = plan.mode + ':' + t.r + ',' + (t.c + plan.dropped);
+        var g = el('g', { 'class': 'sf-shape' + (shown[key] ? ' is-shown' : ''), 'data-token': t.t, 'data-row': t.r, 'data-col': t.c });
+        if (t.auto) g.setAttribute('data-auto', '1');
+        g.style.setProperty('--sf-fill', 'var(--gold)');
+        g.style.setProperty('--sf-fill-opacity', 1);
+        g.style.setProperty('--sf-delay', (o.stagger * t.c / Math.max(1, plan.cols - 1)).toFixed(2) + 's');
+        var cx = x0 + s / 2, cy;
+        /* Mini lion stamp on coins along every fourth diagonal of the full
+           map, so stamps scatter and stay on the same coin when columns drop. */
+        if (t.t === 'O') {
+          drawTile(g, { x: x0 + 4, y: y0 + 4, size: size, type: 'full', turn: 0 }, 'coins', (t.r + t.c + plan.dropped) % 4 === 0);
+          cy = y0 + s / 2;
+        } else if (t.t === 'C') {
+          var top = y0 + s - size * 0.98;
+          drawTile(g, { x: x0 + 4, y: top, size: size, type: 'half', turn: 0 }, 'crowns');
+          cy = top + size * 0.55;
+        } else if (t.t === 'F' || t.t === 'K') {
+          drawTile(g, { x: x0 + 4, y: y0 + s - size, size: size, type: 'half', turn: 0 }, t.t === 'F' ? 'fanlights' : 'markets');
+          cy = y0 + s - size * 0.21;
+        } else {
+          seat(g, x0 + 4, y0 + 4, size, t.t === 'Y');
+          cy = y0 + s / 2;
+        }
+        next.appendChild(g);
+        /* The missing tile never fills, so it never joins the reveal list. */
+        if (t.t !== 'M') {
+          shapes.push({ node: g, cx: cx, cy: cy, reach: Math.max(o.revealRadius, size * 0.45), shown: !!shown[key],
+            key: key, auto: t.auto, row: t.r, col: t.c, token: t.t });
+        }
+      });
+
+      /* Lion: 90% of the height of its block of L cells, centred in it */
+      var spot = null;
+      var Ls = [];
+      map.forEach(function (row, r) { row.forEach(function (t, c) { if (t === 'L') Ls.push([r, c]); }); });
+      if (lionData && o.lion && Ls.length) {
+        var r0 = Math.min.apply(null, Ls.map(function (p) { return p[0]; })), r1 = Math.max.apply(null, Ls.map(function (p) { return p[0]; }));
+        var c0 = Math.min.apply(null, Ls.map(function (p) { return p[1]; })), c1 = Math.max.apply(null, Ls.map(function (p) { return p[1]; }));
+        var bw = (c1 - c0 + 1) * s, bh = (r1 - r0 + 1) * s;
+        var height = Math.min(bh * 0.9, bw * 0.98 * lionData.height / lionData.width);
+        spot = { cx: ox + c0 * s + bw / 2, cy: oy + r0 * s + bh / 2, height: height };
+      }
+      drawLion(next, spot);
+      if (fillAll) shapes.forEach(function (sh, i) { reveal(i); });
     }
 
     function shapeCentre(s) {
@@ -526,8 +695,15 @@
       var s = shapes[i];
       if (!s || s.shown) return;
       s.shown = true;
-      shown[i] = true;
+      shown[s.key != null ? s.key : i] = true;
       s.node.classList.add('is-shown');
+    }
+
+    /* Grid tiles are kept by their place in the full preset map, so a
+       rebuild that drops columns never moves gold onto another tile. */
+    function revealKey(key) {
+      for (var i = 0; i < shapes.length; i++) if (shapes[i].key === key) return reveal(i);
+      shown[key] = true;
     }
 
     function queueCheck() {
@@ -653,8 +829,25 @@
         return;
       }
       /* Once the lion has drawn (fillDelay): touch devices reveal every
-         shape in turn; otherwise fill any autoFill shapes, away from text. */
+         shape in turn. */
       setTimeout(function () {
+        if (o.grid) {
+          /* Composed bands: touch reveals every tile in turn (the Join
+             seat last); a fine pointer fills only the starred tiles, left
+             to right. Timers name tiles by key, so a rebuild in between
+             still fills the right ones. */
+          var touch = !fine || !fine.matches;
+          var order = shapes.filter(function (s) { return touch || s.auto; }).slice()
+            .sort(function (a, b) { return touch ? (a.token === 'Y') - (b.token === 'Y') : a.col - b.col || a.row - b.row; })
+            .map(function (s) { return s.key; });
+          order.forEach(function (key, n) {
+            setTimeout(function () {
+              revealKey(key);
+              if (touch && n === order.length - 1) finishFilling();
+            }, n * (touch ? 120 : 300));
+          });
+          return;
+        }
         if (!fine || !fine.matches) {
           shapes.forEach(function (s, i) {
             setTimeout(function () {
@@ -662,11 +855,6 @@
               if (i === shapes.length - 1) finishFilling();
             }, i * 120);
           });
-        } else if (o.autoFill) {
-          var rand = random(o.seed + 13);
-          var order = shapes.map(function (s, i) { return { i: i, k: s.faint ? 2 : rand() }; })
-            .sort(function (a, b) { return a.k - b.k; }).slice(0, o.autoFill);
-          order.forEach(function (item, n) { setTimeout(function () { reveal(item.i); }, n * 300); });
         }
       }, o.fillDelay);
     }
@@ -801,218 +989,101 @@
     return rects;
   }
 
-  /* Inner page title band: a cream band with the eyebrow, heading and intro
-     line on the left and open space on the right. Navy outlines, most
-     shapes in the free space to the right, and a small navy lion that
-     glows gold. Draws in once the heading and intro line have faded up
-     (main.js sends aisoc:page-header-in), then
-     a few shapes fill on their own. Each page passes its own arrangement:
-       seed, style, mix, cell (target px, desktop),
-       count(w), autoFill, and lion(box, ctx) -> { cx, cy, height } where
-       ctx = { lines, right (where the text ends), pad, narrow, heading }. */
-  function titleBand(container, page) {
-    var band = container.parentNode;
-    function text() {
-      return Array.prototype.slice.call(band.querySelectorAll('.page-header-text .eyebrow, .page-header-text h1, .page-header-text p'));
+  /* ------------------------------------------------------------------
+     Title band designs: one composed grid per page. Each map row lists
+     its cells left to right, one token per cell:
+       F fanlight   C crown   O coin   K market chart
+       Y empty seat (fills gold)   M missing tile (never fills)
+       L part of the lion block    .  empty cell
+     A * after a token makes that tile fill by itself. map is for 768px
+     and up, phone is the single row used on narrower screens. anchor puts
+     the block at the bottom of the band or in its middle. grid and
+     baseline give [first, last] columns of the full map that get cell
+     lines or a baseline; path joins the tiles left to right.
+     ------------------------------------------------------------------ */
+  var BANDS = {
+    /* Strand street: Georgian door fanlights along the bottom line. */
+    about: {
+      map: ['. . . . . . . L L', 'F F F F F* F F L L'],
+      phone: 'F F F F* F F L',
+      anchor: 'bottom', grid: false, baseline: [0, 6], path: false
+    },
+    /* The table: twelve crowns, one per committee member, lion at the head. */
+    committee: {
+      map: ['C C C* C C C L L', 'C C C C* C C L L'],
+      phone: 'C C C* C C C L',
+      anchor: 'centre', grid: [0, 5], baseline: false, path: false
+    },
+    /* The calendar: a seven day grid, gold tiles mark event days. */
+    events: {
+      map: ['F . F* F . C F . L L', '. . F . . F* . . L L', '. F* . . F . . . . .'],
+      phone: 'F C F* F C F L',
+      anchor: 'centre', grid: [0, 6], baseline: false, path: false
+    },
+    /* The chart: market shapes stacked into an uneven, rising bar chart. */
+    insights: {
+      map: ['. . . . . K* . L L', '. . . K . K . L L', '. K K K K K . . .', 'K K K K K K . . .'],
+      phone: 'K K K K K* K L',
+      anchor: 'bottom', grid: false, baseline: [0, 5], path: false
+    },
+    /* The ladder: four steps up to the top right, like a career path. */
+    resources: {
+      map: ['. . . K* . L L', '. . O . . L L', '. K . . . . .', 'O . . . . . .'],
+      phone: 'O K O K O K* L',
+      anchor: 'bottom', grid: false, baseline: false, path: true
+    },
+    /* The vault: a grid of coins with the lion guarding the middle. */
+    partners: {
+      map: ['O O L L O O*', 'O O L L O O', 'O O* O O O O'],
+      phone: 'O O O* O O O L',
+      anchor: 'centre', grid: false, baseline: false, path: false
+    },
+    /* Your seat: crowns and coins with one empty seat that fills gold. */
+    join: {
+      map: ['. . . . . . . L L', 'C O C O C Y C L L'],
+      phone: 'C O C Y C O L',
+      anchor: 'bottom', grid: false, baseline: [0, 6], path: false
+    },
+    /* The missing tile (404.html): a neat wall with one tile gone. */
+    notfound: {
+      map: ['O C O C O C L L', 'C O C M O C L L'],
+      phone: 'O C O M O C L',
+      anchor: 'centre', grid: [0, 5], baseline: false, path: false
     }
-    function narrow(w) { return w < 768; }
-    return {
-      seed: page.seed,
-      style: page.style,
-      mix: page.mix,
-      count: page.count,
-      cell: function (w, h) { return h / Math.max(2, Math.round(h / (narrow(w) ? 32 : w < 1024 ? 88 : page.cell))); },
-      rest: { color: 'var(--navy)', opacity: 0.11 },
-      drawTime: 1.2,
-      stagger: 0.6,
-      autoFill: page.autoFill,
-      fillDelay: 1400,
-      drawOn: 'aisoc:page-header-in',
-      startedIf: function () { return !!window.aisocPageHeaderIn; },
-      failsafe: 3000,
-      measureOnDraw: true,
-      lion: {
-        src: 'assets/images/lion-line.svg',
-        color: 'var(--navy)',
-        litColor: 'var(--gold)',
-        opacity: 0.4,
-        glowRadius: 80,
-        /* The page picks the spot, which on wider screens is moved onto the
-           grid where that keeps it clear; it is left out if it would touch
-           a line of text or run off the band. */
-        place: function (box, measure, snap) {
-          var all = lineRects(container, text());
-          var ctx = {
-            lines: all,
-            right: all.reduce(function (m, r) { return Math.max(m, r.right); }, 0),
-            pad: parseFloat(getComputedStyle(band).paddingRight) || 24,
-            narrow: narrow(box.width),
-            heading: lineRects(container, [band.querySelector('.page-header-text h1')])[0]
-          };
-          function clear(spot) {
-            if (!spot) return false;
-            var half = spot.height * 0.36;
-            var area = { left: spot.cx - half - 12, right: spot.cx + half + 12, top: spot.cy - spot.height / 2, bottom: spot.cy + spot.height / 2 };
-            return spot.cx + half <= box.width && area.top >= 0 && area.bottom <= box.height &&
-              !all.some(function (r) { return overlap(r, area); });
-          }
-          var spot = page.lion(box, ctx);
-          var snapped = spot && !ctx.narrow ? snap(spot) : null;
-          /* Off the grid if the grid spot would touch the text. */
-          return clear(snapped) ? snapped : clear(spot) ? spot : null;
+  };
+
+  /* Inner page title band: navy outlines in the page's composed grid that
+     draw in once the heading and intro line have faded up (main.js sends
+     aisoc:page-header-in), fill gold near the pointer, and a navy lion
+     that glows gold. */
+  function gridBand(key) {
+    return function () {
+      return {
+        grid: BANDS[key],
+        rest: { color: 'var(--navy)', opacity: 0.11 },
+        drawTime: 1.2,
+        stagger: 0.6,
+        fillDelay: 1400,
+        drawOn: 'aisoc:page-header-in',
+        startedIf: function () { return !!window.aisocPageHeaderIn; },
+        failsafe: 3000,
+        measureOnDraw: true,
+        lion: {
+          src: 'assets/images/lion-line.svg',
+          color: 'var(--navy)',
+          litColor: 'var(--gold)',
+          opacity: 0.4,
+          glowRadius: 80
         }
-      }
+      };
     };
   }
 
   /* One named arrangement per page. */
-  var PRESETS = {
-    /* about.html: lion just past the middle of the open space, on the
-       lower row line; on phones, small in the top right corner. */
-    about: function (container) {
-      return titleBand(container, {
-        seed: 1829,
-        mix: [0.3, 0.65],
-        style: 'fanlights',
-        cell: 115,
-        count: function (w) { return w < 768 ? 5 : w < 1024 ? 6 : Math.min(15, 10 + Math.round((w - 1024) / 160)); },
-        autoFill: 4,
-        lion: function (box, ctx) {
-          if (ctx.narrow) return { cx: box.width - ctx.pad - 64 * 0.36, cy: 12 + 32, height: 64 };
-          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.6, cy: box.height / 2, height: Math.max(140, Math.min(180, box.height * 0.5)) };
-        }
-      });
-    },
+  var PRESETS = {};
+  Object.keys(BANDS).forEach(function (key) { PRESETS[key] = gridBand(key); });
 
-    /* Committee: a finer grid of crowns, with the lion toward the right
-       edge. On phones the lion sits beside the heading. */
-    committee: function (container) {
-      return titleBand(container, {
-        seed: 3371,
-        mix: [0.15, 0.5],
-        style: 'crowns',
-        cell: 80,
-        count: function (w) { return w < 768 ? 5 : w < 1024 ? 7 : Math.min(19, 13 + Math.round((w - 1024) / 120)); },
-        autoFill: 3,
-        lion: function (box, ctx) {
-          if (ctx.narrow) {
-            var head = ctx.heading;
-            return head ? { cx: box.width - ctx.pad - 64 * 0.36, cy: (head.top + head.bottom) / 2, height: 64 } : null;
-          }
-          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.84, cy: box.height / 2, height: Math.max(140, Math.min(170, box.height * 0.5)) };
-        }
-      });
-    },
-
-    /* Events: fanlights with a few crowns, and the lion near the text on
-       desktop or in the bottom right on phones. */
-    events: function (container) {
-      return titleBand(container, {
-        seed: 5113,
-        mix: [0.5, 0.82],
-        style: { fanlights: 0.75, crowns: 0.25 },
-        cell: 100,
-        count: function (w) { return w < 768 ? 5 : w < 1024 ? 7 : Math.min(16, 11 + Math.round((w - 1024) / 140)); },
-        autoFill: 4,
-        lion: function (box, ctx) {
-          if (ctx.narrow) {
-            /* Beside the intro's short last line: as tall as the room
-               between the line above it and the foot of the band allows. */
-            var last = ctx.lines[ctx.lines.length - 1];
-            var above = ctx.lines.filter(function (r) { return r.bottom <= last.top + 2; }).pop();
-            var top = (above ? above.bottom : last.top) + 10;
-            var height = Math.min(64, box.height - 8 - top);
-            return height < 44 ? null : { cx: box.width - ctx.pad - height * 0.36, cy: top + height / 2, height: height };
-          }
-          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.28, cy: box.height / 3, height: Math.max(140, Math.min(170, box.height * 0.5)) };
-        }
-      });
-    },
-
-    /* Insights: a coarse grid of market charts, with the lion in the
-       middle on desktop or by the eyebrow and heading on phones. */
-    insights: function (container) {
-      return titleBand(container, {
-        seed: 7243,
-        mix: [0.2, 0.8],
-        style: 'markets',
-        cell: 140,
-        count: function (w) { return w < 768 ? 5 : w < 1024 ? 6 : Math.min(12, 8 + Math.round((w - 1024) / 180)); },
-        autoFill: 3,
-        lion: function (box, ctx) {
-          if (ctx.narrow) {
-            var head = ctx.heading;
-            if (!head) return null;
-            var top = ctx.lines[0].top - 4;
-            var height = Math.min(84, head.bottom - top);
-            return { cx: box.width - ctx.pad - height * 0.36, cy: top + height / 2, height: height };
-          }
-          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.45, cy: box.height / 2, height: Math.max(140, Math.min(170, box.height * 0.5)) };
-        }
-      });
-    },
-
-    /* Resources: market charts and a few coins, with a high lion set
-       toward the right edge. */
-    resources: function (container) {
-      return titleBand(container, {
-        seed: 9461,
-        mix: [0.1, 0.35],
-        style: { markets: 0.75, coins: 0.25 },
-        cell: 95,
-        count: function (w) { return w < 768 ? 5 : w < 1024 ? 7 : Math.min(17, 10 + Math.round((w - 1024) / 100)); },
-        autoFill: 5,
-        lion: function (box, ctx) {
-          if (ctx.narrow) return { cx: box.width - ctx.pad - 56 * 0.36, cy: ctx.lines[0].top + 28, height: 56 };
-          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.92, cy: box.height / 3, height: Math.max(140, Math.min(170, box.height * 0.5)) };
-        }
-      });
-    },
-
-    /* partners.html: a mix led by half circles, three arrival fills, and
-       a smaller lion low in the open space to the right. On phones it
-       sits above the long heading. */
-    partners: function (container) {
-      return titleBand(container, {
-        seed: 6079,
-        mix: [0.25, 0.75],
-        style: 'coins',
-        cell: 108,
-        count: function (w) { return w < 768 ? 4 : w < 1024 ? 8 : Math.min(14, 10 + Math.round((w - 1024) / 170)); },
-        autoFill: 3,
-        lion: function (box, ctx) {
-          if (ctx.narrow) {
-            return { cx: box.width - ctx.pad - 54 * 0.36, cy: 30, height: 54 };
-          }
-          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.68, cy: box.height * 0.7, height: Math.min(126, box.height * 0.42) };
-        }
-      });
-    },
-
-    /* Join: crowns and a few coins, with the lion centred in the open
-       space or beside the heading on phones. */
-    join: function (container) {
-      return titleBand(container, {
-        seed: 2707,
-        mix: [0.38, 0.64],
-        style: { crowns: 0.72, coins: 0.28 },
-        cell: 73,
-        count: function (w) { return w < 768 ? 5 : w < 1024 ? 9 : Math.min(16, 11 + Math.round((w - 1024) / 140)); },
-        autoFill: 4,
-        lion: function (box, ctx) {
-          if (ctx.narrow) {
-            var head = ctx.heading;
-            if (!head) return null;
-            var height = Math.min(62, (box.width - ctx.pad - head.right - 14) / 0.72);
-            return height < 42 ? null : { cx: box.width - ctx.pad - height * 0.36, cy: (head.top + head.bottom) / 2, height: height };
-          }
-          return { cx: ctx.right + (box.width - ctx.pad - ctx.right) * 0.5, cy: box.height / 2, height: Math.min(136, box.height * 0.5) };
-        }
-      });
-    }
-  };
-
-  window.ShapeField = { init: init, presets: PRESETS };
+  window.ShapeField = { init: init, presets: PRESETS, bands: BANDS };
 
   function auto() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-shape-field]'), function (node) {

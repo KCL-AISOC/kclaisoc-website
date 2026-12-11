@@ -4631,6 +4631,50 @@ textarea {
   pointer-events: none;
 }
 
+/* Composed title band grids (BANDS in js/shape-field.js): faint cell
+   lines and a ladder path that fade in behind the tiles, a baseline that
+   draws in with the outlines, and the dashed seat and missing tiles. */
+.sf-grid,
+.sf-path {
+  fill: none;
+  stroke: var(--navy);
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.2s;
+}
+.sf-grid { stroke-width: 1px; stroke-opacity: 0.08; }
+.sf-path { stroke-width: 2px; stroke-opacity: 0.09; stroke-linecap: round; stroke-linejoin: round; }
+.shape-field.is-drawn .sf-grid,
+.shape-field.is-drawn .sf-path { opacity: 1; }
+
+.sf-baseline {
+  stroke: var(--sf-rest-color);
+  stroke-opacity: var(--sf-rest-opacity);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--sf-draw, 1.6s) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shape-field.is-drawn .sf-baseline { stroke-dashoffset: 0; }
+
+.sf-seat {
+  fill: none;
+  stroke: var(--sf-rest-color);
+  stroke-opacity: 0;
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-opacity 0.6s ease var(--sf-delay, 0s);
+}
+.shape-field.is-drawn .sf-seat { stroke-opacity: calc(var(--sf-rest-opacity) * 2); }
+.sf-shape.is-shown .sf-seat { stroke-opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-grid, .sf-path, .sf-seat { transition: none; }
+  .sf-baseline { stroke-dashoffset: 0; transition: none; }
+}
+
 /* Audit fix 5: phones only. Capitals labels at least 11px, other reading text at least 12px. */
 @media (max-width: 767.98px) {
   .aq-doc-label,

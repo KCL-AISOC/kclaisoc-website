@@ -677,3 +677,9 @@ body[class$="-article"] .page-header h1 { font-size:clamp(35px,4.7vw,64px); max-
  .resource-type { font-size:11px; }
  .event-status { font-size:12px; }
 }
+
+/* Title bands: under 768px the composed shape row sits in its own strip
+   below the text (js/shape-field.js), so bands with a field grow 44px. */
+@media (max-width:767.98px) {
+ .page-header:has(> .page-field) { padding-bottom:78px; }
+}
